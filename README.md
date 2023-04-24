@@ -1,5 +1,86 @@
-# Lynxi-model-zoo
+# lynxi-model-zoo
 
-![pic](https://user-images.githubusercontent.com/102273123/160040336-05dab1eb-088f-4204-ba8d-352818c6b5c4.png)
+本目录主要汇集了由灵汐科技完成适配的开源深度学习模型。在各模型文件夹下，用户可以找到配套的适配、转换、测试代码，也可基于此修改和训练模型，并部署到灵汐平台。
 
-本目录主要汇集了一些由灵汐科技研发部门完成硬件适配的深度学习模型。这些模型主要应用于图像识别，目标检测，图像分割和OCR场景。在各模型文件夹下，用户可以找到配套的python预测示例代码以及demo。
+# 环境准备
+
+该工程需要依赖灵汐软硬件，编译转换需要Lyngor，测试需要SDK和硬件，请提前联系销售/售前获取并安装。模型在转换过程中需要安装对应的python库环境，因此强烈推荐安装virtualenv（或者conda），在python虚拟环境中进行验证。
+- [x] python3.6.5
+- [ ] virtualenv
+- [x] lyngor
+- [x] lynsdk
+- [x] lyndriver
+
+当前发布版本使用匹配软件版本如下：
+- LynSDK&LynDriver V1.11.0
+- Lyngor V1.11.0
+
+``` shell
+git clone http://git.lynxi.com:8929/application/lynxi-model-zoo.git
+cd lynxi-model-zoo
+
+# 创建并激活虚拟环境
+virtualenv venv
+source venv/bin/activate
+
+# 如果下载过慢，请自行切换pypi源
+pip3 install -r requirements.txt
+# 获取并安装lyngor
+pip3 install lyngor-x.x.x.x-cp36-cp36m-linux_x86_64.whl
+```
+
+
+# 模型支持列表
+
+分类模型
+- [DenseNet121](examples/opensource/caffe/cv/image_classification/DenseNet121/)
+- [DenseNet201](examples/opensource/caffe/cv/image_classification/DenseNet201/)
+- [Inception-v1](examples/opensource/pytorch/cv/image_classification/inceptionv1/)
+- [Inception-v2](examples/opensource/caffe/cv/image_classification/inception-v2/)
+- [Inception-v3](examples/opensource/caffe/cv/image_classification/inception-v3/)
+- [Inception-v4](examples/opensource/caffe/cv/image_classification/inception-v4/)
+- [MobileNet-v1](examples/opensource/caffe/cv/image_classification/MobileNet-v1/)
+- [MobileNet-v2](examples/opensource/caffe/cv/image_classification/MobileNet-v2/)
+- [Resnet18](examples/opensource/caffe/cv/image_classification/ResNet-18/)
+- [Resnet50](examples/opensource/caffe/cv/image_classification/ResNet-50/)
+- [SENet](examples/opensource/caffe/cv/image_classification/SENet/)
+- [SqueezeNet-V1.0](examples/opensource/caffe/cv/image_classification/SqueezeNet_v1.0/)
+- [SqueezeNet-V1.1](examples/opensource/caffe/cv/image_classification/SqueezeNet_v1.1/)
+- [RepVGG](examples/opensource/pytorch/cv/image_classification/RepVGG/)
+- [VGG16](examples/opensource/caffe/cv/image_classification/VGG/)
+
+Caffe-Yolo检测
+- [yolov2](examples/opensource/caffe/cv/object_detect/yolov2/)
+- [yolov3](examples/opensource/caffe/cv/object_detect/yolov3/)
+
+UNet分割
+- [UNet](examples/opensource/pytorch/cv/segmentation/UNet/)
+
+行人属性识别
+- [Person-Attribute](examples/opensource/pytorch/cv/image_classification/Person-Attribute/)
+
+车辆属性识别
+- [Vehicle-Attribute](examples/opensource/onnx/cv/image_classification/Vehicle-Attribute/)
+
+烟火检测
+- [yolov5-fire_smoke](examples/opensource/pytorch/cv/object_detect/yolov5-fire_smoke/)
+
+口罩检测
+- [yolov5-face_mask](examples/opensource/pytorch/cv/object_detect/yolov5-face_mask/)
+
+人脸检测
+- [yolov5-face-detect](examples/opensource/pytorch/cv/object_detect/yolov5-face-detect/)
+- [yolov7-face-detect](examples/opensource/pytorch/cv/object_detect/yolov7-face-detect/)
+
+人脸识别
+- [insight_face](examples/opensource/onnx/cv/face_recognition/arcface/)
+
+人脸性别年龄
+- [face_attribute](examples/opensource/onnx/cv/face_attribute/insightface)
+
+通用目标检测
+- [Yolov5](examples/opensource/pytorch/cv/object_detect/ultralytics_yolov5/)
+
+## 免责声明
+
+您明确了解并同意，本例程中的软件、数据或者模型由第三方提供并负责维护。在本例程中出现的任何第三方的名称、商标、标识、产品或服务并不构成明示或暗示与该第三方或其软件、数据或模型的相关背书、担保或推荐行为。您进一步了解并同意，使用任何第三方软件、数据或者模型，包括您提供的任何信息或个人数据（不论是有意或无意地），应受相关使用条款、许可协议、隐私政策或其他此类协议的约束。因此，使用本例程中的软件、数据或者模型可能导致的所有风险将由您自行承担。

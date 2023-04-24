@@ -1,0 +1,68 @@
+From 0677fc2cbb46c5329080c56d47bd8b2e16df17f1 Mon Sep 17 00:00:00 2001
+From: "chao.tang" <chao.tang@lynxi.com>
+Date: Fri, 24 Mar 2023 11:07:50 +0800
+Subject: [PATCH] add market-1501 valdataloader for test
+
+---
+ datafolder/folder.py | 45 ++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+
+diff --git a/datafolder/folder.py b/datafolder/folder.py
+index 2948ca6..6bdaeec 100755
+--- a/datafolder/folder.py
++++ b/datafolder/folder.py
+@@ -136,5 +136,50 @@ class Test_Dataset(data.Dataset):
+     def __len__(self):
+         return len(self.test_data)
+ 
++    def labels(self):
++        return self.label
++
++class Val_Dataset(data.Dataset):
++    def __init__(self, data_dir, dataset_name, resize=None, query_gallery='query'):
++        train, query, gallery = import_MarketDuke_nodistractors(data_dir, dataset_name)
++
++        if dataset_name == 'Market-1501':
++            self.train_attr, self.test_attr, self.label = import_Market1501Attribute_binary(data_dir)
++        elif dataset_name == 'DukeMTMC-reID':
++            self.train_attr, self.test_attr, self.label = import_DukeMTMCAttribute_binary(data_dir)
++        else:
++            print('Input should only be Market1501 or DukeMTMC')
++
++        if query_gallery == 'query':
++            self.test_data = query['data']
++            self.test_ids = query['ids']
++        elif query_gallery == 'gallery':
++            self.test_data = gallery['data']
++            self.test_ids = gallery['ids']
++        elif query_gallery == 'all':
++            self.test_data = gallery['data'] + query['data']
++            self.test_ids = gallery['ids']
++        else:
++            print('Input shoud only be query or gallery;')
++
++        if resize is None:
++            self.resize = (144, 288)
++
++    def __getitem__(self, index):
++        '''
++        一次返回一张图片的数据
++        '''
++        img_path = self.test_data[index][0]
++        id = self.test_data[index][2]
++        label = np.asarray(self.test_attr[id])
++        data = Image.open(img_path)
++        data = data.resize(self.resize)
++        data = np.array(data, dtype=np.uint8)
++        name = self.test_data[index][4]
++        return data, label, id, name
++
++    def __len__(self):
++        return len(self.test_data)
++
+     def labels(self):
+         return self.label
+\ No newline at end of file
+-- 
+2.17.1
+
