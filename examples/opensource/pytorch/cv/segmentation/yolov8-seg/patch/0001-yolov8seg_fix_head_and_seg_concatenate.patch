@@ -1,0 +1,92 @@
+From 3aca0c4477b268d34fe7150fa6f934ba117d20e9 Mon Sep 17 00:00:00 2001
+From: "shuai.zhang" <shuai.zhang@lynxi.com>
+Date: Mon, 26 Jun 2023 17:45:03 +0800
+Subject: [PATCH] yolov8seg_fix_head_and_seg_concatenate
+
+---
+ ultralytics/datasets/coco.yaml | 2 +-
+ ultralytics/nn/modules/head.py | 4 +++-
+ ultralytics/yolo/data/utils.py | 5 +++--
+ ultralytics/yolo/utils/ops.py  | 8 ++++++--
+ 4 files changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/ultralytics/datasets/coco.yaml b/ultralytics/datasets/coco.yaml
+index 0e6edf7d..33579d2a 100644
+--- a/ultralytics/datasets/coco.yaml
++++ b/ultralytics/datasets/coco.yaml
+@@ -8,7 +8,7 @@
+ 
+ 
+ # Train/val/test sets as 1) dir: path/to/imgs, 2) file: path/to/imgs.txt, or 3) list: [path/to/imgs1, path/to/imgs2, ..]
+-path: ../datasets/coco  # dataset root dir
++path: ./datasets/coco  # dataset root dir
+ train: train2017.txt  # train images (relative to 'path') 118287 images
+ val: val2017.txt  # val images (relative to 'path') 5000 images
+ test: test-dev2017.txt  # 20288 of 40670 images, submit to https://competitions.codalab.org/competitions/20794
+diff --git a/ultralytics/nn/modules/head.py b/ultralytics/nn/modules/head.py
+index afad8166..a54ad86f 100644
+--- a/ultralytics/nn/modules/head.py
++++ b/ultralytics/nn/modules/head.py
+@@ -73,7 +73,7 @@ class Detect(nn.Module):
+ 
+ class Segment(Detect):
+     """YOLOv8 Segment head for segmentation models."""
+-
++    lynxi_compile = False
+     def __init__(self, nc=80, nm=32, npr=256, ch=()):
+         """Initialize the YOLO model attributes such as the number of masks, prototypes, and the convolution layers."""
+         super().__init__(nc, ch)
+@@ -94,6 +94,8 @@ class Segment(Detect):
+         x = self.detect(self, x)
+         if self.training:
+             return x, mc, p
++        if self.lynxi_compile:
++            return (torch.cat([x[0], mc], 1), p)
+         return (torch.cat([x, mc], 1), p) if self.export else (torch.cat([x[0], mc], 1), (x[1], mc, p))
+ 
+ 
+diff --git a/ultralytics/yolo/data/utils.py b/ultralytics/yolo/data/utils.py
+index b4832bec..44d34714 100644
+--- a/ultralytics/yolo/data/utils.py
++++ b/ultralytics/yolo/data/utils.py
+@@ -38,7 +38,7 @@ for orientation in ExifTags.TAGS.keys():
+ 
+ def img2label_paths(img_paths):
+     """Define label paths as a function of image paths."""
+-    sa, sb = f'{os.sep}images{os.sep}', f'{os.sep}labels{os.sep}'  # /images/, /labels/ substrings
++    sa, sb = f'{os.sep}images{os.sep}', f'{os.sep}labels-seg{os.sep}'  # /images/, /labels/ substrings
+     return [sb.join(x.rsplit(sa, 1)).rsplit('.', 1)[0] + '.txt' for x in img_paths]
+ 
+ 
+@@ -225,7 +225,8 @@ def check_det_dataset(dataset, autodownload=True):
+     path = Path(extract_dir or data.get('path') or Path(data.get('yaml_file', '')).parent)  # dataset root
+ 
+     if not path.is_absolute():
+-        path = (DATASETS_DIR / path).resolve()
++        # path = (DATASETS_DIR / path).resolve()
++        path = (Path(os.getcwd()) / path).resolve()
+     data['path'] = path  # download scripts
+     for k in 'train', 'val', 'test':
+         if data.get(k):  # prepend path
+diff --git a/ultralytics/yolo/utils/ops.py b/ultralytics/yolo/utils/ops.py
+index b998df44..631c8c88 100644
+--- a/ultralytics/yolo/utils/ops.py
++++ b/ultralytics/yolo/utils/ops.py
+@@ -533,8 +533,12 @@ def resample_segments(segments, n=1000):
+         s = np.concatenate((s, s[0:1, :]), axis=0)
+         x = np.linspace(0, len(s) - 1, n)
+         xp = np.arange(len(s))
+-        segments[i] = np.concatenate([np.interp(x, xp, s[:, i]) for i in range(2)],
+-                                     dtype=np.float32).reshape(2, -1).T  # segment xy
++        # segments[i] = np.concatenate([np.interp(x, xp, s[:, i]) for i in range(2)],
++        #                              dtype=np.float32).reshape(2, -1).T  # segment xy
++        segments[i] = np.concatenate([np.interp(x.astype(np.float32), 
++                                                xp.astype(np.float32), 
++                                                s[:, i].astype(np.float32)) for i in range(2)]
++                                                ).reshape(2, -1).T  # segment xy, for py36 np <= 1.19.5
+     return segments
+ 
+ 
+-- 
+2.17.1
+

@@ -1,0 +1,147 @@
+From 3633efbcf688f980e08402790a26b5d88653da3b Mon Sep 17 00:00:00 2001
+From: "shuai.zhang" <shuai.zhang@lynxi.com>
+Date: Wed, 21 Jun 2023 14:47:16 +0800
+Subject: [PATCH] yolov5_seg_fix_5dims_permute
+
+---
+ models/yolo.py       | 82 +++++++++++++++++++++++++++++++-------------
+ utils/dataloaders.py |  2 +-
+ 2 files changed, 59 insertions(+), 25 deletions(-)
+
+diff --git a/models/yolo.py b/models/yolo.py
+index ed21c067..e4175c5b 100644
+--- a/models/yolo.py
++++ b/models/yolo.py
+@@ -41,7 +41,7 @@ class Detect(nn.Module):
+     dynamic = False  # force grid reconstruction
+     export = False  # export mode
+ 
+-    def __init__(self, nc=80, anchors=(), ch=(), inplace=True):  # detection layer
++    def __init__(self, nc=80, anchors=(), ch=(), inplace=True, lynxi_compile=False):  # detection layer
+         super().__init__()
+         self.nc = nc  # number of classes
+         self.no = nc + 5  # number of outputs per anchor
+@@ -52,31 +52,53 @@ class Detect(nn.Module):
+         self.register_buffer('anchors', torch.tensor(anchors).float().view(self.nl, -1, 2))  # shape(nl,na,2)
+         self.m = nn.ModuleList(nn.Conv2d(x, self.no * self.na, 1) for x in ch)  # output conv
+         self.inplace = inplace  # use inplace ops (e.g. slice assignment)
++        self.lynxi_compile = lynxi_compile
+ 
+     def forward(self, x):
+         z = []  # inference output
+-        for i in range(self.nl):
+-            x[i] = self.m[i](x[i])  # conv
+-            bs, _, ny, nx = x[i].shape  # x(bs,255,20,20) to x(bs,3,20,20,85)
+-            x[i] = x[i].view(bs, self.na, self.no, ny, nx).permute(0, 1, 3, 4, 2).contiguous()
+-
+-            if not self.training:  # inference
+-                if self.dynamic or self.grid[i].shape[2:4] != x[i].shape[2:4]:
+-                    self.grid[i], self.anchor_grid[i] = self._make_grid(nx, ny, i)
+-
+-                if isinstance(self, Segment):  # (boxes + masks)
+-                    xy, wh, conf, mask = x[i].split((2, 2, self.nc + 1, self.no - self.nc - 5), 4)
+-                    xy = (xy.sigmoid() * 2 + self.grid[i]) * self.stride[i]  # xy
+-                    wh = (wh.sigmoid() * 2) ** 2 * self.anchor_grid[i]  # wh
+-                    y = torch.cat((xy, wh, conf.sigmoid(), mask), 4)
+-                else:  # Detect (boxes only)
+-                    xy, wh, conf = x[i].sigmoid().split((2, 2, self.nc + 1), 4)
+-                    xy = (xy * 2 + self.grid[i]) * self.stride[i]  # xy
+-                    wh = (wh * 2) ** 2 * self.anchor_grid[i]  # wh
+-                    y = torch.cat((xy, wh, conf), 4)
+-                z.append(y.view(bs, self.na * nx * ny, self.no))
+-
+-        return x if self.training else (torch.cat(z, 1),) if self.export else (torch.cat(z, 1), x)
++        if self.lynxi_compile:
++            for i in range(self.nl):
++                x[i] = self.m[i](x[i])  # conv
++                bs, _, ny, nx = x[i].shape  # x(bs,255,20,20) to x(bs,3,20,20,85)
++                x[i] = x[i].permute(0, 2, 3, 1).view(bs, ny * nx, self.na, self.no).contiguous()      # [1, 255, 20, 20] -> [1, 20, 20, 225] -> [1, 20*20, 3, 85]
++
++                if not self.training:  # inference
++                    self.grid[i], self.anchor_grid[i] = self._make_grid_new(nx, ny, i)  # [1, 20*20, 3, 2]
++
++                    if isinstance(self, Segment):  # (boxes + masks)
++                        xy, wh, conf, mask = x[i].split((2, 2, self.nc + 1, self.no - self.nc - 5), 3)
++                        xy = (xy.sigmoid() * 2 + self.grid[i]) * self.stride[i]  # xy
++                        wh = (wh.sigmoid() * 2) ** 2 * self.anchor_grid[i]  # wh
++                        y = torch.cat((xy, wh, conf.sigmoid(), mask), 3)
++                    else:  # Detect (boxes only)
++                        xy, wh, conf = x[i].sigmoid().split((2, 2, self.nc + 1), 3)
++                        xy = (xy * 2 + self.grid[i]) * self.stride[i]  # xy
++                        wh = (wh * 2) ** 2 * self.anchor_grid[i]  # wh
++                        y = torch.cat((xy, wh, conf), 3)
++                    z.append(torch.reshape(y.permute(0, 2, 1, 3), (bs, self.na * nx * ny, self.no)))
++            return (torch.cat(z, 1),)
++        else:
++            for i in range(self.nl):
++                x[i] = self.m[i](x[i])  # conv
++                bs, _, ny, nx = x[i].shape  # x(bs,255,20,20) to x(bs,3,20,20,85)
++                x[i] = x[i].view(bs, self.na, self.no, ny, nx).permute(0, 1, 3, 4, 2).contiguous()
++                if not self.training:  # inference
++                    if self.dynamic or self.grid[i].shape[2:4] != x[i].shape[2:4]:
++                        self.grid[i], self.anchor_grid[i] = self._make_grid(nx, ny, i)
++
++                    if isinstance(self, Segment):  # (boxes + masks)
++                        xy, wh, conf, mask = x[i].split((2, 2, self.nc + 1, self.no - self.nc - 5), 4)
++                        xy = (xy.sigmoid() * 2 + self.grid[i]) * self.stride[i]  # xy
++                        wh = (wh.sigmoid() * 2) ** 2 * self.anchor_grid[i]  # wh
++                        y = torch.cat((xy, wh, conf.sigmoid(), mask), 4)
++                    else:  # Detect (boxes only)
++                        xy, wh, conf = x[i].sigmoid().split((2, 2, self.nc + 1), 4)
++                        xy = (xy * 2 + self.grid[i]) * self.stride[i]  # xy
++                        wh = (wh * 2) ** 2 * self.anchor_grid[i]  # wh
++                        y = torch.cat((xy, wh, conf), 4)
++                    z.append(y.view(bs, self.na * nx * ny, self.no))
++
++            return x if self.training else (torch.cat(z, 1),) if self.export else (torch.cat(z, 1), x)
+ 
+     def _make_grid(self, nx=20, ny=20, i=0, torch_1_10=check_version(torch.__version__, '1.10.0')):
+         d = self.anchors[i].device
+@@ -88,11 +110,21 @@ class Detect(nn.Module):
+         anchor_grid = (self.anchors[i] * self.stride[i]).view((1, self.na, 1, 1, 2)).expand(shape)
+         return grid, anchor_grid
+ 
++    def _make_grid_new(self, nx=20, ny=20, i=0, torch_1_10=check_version(torch.__version__, '1.10.0')):
++        d = self.anchors[i].device
++        t = self.anchors[i].dtype
++        shape = 1, ny * nx, self.na, 2  # grid shape
++        y, x = torch.arange(ny, device=d, dtype=t), torch.arange(nx, device=d, dtype=t)
++        yv, xv = torch.meshgrid(y, x, indexing='ij') if torch_1_10 else torch.meshgrid(y, x)  # torch>=0.7 compatibility
++        grid = torch.stack((xv, yv), 2).view((-1, 1, 2)).expand(shape) - 0.5  # add grid offset, i.e. y = 2.0 * x - 0.5
++        anchor_grid = (self.anchors[i] * self.stride[i]).view((1, 1, self.na, 2)).expand(shape)
++        return grid, anchor_grid
+ 
+ class Segment(Detect):
+     # YOLOv5 Segment head for segmentation models
++    lynxi_compile = False
+     def __init__(self, nc=80, anchors=(), nm=32, npr=256, ch=(), inplace=True):
+-        super().__init__(nc, anchors, ch, inplace)
++        super().__init__(nc, anchors, ch, inplace, lynxi_compile=self.lynxi_compile)
+         self.nm = nm  # number of masks
+         self.npr = npr  # number of protos
+         self.no = 5 + nc + self.nm  # number of outputs per anchor
+@@ -103,6 +135,8 @@ class Segment(Detect):
+     def forward(self, x):
+         p = self.proto(x[0])
+         x = self.detect(self, x)
++        if self.lynxi_compile:
++            return (x[0], p)
+         return (x, p) if self.training else (x[0], p) if self.export else (x[0], p, x[1])
+ 
+ 
+diff --git a/utils/dataloaders.py b/utils/dataloaders.py
+index e107d1a2..54a52b3d 100644
+--- a/utils/dataloaders.py
++++ b/utils/dataloaders.py
+@@ -424,7 +424,7 @@ class LoadStreams:
+ 
+ def img2label_paths(img_paths):
+     # Define label paths as a function of image paths
+-    sa, sb = f'{os.sep}images{os.sep}', f'{os.sep}labels{os.sep}'  # /images/, /labels/ substrings
++    sa, sb = f'{os.sep}images{os.sep}', f'{os.sep}labels-seg{os.sep}'  # /images/, /labels/ substrings
+     return [sb.join(x.rsplit(sa, 1)).rsplit('.', 1)[0] + '.txt' for x in img_paths]
+ 
+ 
+-- 
+2.17.1
+
