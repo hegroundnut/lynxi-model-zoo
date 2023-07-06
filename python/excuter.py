@@ -9,16 +9,63 @@ class lynxiInfer(object):
     def __init__(self, model_path, deviceId=0, cover_type=True) -> None:
         self.engine = lynpy.Model(path=model_path, dev_id=deviceId)
         self.cover_type = cover_type
-    
-    def run(self, x):
-        input = self.engine.input_tensor().from_numpy(x).apu()
-        self.engine(input).cpu()
+        self.batch_size = self.engine.batch_size
+        self.inputs_type = self.engine.get_input_dtype()
+        self.num_inputs = len(self.inputs_type)
+
+    """
+        apu推理之后输出
+        [batch0][tensor0, tensor1, ..., tensorX]
+        [batch1][tensor0, tensor1, ..., tensorX]
+        ...
+        [batchN][tensor0, tensor1, ..., tensorX]
+
+        将其转变为
+        [batch_tensor0, batch_tensor1, batch_tensor2, ...]
+    """
+    def output_list(self, input):
+        self.engine(input)
+        apu_outs_list = self.engine.output_list()
         outputs = []
-        for out in self.engine.output_list()[0]:
-            if self.cover_type:
-                outputs.append(out.cpu().numpy().astype(np.float32))
-            else:
-                outputs.append(out.cpu().numpy())
+
+        num_nodes = len(apu_outs_list[0])
+        out_tensors = [[] for _ in range(num_nodes)]
+
+        for batch_outputs in apu_outs_list:   # 遍历batch
+            for n, node in enumerate(batch_outputs):    # 遍历输出节点
+                if self.cover_type:
+                    out_tensors[n].append(node.cpu().numpy().astype(np.float32))
+                else:
+                    out_tensors[n].append(node.cpu().numpy())
+
+        outputs = [np.concatenate(out_tensors[n]) for n in range(num_nodes)]
+        return outputs
+                
+    def run(self, x):
+        # 输入为单节点
+        input = None
+        if isinstance(x, np.ndarray):
+            input = self.engine.input_tensor().from_numpy(x).apu()
+        elif isinstance(x, list) and self.num_inputs != 1:      # 特指多输入节点时的情况
+            assert len(x) == self.num_inputs, 'required inputs {}, give inputs {}'.format(self.num_inputs, len(x))
+            single_batch_input_datas = self.engine.input_size / self.batch_size
+            batch_input = np.zeros((self.batch_size, single_batch_input_datas), dtype=np.int8)
+
+            node_data_shift = 0
+            for l, node in enumerate(x):  # 取出每个输入节点的所有batch输入
+                b = node.shape(0)
+                if b == self.batch_size:    # 如果该输入节点数据的第一维和模型中batch size一致
+                    node_data_nbytes = node[0].nbytes
+                    node = node.reshape(b, -1)
+                else:
+                    node_data_nbytes = node.nbytes
+                    node = node.flatten()
+                node.dtype = np.int8
+                batch_input[:, node_data_shift:node_data_shift+node_data_nbytes] = node
+                node_data_shift += node_data_nbytes
+
+            input = self.engine.input_tensor().from_numpy(batch_input).apu()
+        outputs = self.output_list(input)
         return outputs
 
     def __call__(self, x):

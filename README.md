@@ -53,14 +53,23 @@ Caffe-Yolo检测
 - [yolov2](examples/opensource/caffe/cv/object_detect/yolov2/)
 - [yolov3](examples/opensource/caffe/cv/object_detect/yolov3/)
 
-UNet分割
+分割
 - [UNet](examples/opensource/pytorch/cv/segmentation/UNet/)
+- [yolov5-seg](examples/opensource/pytorch/cv/segmentation/yolov5-seg/)
+- [yolov8-seg](examples/opensource/pytorch/cv/segmentation/yolov8-seg/)
 
 行人属性识别
 - [Person-Attribute](examples/opensource/pytorch/cv/image_classification/Person-Attribute/)
 
 车辆属性识别
 - [Vehicle-Attribute](examples/opensource/onnx/cv/image_classification/Vehicle-Attribute/)
+
+车牌检测
+- [YOLOv5-LPRNet-Licence-Recognition](examples/opensource/pytorch/cv/object_detect/yolov5-LPRNet-Licence-Recognition/)
+- [Chinese_license_plate_detection_recognition](examples/opensource/pytorch/cv/object_detect/yolov5-plate-detect/)
+
+车牌识别
+- [Caffe-plate-recognition](examples/opensource/caffe/cv/image_classification/Plate_recognition/)
 
 烟火检测
 - [yolov5-fire_smoke](examples/opensource/pytorch/cv/object_detect/yolov5-fire_smoke/)
@@ -71,15 +80,29 @@ UNet分割
 人脸检测
 - [yolov5-face-detect](examples/opensource/pytorch/cv/object_detect/yolov5-face-detect/)
 - [yolov7-face-detect](examples/opensource/pytorch/cv/object_detect/yolov7-face-detect/)
+- [Pytorch-retinaface](examples/opensource/pytorch/cv/object_detect/retinaface/)
+- [insightface-scrfd](examples/opensource/onnx/cv/face_detect/scrfd/)
 
 人脸识别
-- [insight_face](examples/opensource/onnx/cv/face_recognition/arcface/)
+- [face_recognition_arcface](examples/opensource/onnx/cv/face_recognition/arcface/)
 
 人脸性别年龄
 - [face_attribute](examples/opensource/onnx/cv/face_attribute/insightface)
 
 通用目标检测
 - [Yolov5](examples/opensource/pytorch/cv/object_detect/ultralytics_yolov5/)
+- [Pytorch-SSD](examples/opensource/pytorch/cv/object_detect/ssd/)
+- [Pytorch-FCOS](examples/opensource/pytorch/cv/object_detect/FCOS/)
+
+人体关键点检测
+- [openpose-pytorch](examples/opensource/pytorch/cv/object_detect/openpose/)
+- [yolov8-pose](examples/opensource/pytorch/cv/object_detect/yolov8-pose/)
+
+目标跟踪
+- [DeepSort](examples/opensource/pytorch/cv/tracking/yolov5-deepsort/)
+
+NLP
+- [bert-chinese-classfication](examples/opensource/pytorch/nlp/classification/bert_chinese_classification/)
 
 ## 免责声明
 

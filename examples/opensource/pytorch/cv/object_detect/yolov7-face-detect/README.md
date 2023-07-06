@@ -14,6 +14,19 @@
 
 请根据`config`文件夹下配置文件中`code_url`下载代码到当前目录，请保留代码`git`
 
+``` shell
+# 请先进入代码目录之后再进行后续操作
+# 该部分内容包含在run.sh中的check_code部分，如果想自己手动分步执行各个流程，请先手动执行打patch操作！！！
+# 首次执行之后，后面可跳过本步骤
+# 切换到patch指定提交
+git checkout 2f4e83670836f539203ef2fa545fb29b0dc5493f
+# 合入patch修改
+git am ../patch/0001-yolov7_face_fix_5dims_permute.patch --ignore-whitespace
+# 如果运行失败请查看错误log，咨询相关开发人员
+# 安装相关依赖
+pip3 install -r requirements.txt
+```
+
 ### 2.2 下载模型和数据集
 
 模型下载链接以及数据集下载链接请参考`config`文件夹下配置文件中`model_url`和`dataset_url`
@@ -67,7 +80,7 @@ python3 lynxi_model_build.py --model ${model_path} \
 ``` bash
 # ${model}为编译生成物
 # ${name}为pytorch模型
-python3 lyncompare.py --model ${model} \
+python3 model_compare.py --model ${model} \
                       --torchmodel ${name}   \
                       --variance 255
 ```

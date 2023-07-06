@@ -1,4 +1,4 @@
-# Yolo-face
+# Face-recognition
 本例子用于展示`insightface`人脸特征提取模型转换示例
 [insightface](https://github.com/deepinsight/insightface.git)
 
