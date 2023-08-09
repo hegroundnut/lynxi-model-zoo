@@ -16,7 +16,7 @@
 - Lyngor V1.11.0
 
 ``` shell
-git clone http://git.lynxi.com:8929/application/lynxi-model-zoo.git
+git clone https://gitee.com/Lynxi/lynxi-model-zoo.git
 cd lynxi-model-zoo
 
 # 创建并激活虚拟环境
