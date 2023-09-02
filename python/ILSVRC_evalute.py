@@ -153,7 +153,7 @@ def parse_opt():
     parser = argparse.ArgumentParser()
     parser.add_argument('--model-fp16', type=str, default='', help='model lyngor path')
     parser.add_argument('--model-int8', type=str, default='', help='model lyngor path')
-    parser.add_argument('--dataset', type=str, default='../../../../../../dataset/ILSVRC/ILSVRC2012_val/', help='ILSVRC2012_val')
+    parser.add_argument('--dataset', type=str, default='../../../../../../dataset/ilsvrc2012/ILSVRC2012_val/', help='ILSVRC2012_val')
     parser.add_argument('--resize', type=int, default=256, help='resize')
     parser.add_argument('--cropsize', type=int, default=224, help='input size')
     parser.add_argument('--device', type=int, default=0, help='apu id')

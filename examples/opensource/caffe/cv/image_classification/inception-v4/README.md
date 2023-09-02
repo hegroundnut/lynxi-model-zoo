@@ -39,15 +39,15 @@ mv inception-v4.caffemodel inception_v4.caffemodel
 
 ``` bash
 # 下载ILSVRC2012_val数据集
-# 请根据dataset_url链接下载ILSVRC2012_val.zip到/PROJECT_ROOT/dataset/ILSVRC目录下并解压
+# 请根据dataset_url链接下载ILSVRC2012_val.zip到/PROJECT_ROOT/dataset/ilsvrc2012目录下并解压
 
 # 创建数据软连接
 # 请保证当前路径在Inception_v4目录
 mkdir ./datasets/
-ln -sf /PROJECT_ROOT/dataset/ILSVRC/ ./datasets/
+ln -sf ../../../../../../../dataset/ilsvrc2012/ ./datasets/
 
-# 如果需要查看模型量化之后精度和性能，请自行在/PROJECT_ROOT/dataset/ILSVRC/目录下建立quant_image文件夹，并放入待量化的图片（简单验证可放入10-20张图片）
-# 请确保待量化图片放置于/PROJECT_ROOT/dataset/ILSVRC/quant_image文件夹
+# 如果需要查看模型量化之后精度和性能，请自行在/PROJECT_ROOT/dataset/ilsvrc2012/目录下建立quant_image文件夹，并放入待量化的图片（简单验证可放入10-20张图片）
+# 请确保待量化图片放置于/PROJECT_ROOT/dataset/ilsvrc2012/quant_image文件夹
 # 如果该步骤未进行，则不会编译量化模型
 ```
 
@@ -80,7 +80,7 @@ python3 ../../../../../../python/lynxi_model_compile.py \
         --mean 128.0 128.0 128.0 \
         --variance 128.0 \
         --quant \
-        --quant_images ../../../../../../dataset/ILSVRC/quant_image/
+        --quant_images ../../../../../../dataset/ilsvrc2012/quant_image/
 ```
 脚本执行完成之后会输出模型编译是否成功以及生成物保存路径，默认生成物存放在`./runtime`目录。
 
@@ -99,7 +99,7 @@ python3 model_compare.py --model name \
 ### 2.5 ILSVRC2012数据集精度验证
 ``` bash
 # 编译生成物验证请传入对应模型路径:name即可（注意需要带'/Net_0/'）
-python3 val.py --model name --dataset_root ./datasets/ILSVRC/ILSVRC2012_val/
+python3 val.py --model name --dataset_root ./datasets/ilsvrc2012/ILSVRC2012_val/
 
 ```
 

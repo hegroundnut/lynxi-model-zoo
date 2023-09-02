@@ -29,13 +29,22 @@ def build_model(
         quant=False,
         quant_images="",
         quant_wscale="max_c",
+        **kwargs,
         ):
 
-    input_shapes = None
-    if len(imgsz) == 2:
-        input_shapes = [1, 3, imgsz[0], imgsz[1]]
+    version = -1 if "version" not in kwargs.keys() else kwargs["version"]
+    run_batch = 1 if "run_batch" not in kwargs.keys() else kwargs["run_batch"]
+
+    inputs_dict = None
+    if "inputs_dict" in kwargs.keys():
+        inputs_dict = kwargs["inputs_dict"]
     else:
-        input_shapes = [1, 3, imgsz[0], imgsz[0]]
+        input_shapes = None
+        if len(imgsz) == 2:
+            input_shapes = [1, 3, imgsz[0], imgsz[1]]
+        else:
+            input_shapes = [1, 3, imgsz[0], imgsz[0]]
+        inputs_dict = {input_nodes[0]:input_shapes}
     ### 量化校准相关
     ### 检查文件夹里是否有图片, 生成校验数据集
     qconf=None
@@ -63,7 +72,7 @@ def build_model(
         model=model,
         model_type=model_type,
         weight=weight,
-        inputs_dict={input_nodes[0]:input_shapes},
+        inputs_dict=inputs_dict,
         outputs=output_nodes,
         mean=mean,
         variance=variance,
@@ -72,11 +81,11 @@ def build_model(
         transpose_axis=transpose_axis,
         out_transpose_axis=out_transpose_axis,) 
     # 步骤b：通过lyn.Builder对算子图进行编译，得到推理引擎（既新模型）
-    offline_builder = lyn.Builder(target='apu', map_batch=batch_size)
+    offline_builder = lyn.Builder(target='apu', run_batch=run_batch)
     if quant:
-        offline_builder.build(mod.graph, mod.params, out_path=output_path, build_mode=build_mode, opt_level=opt_level, post_mode=post_mode, qconf=qconf)
+        offline_builder.build(mod.graph, mod.params, out_path=output_path, build_mode=build_mode, opt_level=opt_level, post_mode=post_mode, qconf=qconf, version=version)
     else:
-        offline_builder.build(mod.graph, mod.params, out_path=output_path, build_mode=build_mode, post_mode=post_mode, opt_level=opt_level)
+        offline_builder.build(mod.graph, mod.params, out_path=output_path, build_mode=build_mode, post_mode=post_mode, opt_level=opt_level, version=version)
     print("###[lynbuild] model build end! output_path is:", output_path)
     return output_path
 
@@ -100,7 +109,7 @@ def parse_opt():
     parser.add_argument('--opt_level', type=int, default=3, help='optimization level')
     parser.add_argument('--post_mode', type=int, default=0, help='set yolov5 post model type')
     parser.add_argument('--quant', action='store_true', help='INT8 quantization')
-    parser.add_argument('--quant_images', type=str, default='../../../../../../dataset/ILSVRC/image/', help='quant images dir')
+    parser.add_argument('--quant_images', type=str, default='../../../../../../dataset/ilsvrc2012/image/', help='quant images dir')
     parser.add_argument('--quant_wscale', type=str, default='max_c', help='quant wscale. "power2" : 取比最大值大的2^n作为scale ; "max" : 取最大值作为scale; "max_c" : 逐通道取最大值作为scale')
     opt = parser.parse_args()
     return opt

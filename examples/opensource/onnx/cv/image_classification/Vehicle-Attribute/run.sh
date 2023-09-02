@@ -43,7 +43,7 @@ function Build_model() {
         Info $msg
     fi
 
-    quant_images_path=${PROJECT_ROOT}/dataset/VeRi/quant_image/
+    quant_images_path=${PROJECT_ROOT}/dataset/Vehicle-Attribute/quant_image/
 
     if [ -d ${quant_images_path} ]; then
         count=$(find ${quant_images_path} -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" \) | wc -l)
@@ -88,7 +88,7 @@ function Run_compare() {
     onnx_model=$1
     model_list=()
     # 自动获取当前lyngor版本编译生成物
-    model_path='./runtime/'$(pip3 list | grep lyngor | awk '{print$2}' |xargs bash -c 'ls ./runtime | grep ${0}')
+    model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
     model_names=$(ls ${model_path})
 
@@ -132,7 +132,7 @@ function Run_val() {
         model_list=(${onnx_model})
     fi
     # 自动获取当前lyngor版本编译生成物
-    model_path='./runtime/'$(pip3 list | grep lyngor | awk '{print$2}' |xargs bash -c 'ls ./runtime | grep ${0}')
+    model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
     model_names=$(ls ${model_path})
 
@@ -165,7 +165,7 @@ function Run_val() {
 function Run_perf() {
     model_list=()
     # 自动获取当前lyngor版本编译生成物
-    model_path='./runtime/'$(pip3 list | grep lyngor | awk '{print$2}' |xargs bash -c 'ls ./runtime | grep ${0}')
+    model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
     model_names=$(ls ${model_path})
 

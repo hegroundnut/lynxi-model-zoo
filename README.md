@@ -48,13 +48,15 @@ pip3 install lyngor-x.x.x.x-cp36-cp36m-linux_x86_64.whl
 - [SqueezeNet-V1.1](examples/opensource/caffe/cv/image_classification/SqueezeNet_v1.1/)
 - [RepVGG](examples/opensource/pytorch/cv/image_classification/RepVGG/)
 - [VGG16](examples/opensource/caffe/cv/image_classification/VGG/)
+- [Pytorch-mobilenet-cifar100](examples/opensource/pytorch/cv/image_classification/mobilenet/)
 
 Caffe-Yolo检测
 - [yolov2](examples/opensource/caffe/cv/object_detect/yolov2/)
 - [yolov3](examples/opensource/caffe/cv/object_detect/yolov3/)
 
 分割
-- [UNet](examples/opensource/pytorch/cv/segmentation/UNet/)
+- [UNet-carvana](examples/opensource/pytorch/cv/segmentation/UNet/)
+- [unet-voc](examples/opensource/pytorch/cv/segmentation/unet_voc/)
 - [yolov5-seg](examples/opensource/pytorch/cv/segmentation/yolov5-seg/)
 - [yolov8-seg](examples/opensource/pytorch/cv/segmentation/yolov8-seg/)
 
@@ -91,18 +93,23 @@ Caffe-Yolo检测
 
 通用目标检测
 - [Yolov5](examples/opensource/pytorch/cv/object_detect/ultralytics_yolov5/)
+- [yolov8](examples/opensource/pytorch/cv/object_detect/yolov8/)
 - [Pytorch-SSD](examples/opensource/pytorch/cv/object_detect/ssd/)
 - [Pytorch-FCOS](examples/opensource/pytorch/cv/object_detect/FCOS/)
+- [Pytorch-YOLOX](examples/opensource/pytorch/cv/object_detect/Megvii_YOLOX/)
 
 人体关键点检测
 - [openpose-pytorch](examples/opensource/pytorch/cv/object_detect/openpose/)
 - [yolov8-pose](examples/opensource/pytorch/cv/object_detect/yolov8-pose/)
 
+文本检测识别(文本检测+文字方向预测+文字识别)
+- [paddlepaddle-OCRv3](examples/opensource/onnx/cv/ocr/paddlepaddle/)
+
 目标跟踪
 - [DeepSort](examples/opensource/pytorch/cv/tracking/yolov5-deepsort/)
 
-NLP
-- [bert-chinese-classfication](examples/opensource/pytorch/nlp/classification/bert_chinese_classification/)
+交通流量
+- [STSGCN](examples/opensource/pytorch/tsf/trafficflow/stsgcn/)
 
 ## 免责声明
 

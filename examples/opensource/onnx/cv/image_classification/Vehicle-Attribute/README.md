@@ -13,16 +13,16 @@
 模型下载链接以及数据集下载链接请参考`config`文件夹下配置文件中`model_url`和`dataset_url`
 ``` shell
 # 下载数据集
-# 根据dataset_url下载数据集，解压数据集到{PROJECT_ROOT}/dataset/VeRi
+# 根据dataset_url下载数据集，解压数据集到{PROJECT_ROOT}/dataset/Vehicle-Attribute
 # 然后生成测试标签
 python3 conver.py
 
 # 在本例子目录建立datasets目录，然后建立软链接到数据集
 cd datasets
-ln -sf {PROJECT_ROOT}/dataset/VeRi/VeRi .
+ln -sf {PROJECT_ROOT}/dataset/Vehicle-Attribute/VeRi .
 
-# 如果需要查看模型量化之后精度和性能，请自行在${PROJECT_ROOT}/dataset/VeRi/目录下建立quant_image文件夹，并放入待量化的图片（简单验证可放入10-20张图片）
-# 请确保待量化图片放置于${PROJECT_ROOT}/dataset/VeRi/quant_image文件夹
+# 如果需要查看模型量化之后精度和性能，请自行在${PROJECT_ROOT}/dataset/Vehicle-Attribute/目录下建立quant_image文件夹，并放入待量化的图片（简单验证可放入10-20张图片）
+# 请确保待量化图片放置于${PROJECT_ROOT}/dataset/Vehicle-Attribute/quant_image文件夹
 # 如果该步骤未进行，则不会编译量化模型
 
 # 请根据model_url下载原始模型
@@ -72,7 +72,7 @@ python3 ${PROJECT_ROOT}/python/lynxi_model_compile.py \
                             --mean 123.68 116.28 103.5 \
                             --variance 57.375 \
                             --quant \
-                            --quant_images ${PROJECT_ROOT}/dataset/VeRi/quant_image/
+                            --quant_images ${PROJECT_ROOT}/dataset/Vehicle-Attribute/quant_image/
 ```
 
 编译完成之后生成物存放在`./runtime/Lyngor_vx.x.x_xxxxx`目录

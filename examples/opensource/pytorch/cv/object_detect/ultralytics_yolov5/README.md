@@ -137,6 +137,11 @@ python3 lynxi_val.py --data ./yolov5/data/coco.yaml \
 | yolov5n_v7.0    | float32   | 1          | 0.451  | Pytorch     |  -   |
 | yolov5m_v7.0    | float32   | 1          | 0.633  | Pytorch     |  -   |
 | yolov5l_v7.0    | float32   | 1          | 0.665  | Pytorch     |  -   |
+| yolov5x_v7.0    | float32   | 1          | 0.684  | Pytorch     |  -   |
+| yolov5x_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000           | float16   | 1          | 0.684  | lyngor    | 11  |
+| yolov5x_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_quant     | int8      | 1          | 0.657  | lyngor    | 16  |
+| yolov5x_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_x7        | float16   | 1          | 0.683  | lyngor    | 12  |
+| yolov5x_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant  | int8      | 1          | 0.658  | lyngor    | 19  |
 | yolov5l_v6.0_b1_h640_w640_c3_iuint8_ofloat16_0000           | float16   | 1          | 0.662  | lyngor    | 25  |
 | yolov5l_v6.0_b1_h640_w640_c3_iuint8_ofloat16_0000_quant     | int8      | 1          | 0.641  | lyngor    | 37  |
 | yolov5l_v6.0_b1_h640_w640_c3_iuint8_ofloat16_0000_x7        | float16   | 1          | 0.662  | lyngor    | 30  |

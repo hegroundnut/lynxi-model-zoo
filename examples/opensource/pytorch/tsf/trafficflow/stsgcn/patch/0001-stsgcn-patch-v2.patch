@@ -1,0 +1,212 @@
+From 2d66e3902006fe4580c6b2257b43b33df81ede28 Mon Sep 17 00:00:00 2001
+From: "renhuan.xia" <renhuan.xia@lynxi>
+Date: Mon, 7 Aug 2023 15:44:56 +0800
+Subject: [PATCH] stsgcn-patch-v2
+
+---
+ PEMSD4.conf |  4 ++--
+ model.py    | 34 ++++++++++++++++--------------
+ utils.py    | 60 ++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 3 files changed, 80 insertions(+), 18 deletions(-)
+
+diff --git a/PEMSD4.conf b/PEMSD4.conf
+index c2c6889..0754d5b 100644
+--- a/PEMSD4.conf
++++ b/PEMSD4.conf
+@@ -1,6 +1,6 @@
+ [data]
+-data=./data/processed/PEMS04/
+-sensors_distance=./data/PEMS04/PEMS04.csv
++data=./datasets/data/processed/PEMS04/
++sensors_distance=./datasets/data/PEMS04/PEMS04.csv
+ seed=10
+ column_wise=False
+ normalizer=std
+diff --git a/model.py b/model.py
+index b6b862d..e170190 100644
+--- a/model.py
++++ b/model.py
+@@ -29,19 +29,20 @@ class gcn_operation(nn.Module):
+ 
+     def forward(self, x, mask=None):
+         """
+-        :param x: (3*N, B, Cin)
++        :param x: (B, 3*N, Cin)
+         :param mask:(3*N, 3*N)
+-        :return: (3*N, B, Cout)
++        :return: (B, 3*N, Cout)
+         """
+         adj = self.adj
+         if mask is not None:
+             adj = adj.to(mask.device) * mask
+ 
+-        x = torch.einsum('nm, mbc->nbc', adj.to(x.device), x)  # 3*N, B, Cin
++        # x = torch.einsum('nm, mbc->nbc', adj.to(x.device), x)  # 3*N, B, Cin
++        x = torch.matmul(adj.to(x.device), x) # B, 3*N, Cin
+ 
+         if self.activation == 'GLU':
+-            lhs_rhs = self.FC(x)  # 3*N, B, 2*Cout
+-            lhs, rhs = torch.split(lhs_rhs, self.out_dim, dim=-1)  # 3*N, B, Cout
++            lhs_rhs = self.FC(x)  # B, 3*N, 2*Cout
++            lhs, rhs = torch.split(lhs_rhs, self.out_dim, dim=-1)  # B, 3*N, Cout
+ 
+             out = lhs * torch.sigmoid(rhs)
+             del lhs, rhs, lhs_rhs
+@@ -49,7 +50,7 @@ class gcn_operation(nn.Module):
+             return out
+ 
+         elif self.activation == 'relu':
+-            return torch.relu(self.FC(x))  # 3*N, B, Cout
++            return torch.relu(self.FC(x))  # B, 3*N, Cout
+ 
+ 
+ class STSGCM(nn.Module):
+@@ -93,9 +94,9 @@ class STSGCM(nn.Module):
+ 
+     def forward(self, x, mask=None):
+         """
+-        :param x: (3N, B, Cin)
++        :param x: (B, 3*N, Cin)
+         :param mask: (3N, 3N)
+-        :return: (N, B, Cout)
++        :return: (B, N, Cout)
+         """
+         need_concat = []
+ 
+@@ -103,14 +104,14 @@ class STSGCM(nn.Module):
+             x = self.gcn_operations[i](x, mask)
+             need_concat.append(x)
+ 
+-        # shape of each element is (1, N, B, Cout)
++        # shape of each element is (1, B, N, Cout)
+         need_concat = [
+             torch.unsqueeze(
+-                h[self.num_of_vertices: 2 * self.num_of_vertices], dim=0
++                h[:, self.num_of_vertices: 2 * self.num_of_vertices], dim=0
+             ) for h in need_concat
+         ]
+ 
+-        out = torch.max(torch.cat(need_concat, dim=0), dim=0).values  # (N, B, Cout)
++        out = torch.max(torch.cat(need_concat, dim=0), dim=0).values  # (B, N, Cout)
+ 
+         del need_concat
+ 
+@@ -201,9 +202,11 @@ class STSGCL(nn.Module):
+             t = torch.reshape(t, shape=[batch_size, self.strides * self.num_of_vertices, self.in_dim])
+             # (B, 3*N, Cin)
+ 
+-            t = self.STSGCMS[i](t.permute(1, 0, 2), mask)  # (3*N, B, Cin) -> (N, B, Cout)
++            # t = self.STSGCMS[i](t.permute(1, 0, 2), mask)  # (3*N, B, Cin) -> (N, B, Cout)
++            t = self.STSGCMS[i](t, mask)  # (B, 3*N, Cin) -> (B, N, Cout)
+ 
+-            t = torch.unsqueeze(t.permute(1, 0, 2), dim=1)  # (N, B, Cout) -> (B, N, Cout) ->(B, 1, N, Cout)
++            #t = torch.unsqueeze(t.permute(1, 0, 2), dim=1)  # (N, B, Cout) -> (B, N, Cout) ->(B, 1, N, Cout)
++            t = torch.unsqueeze(t, dim=1)  # (B, N, Cout) ->(B, 1, N, Cout)
+ 
+             need_concat.append(t)
+ 
+@@ -243,7 +246,8 @@ class output_layer(nn.Module):
+         """
+         batch_size = x.shape[0]
+ 
+-        x = x.permute(0, 2, 1, 3)  # B, N, Tin, Cin
++        # x = x.permute(0, 2, 1, 3)  # B, N, Tin, Cin
++        x = x.transpose(1,2) # B, N, T, Cin
+ 
+         out1 = torch.relu(self.FC1(x.reshape(batch_size, self.num_of_vertices, -1)))
+         # (B, N, Tin, Cin) -> (B, N, Tin * Cin) -> (B, N, hidden)
+@@ -252,7 +256,7 @@ class output_layer(nn.Module):
+ 
+         del out1, batch_size
+ 
+-        return out2.permute(0, 2, 1)  # B, horizon, N
++        return out2.transpose(1, 2)  # B, horizon, N
+ 
+ 
+ class STSGCN(nn.Module):
+diff --git a/utils.py b/utils.py
+index 9f81199..c42539c 100644
+--- a/utils.py
++++ b/utils.py
+@@ -1,12 +1,15 @@
+ import os
++import ast
+ import torch
+ import random
+ import argparse
+ import numpy as np
+ import pandas as pd
++import configparser
+ 
+-device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
++from model import STSGCN
+ 
++device = torch.device("cpu")
+ 
+ def log_string(log, string):
+     """打印log"""
+@@ -334,6 +337,61 @@ def metric(pred, real):
+ 
+     return mae, mape, rmse
+ 
++def load_model(model_path, model_config):
++    modelConfig = configparser.ConfigParser()
++    modelConfig.read(model_config)
++
++    adj = get_adjacency_matrix(distance_df_filename=modelConfig['data']['sensors_distance'],
++                               num_of_vertices=modelConfig['model']['num_of_vertices'],
++                               type_=modelConfig['model']['construct_type'],
++                               id_filename=None)
++
++    local_adj = construct_adj(A=adj,
++                              steps=ast.literal_eval(modelConfig['model']['strides']))
++
++    local_adj = torch.FloatTensor(local_adj)
++
++    model = STSGCN(
++        adj=local_adj,
++        history=ast.literal_eval(modelConfig['model']['history']),
++        num_of_vertices=ast.literal_eval(modelConfig['model']['num_of_vertices']),
++        in_dim=ast.literal_eval(modelConfig['model']['in_dim']),
++        hidden_dims=ast.literal_eval(modelConfig['model']['hidden_dims']),
++        first_layer_embedding_size=ast.literal_eval(modelConfig['model']['first_layer_embedding_size']),
++        out_layer_dim=ast.literal_eval(modelConfig['model']['out_layer_dim']),
++        activation=modelConfig['model']['activation'],
++        use_mask=ast.literal_eval(modelConfig['model']['use_mask']),
++        temporal_emb=ast.literal_eval(modelConfig['model']['temporal_emb']),
++        spatial_emb=ast.literal_eval(modelConfig['model']['spatial_emb']),
++        horizon=ast.literal_eval(modelConfig['model']['horizon']),
++        strides=ast.literal_eval(modelConfig['model']['strides'])
++    )
++    
++    model.load_state_dict({k.replace('module.', ''): v for k, v in torch.load(model_path, map_location='cpu').items()})
++
++    return model
++
++def get_dataloader(model_config, batch_size):
++    modelConfig = configparser.ConfigParser()
++    modelConfig.read(model_config)
++
++    dataloader = load_dataset(dataset_dir=modelConfig['data']['data'],
++                        normalizer=modelConfig['data']['normalizer'],
++                        batch_size=batch_size,
++                        valid_batch_size=batch_size,
++                        test_batch_size=batch_size,
++                        column_wise=ast.literal_eval(modelConfig['data']['column_wise']))
++    
++    return dataloader
++
++def get_inputs_dict(model_config):
++    modelConfig = configparser.ConfigParser()
++    modelConfig.read(model_config)
++
++    input_dict = {'data':(1, ast.literal_eval(modelConfig['model']['history']), ast.literal_eval(modelConfig['model']['num_of_vertices']), ast.literal_eval(modelConfig['model']['in_dim']))}
++
++    return input_dict
++
+ 
+ if __name__ == '__main__':
+     adj = get_adjacency_matrix("./data/PEMS04/PEMS04.csv", 307, id_filename=None)
+-- 
+2.17.1
+

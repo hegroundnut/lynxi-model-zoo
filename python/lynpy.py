@@ -25,18 +25,38 @@ import sys
 sys.path.append('/usr/lib')
 sys.path.append('/usr/local/lynxi/sdk/pysdk/lib')
 
-import pylynchipsdk as sdk
+try:
+    import pylynchipsdk as sdk
+except ImportError as e:
+    print(f"Failed to import package: {e}")
+    print("------*******------")
+    print("Please install pylynchipsdk with whl and try again")
+    print("  pylynchipsdk whl may in /usr/local/lynxi/sdk/pysdk/whl/")
+    print("------*******------")
+    sys.exit(1)
 import numpy as np
 
+from typing import Union
 
 SDK_DTYPE = {
-    sdk.lyn_data_type_t.DT_INT8: 'int8',
-    sdk.lyn_data_type_t.DT_UINT8: 'uint8',
-    sdk.lyn_data_type_t.DT_INT32: 'int32',
-    sdk.lyn_data_type_t.DT_UINT32: 'uint32',
-    sdk.lyn_data_type_t.DT_FLOAT: 'float32',
-    sdk.lyn_data_type_t.DT_FLOAT16: 'float16',
+    sdk.lyn_data_type_t.DT_UNDEFINED: 'undefined',
+    sdk.lyn_data_type_t.DT_FLOAT:     'float32',
+    sdk.lyn_data_type_t.DT_FLOAT16:   'float16',
+    sdk.lyn_data_type_t.DT_INT8:      'int8',
+    sdk.lyn_data_type_t.DT_INT16:     'int16',
+    sdk.lyn_data_type_t.DT_UINT16:    'uint16',
+    sdk.lyn_data_type_t.DT_UINT8:     'uint8',
+    sdk.lyn_data_type_t.DT_INT32:     'int32',
+    sdk.lyn_data_type_t.DT_INT64:     'int64',
+    sdk.lyn_data_type_t.DT_UINT32:    'uint32',
+    sdk.lyn_data_type_t.DT_UINT64:    'uint64',
+    sdk.lyn_data_type_t.DT_BOOL:      'bool',
+    sdk.lyn_data_type_t.DT_DOUBLE:    'double',
+    sdk.lyn_data_type_t.DT_BF16:      'bfloat16',
+    sdk.lyn_data_type_t.DT_TF32:      'tf32',
+    sdk.lyn_data_type_t.DT_INT4:      'int4',
 }
+
 
 class Tensor(object):
     '''lynpy.Tensor is a common data object which used to manage the data on device memory.

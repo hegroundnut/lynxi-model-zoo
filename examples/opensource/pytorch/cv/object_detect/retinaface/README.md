@@ -115,7 +115,7 @@ python ./evaluation.py -p $SAMPLE_ROOT/${resuls_folde} \
 
 | Model           | Precision | BatchSize  | AP_easy | AP_medium | AP_hard | Framework | FPS  |               other            |
 | --------------- | --------- | ---------- | ------  | --------- | ------- | --------- | ---  | ------------------------------ |
-| Retinaface      | float32   | 1          | 96.942  |   96.175  |  91.857 | -------   | ---  | 官方结果(翻转和多尺度测试)       |
+| Retinaface      | float32   | 1          | 96.942  |   96.175  |  91.857 | Pytorch   | ---  | 官方结果(翻转和多尺度测试)       |
 | Retinaface      | float32   | 1          | 92.264  |   91.556  |  83.393 | Pytorch   | 50   | 单尺度(1200 * 800) w * h测试    |
 | Retinaface      | float16   | 1          | 92.258  |   91.558  |  83.417 | lyngor    | 3    | 单尺度(1200 * 800) w * h测试    |
 

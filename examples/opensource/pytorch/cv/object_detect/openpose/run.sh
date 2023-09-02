@@ -82,7 +82,7 @@ function Run_compare() {
     torch_model=$1
     model_list=()
     # 自动获取当前lyngor版本编译生成物
-    model_path='./runtime/'$(pip3 list | grep lyngor | awk '{print$2}' |xargs bash -c 'ls ./runtime | grep ${0}')
+    model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
     model_names=$(ls ${model_path})
 
@@ -124,7 +124,7 @@ function Run_val() {
         model_list=(${torch_model})
     fi
     # 自动获取当前lyngor版本编译生成物
-    model_path='./runtime/'$(pip3 list | grep lyngor | awk '{print$2}' |xargs bash -c 'ls ./runtime | grep ${0}')
+    model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
     model_names=$(ls ${model_path})
 
@@ -156,7 +156,7 @@ function Run_val() {
 function Run_perf() {
     model_list=()
     # 自动获取当前lyngor版本编译生成物
-    model_path='./runtime/'$(pip3 list | grep lyngor | awk '{print$2}' |xargs bash -c 'ls ./runtime | grep ${0}')
+    model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
     model_names=$(ls ${model_path})
 

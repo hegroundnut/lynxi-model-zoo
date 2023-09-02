@@ -41,7 +41,7 @@ def parse_opt():
     parser.add_argument('--opt_level', type=int, default=3, help='optimization level')
     parser.add_argument('--post_mode', type=int, default=0, help='set yolov5 post model type')
     parser.add_argument('--quant', action='store_true', help='INT8 quantization')
-    parser.add_argument('--quant_images', type=str, default='../../../../../../dataset/ILSVRC/image/', help='quant images dir')
+    parser.add_argument('--quant_images', type=str, default='../../../../../../dataset/ilsvrc2012/image/', help='quant images dir')
     parser.add_argument('--quant_wscale', type=str, default='max_c', help='quant wscale. "power2" : 取比最大值大的2^n作为scale ; "max" : 取最大值作为scale; "max_c" : 逐通道取最大值作为scale')
     opt = parser.parse_args()
 

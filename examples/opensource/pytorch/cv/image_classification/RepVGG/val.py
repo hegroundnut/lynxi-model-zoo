@@ -14,7 +14,7 @@ def parser_args():
     parser.add_argument('--model', type=str, default='', help='model path')
     parser.add_argument('--weight', type=str, default='', help='caffemodel')
     parser.add_argument('--device', type=int, default=0, help='apu device')
-    parser.add_argument('--dataset_root', type=str, default='./dataset/ILSVRC/ILSVRC2012_val', help='dataset root path')
+    parser.add_argument('--dataset_root', type=str, default='./dataset/ilsvrc2012/ILSVRC2012_val', help='dataset root path')
     parser.add_argument('--mean', nargs='+', type=float, default=[0.0], help='norm mean')
     parser.add_argument('--variance', nargs='+', type=float, default=[1.0], help='norm std')
     args = parser.parse_args()

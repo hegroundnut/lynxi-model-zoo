@@ -113,11 +113,12 @@ python3 lynxi_val.py --model ${name} \
 
 ## 3. 数据总结
 
-|  Model  | Precision | BatchSize  |   AP IoU=0.50 |  mAP  | Framework | FPS  |
-| ------- | --------- | ---------- | ------------  | ----- |---------- | ---  |
-|  FCOS   | float32   | 1          |     0.539     | 0.360 | Pytorch   | ---  |
-|  FCOS   | float16   | 1          |     0.539     | 0.360 |  lyngor   | 1    |
-|  FCOS   | int8      | 1          |     0.533     | 0.353 |  lyngor   | 1    |
+|  Model  | Precision | BatchSize  |   AP IoU=0.50 |  mAP  | Framework | FPS  |          Others             |
+| ------- | --------- | ---------- | ------------  | ----- |---------- | ---  |---------------------------- |
+|  FCOS   | float32   | 1          |     0.575     | 0.389 |---------- | ---  | 官方结果(翻转和多尺度测试)    |
+|  FCOS   | float32   | 1          |     0.539     | 0.360 | Pytorch   | ---  | 单尺度(1200 * 800) w * h测试 |
+|  FCOS   | float16   | 1          |     0.539     | 0.360 |  lyngor   | 1    | 单尺度(1200 * 800) w * h测试 |
+|  FCOS   | int8      | 1          |     0.533     | 0.353 |  lyngor   | 1    | 单尺度(1200 * 800) w * h测试 |
 
 ## 4. 免责声明
 
