@@ -90,7 +90,10 @@ class onnxInfer(object):
 
     # 暂时仅支持单输入，多输入后期再支持，且输入需要在调用前完成预处理
     def run(self, x):
-        pred = self.seesion.run(self.output_names, {self.input_name: x})
+        if isinstance(x, dict):
+            pred = self.seesion.run(self.output_names, x)
+        else:
+            pred = self.seesion.run(self.output_names, {self.input_name: x})
         return pred
 
     def __call__(self, x):

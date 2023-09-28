@@ -25,6 +25,7 @@ def parser_args():
     parser.add_argument('--model', type=str, default='', help='model path')
     parser.add_argument('--torchmodel', type=str, default='', help='torch model path')
     parser.add_argument('--device', type=int, default=0, help='apu device')
+    parser.add_argument('--imgsz', nargs='+', type=int, default=[640, 640], help="input image size")
     parser.add_argument('--mean', nargs='+', type=float, default=[0.0], help='norm mean')
     parser.add_argument('--variance', nargs='+', type=float, default=[1.0], help='norm std')
     args = parser.parse_args()
@@ -86,10 +87,10 @@ if __name__ == "__main__":
     torchscript_model.eval()
     torchscript_model.model.model[-1].lynxi_compile = True
 
-    torch_diff = model_compare_torch(torchscript_model, pt_model, variance=args.variance)
+    torch_diff = model_compare_torch(torchscript_model, pt_model, variance=args.variance, imgsz=args.imgsz)
     print('torch diff with before change coede with after: {}'.format(torch_diff))
 
-    mse_diff = model_compare(lynxi_model, pt_model, num_loop=100, mean=args.mean, variance=args.variance)
+    mse_diff = model_compare(lynxi_model, pt_model, num_loop=100, mean=args.mean, variance=args.variance, imgsz=args.imgsz)
     
     model_name = str(Path(args.model).parents[0].stem)
     print('{} compare with torch, mse loss: {}'.format(model_name, mse_diff))

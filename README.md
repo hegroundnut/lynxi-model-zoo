@@ -49,6 +49,7 @@ pip3 install lyngor-x.x.x.x-cp36-cp36m-linux_x86_64.whl
 - [RepVGG](examples/opensource/pytorch/cv/image_classification/RepVGG/)
 - [VGG16](examples/opensource/caffe/cv/image_classification/VGG/)
 - [Pytorch-mobilenet-cifar100](examples/opensource/pytorch/cv/image_classification/mobilenet/)
+- [Pytorch-resnet](examples/opensource/pytorch/cv/image_classification/resnet/)
 
 Caffe-Yolo检测
 - [yolov2](examples/opensource/caffe/cv/object_detect/yolov2/)
@@ -93,10 +94,12 @@ Caffe-Yolo检测
 
 通用目标检测
 - [Yolov5](examples/opensource/pytorch/cv/object_detect/ultralytics_yolov5/)
+- [yolov7](examples/opensource/pytorch/cv/object_detect/yolov7/)
 - [yolov8](examples/opensource/pytorch/cv/object_detect/yolov8/)
 - [Pytorch-SSD](examples/opensource/pytorch/cv/object_detect/ssd/)
 - [Pytorch-FCOS](examples/opensource/pytorch/cv/object_detect/FCOS/)
 - [Pytorch-YOLOX](examples/opensource/pytorch/cv/object_detect/Megvii_YOLOX/)
+- [ppyoloe](examples/opensource/onnx/cv/object_detect/ppyoloe/)
 
 人体关键点检测
 - [openpose-pytorch](examples/opensource/pytorch/cv/object_detect/openpose/)

@@ -23,12 +23,14 @@ function Warr() {
 function Build_model() {
     post_model=(0 1)
     model=$1
+    input_shape=$2
     for post in ${post_model[@]}
     do
         msg="start do model: ${model} without quant and post: ${post}"
         Info $msg
         python3 lynxi_model_build.py --model ${model} \
                                         --variance 255 \
+                                        --imgsz ${input_shape} ${input_shape}   \
                                         --post_mode ${post}
 
         if [ $? -ne 0 ]
@@ -50,6 +52,7 @@ function Build_model() {
                 Info $msg
                 python3 lynxi_model_build.py --model ${model} \
                                             --variance 255 \
+                                            --imgsz ${input_shape} ${input_shape}   \
                                             --quant \
                                             --quant_images ${quant_images_path} \
                                             --post_mode ${post}
@@ -81,11 +84,13 @@ function Build_model() {
 
 function Run_compare() {
     torch_model=$1
+    input_shape=$2
+    net_name=$3
     model_list=()
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "${net_name}_b")
 
     for name in ${model_names}
     do
@@ -103,6 +108,7 @@ function Run_compare() {
             Info $msg
             python3 model_compare.py --model $name \
                                     --torchmodel $torch_model  \
+                                    --imgsz $input_shape $input_shape   \
                                     --variance 255
 
             if [ $? -ne 0 ]
@@ -120,6 +126,9 @@ function Run_compare() {
 
 function Run_val() {
     torch_model=$1
+    input_shape=$2
+    net_name=$3
+    echo $torch_model
     if [ -n $SKIP_FRAMEWORK_VAL ] && [[ $SKIP_FRAMEWORK_VAL -ne 0 ]]
     then
         msg="skip framework val"
@@ -131,7 +140,7 @@ function Run_val() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "${net_name}_b")
 
     for name in ${model_names}
     do
@@ -145,6 +154,7 @@ function Run_val() {
         Info $msg
         python3 lynxi_val.py --data ./yolov5/data/coco.yaml \
                             --weights ${name} \
+                            --imgsz $input_shape    \
                             --batch-size 1 --device cpu
 
         if [ $? -ne 0 ]
@@ -160,11 +170,12 @@ function Run_val() {
 }
 
 function Run_perf() {
+    net_name=$1
     model_list=()
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "${net_name}_b")
 
     for name in ${model_names}
     do
@@ -182,7 +193,6 @@ function Run_perf() {
 
 # 0. default config
 runtime_dataset_root='./datasets/coco/'
-runtime_model_path='./weights/yolov5s.pt'
 runtime_code_path='./yolov5/'
 
 function check_dataset() {
@@ -198,10 +208,11 @@ function check_dataset() {
 }
 
 function check_model() {
-    source_file=$1
-    if [ -f ${runtime_model_path} ]
+    model_path=$1
+    source_file=$2
+    if [ -f ${model_path} ]
     then
-        Info "${runtime_model_path} exits"
+        Info "${model_path} exits"
     else
         Error "pls download ${source_file} and put to ./weights/"
         exit 1
@@ -217,7 +228,7 @@ function check_code() {
 
         # check tag
         commit_msg=$(git log -1 --pretty=%B);
-        if [ "$commit_msg" == 'yolov5_fix_5dims_permute' ]
+        if [ "$commit_msg" == 'add_yolov5s_out' ]
         then
             Info 'yolov5 code done'
         else
@@ -280,21 +291,48 @@ then
     Error 'yolov5 code check failed'
 fi
 
-check_model $model_url
+# 存储多个模型信息
+declare -A model_list_dict
 
-# 3. build model
-Build_model $runtime_model_path
+model_list_dict["yolov5s"]="./weights/yolov5s.pt"
+model_list_dict["yolov5s6"]="./weights/yolov5s6.pt"
 
-# 4. model compare
-Run_compare $runtime_model_path
+# 其余模型自行下载采用同样方式添加
+# model_list_dict["yolov5n6"]="./weights/yolov5n6.pt"
+# model_list_dict["yolov5x6"]="./weights/yolov5x6.pt"
+# model_list_dict["yolov5l6"]="./weights/yolov5l6.pt"
 
-# 5. model eva
-if [ $have_dataset -ne 0 ]
-then
-    Warr 'dataset not exit, so skip model eva'
-else
-    Run_val $runtime_model_path
-fi
+for model_name in "${!model_list_dict[@]}";
+do
+    Info "start to do ${model_name}"
+    runtime_model_path=${model_list_dict[$model_name]}
 
-# 6. perf model
-Run_perf
+    # 注意：这里如果模型命名包含yolov5s_v6.0这种会被误识别
+    if [[ $model_name == *"6" ]]; then
+        model_shape=1280
+        x7_mode=1
+    else
+        model_shape=640
+        x7_mode=1
+    fi
+
+    check_model $runtime_model_path $model_url
+
+    # 3. build model
+    Build_model $runtime_model_path $model_shape
+
+    # 4. model compare
+    Run_compare $runtime_model_path $model_shape $model_name
+
+    # 5. model eva
+    if [ $have_dataset -ne 0 ]
+    then
+        Warr 'dataset not exit, so skip model eva'
+    else
+        Run_val $runtime_model_path $model_shape $model_name
+    fi
+
+    # 6. perf model
+    Run_perf $model_name
+
+done
