@@ -1,5 +1,5 @@
 From de3752e54a579cfd2397b7e0668001360d02b0f9 Mon Sep 17 00:00:00 2001
-From: laura <huiyu.li@lynxi.com>
+From: lynxi <lynxi@lynxi.com>
 Date: Thu, 13 Jul 2023 09:46:45 +0800
 Subject: [PATCH 1/2] yolox_lynxi_patch
 
@@ -215,7 +215,7 @@ index 82e93c2..f1cecab 100644
 
 
 From a1e8a103181223535455b1c65968179c59cd4d38 Mon Sep 17 00:00:00 2001
-From: "chao.tang" <chao.tang@lynxi.com>
+From: "lynxi" <lynxi@lynxi.com>
 Date: Thu, 27 Jul 2023 10:35:49 +0800
 Subject: [PATCH 2/2] fix_coco_dataset
 

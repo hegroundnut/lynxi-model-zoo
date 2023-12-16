@@ -1,5 +1,5 @@
 From b436b6d76148f34fdc4fdaa4d1028658cb153a8a Mon Sep 17 00:00:00 2001
-From: "shuai.zhang" <shuai.zhang@lynxi.com>
+From: "lynxi" <lynxi@lynxi.com>
 Date: Fri, 12 May 2023 17:17:21 +0800
 Subject: [PATCH] yolov5_plate_fix_detect_datasets
 

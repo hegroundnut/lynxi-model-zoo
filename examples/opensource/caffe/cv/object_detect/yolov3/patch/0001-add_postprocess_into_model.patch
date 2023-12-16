@@ -1,5 +1,5 @@
 From c2df4536569fe8f8de563751177982df1f2f1243 Mon Sep 17 00:00:00 2001
-From: "chao.tang" <chao.tang@lynxi.com>
+From: "lynxi" <lynxi@lynxi.com>
 Date: Thu, 30 Mar 2023 14:58:40 +0800
 Subject: [PATCH] add_postprocess_into_model
 

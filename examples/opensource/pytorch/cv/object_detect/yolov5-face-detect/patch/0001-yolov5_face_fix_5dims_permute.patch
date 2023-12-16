@@ -1,5 +1,5 @@
 From b778c9345de8f0f831bbd3d8273ec1e74ecff575 Mon Sep 17 00:00:00 2001
-From: "chao.tang" <chao.tang@lynxi.com>
+From: "lynxi" <lynxi@lynxi.com>
 Date: Sun, 2 Apr 2023 22:23:30 +0800
 Subject: [PATCH] yolov5_face_fix_5dims_permute
 

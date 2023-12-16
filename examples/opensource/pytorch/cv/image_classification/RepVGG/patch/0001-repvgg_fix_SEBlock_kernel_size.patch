@@ -1,5 +1,5 @@
 From 8c2d6c8bc4eccccba6c782d39037803eab00ce29 Mon Sep 17 00:00:00 2001
-From: "chao.tang" <chao.tang@lynxi.com>
+From: "lynxi" <lynxi@lynxi.com>
 Date: Mon, 3 Apr 2023 18:20:19 +0800
 Subject: [PATCH] repvgg_fix_SEBlock_kernel_size
 

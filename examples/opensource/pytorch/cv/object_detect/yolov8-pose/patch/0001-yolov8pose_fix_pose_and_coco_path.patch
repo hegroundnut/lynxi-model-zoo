@@ -1,5 +1,5 @@
 From 7ba5571003991222c5e30c10976e17c03ed1d6d5 Mon Sep 17 00:00:00 2001
-From: "shuai.zhang" <shuai.zhang@lynxi.com>
+From: "lynxi" <lynxi@lynxi.com>
 Date: Thu, 15 Jun 2023 11:12:33 +0800
 Subject: [PATCH] yolov8pose_fix_pose_and_coco_path
 

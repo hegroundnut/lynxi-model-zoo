@@ -1,5 +1,5 @@
 From 3633efbcf688f980e08402790a26b5d88653da3b Mon Sep 17 00:00:00 2001
-From: "shuai.zhang" <shuai.zhang@lynxi.com>
+From: "lynxi" <lynxi@lynxi.com>
 Date: Wed, 21 Jun 2023 14:47:16 +0800
 Subject: [PATCH] yolov5_seg_fix_5dims_permute
 

@@ -1,5 +1,5 @@
 From 457ecdece3c893d45c1ebbb55ee312ef6c3b8b6d Mon Sep 17 00:00:00 2001
-From: "chao.tang" <chao.tang@lynxi.com>
+From: "lynxi" <lynxi@lynxi.com>
 Date: Fri, 10 Mar 2023 15:13:58 +0800
 Subject: [PATCH] fix data loader
 

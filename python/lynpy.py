@@ -38,6 +38,17 @@ import numpy as np
 
 from typing import Union
 
+import atexit
+
+# 为了解决退出时异常
+lynxi_python_exit_status = False
+
+def _set_python_exit_flag():
+    global lynxi_python_exit_status
+    lynxi_python_exit_status = True
+
+atexit.register(_set_python_exit_flag)
+
 SDK_DTYPE = {
     sdk.lyn_data_type_t.DT_UNDEFINED: 'undefined',
     sdk.lyn_data_type_t.DT_FLOAT:     'float32',
@@ -101,6 +112,9 @@ class Tensor(object):
             assert ret == 0
 
     def __del__(self):
+        if lynxi_python_exit_status is True or lynxi_python_exit_status is None:
+            return
+
         if (self.devptr != None) and (self.__child == False):
             sdk.lyn_set_current_context(self.context)
             sdk.lyn_free(self.devptr)
@@ -374,6 +388,9 @@ class Model(object):
             self.load()
 
     def __del__(self):
+        if lynxi_python_exit_status is True or lynxi_python_exit_status is None:
+            return
+
         self.unload()
         sdk.lyn_destroy_stream(self.stream)
         sdk.lyn_destroy_context(self.context)

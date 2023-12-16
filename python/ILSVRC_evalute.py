@@ -10,10 +10,39 @@ from pathlib import Path
 import time
 from excuter import lynxiInfer
 
+import torch
+from torch.utils.data import DataLoader, Dataset
+from torchvision import transforms
+from PIL import Image
+
 from tqdm import tqdm
 
 import os
 VAL_NUM = os.getenv('VAL_NUM')
+
+class ILSVRC_Dataset(Dataset):
+    def __init__(self, dataset_root, val_txt, val_num=-1, is_rgb=True, transforms=None) -> None:
+        super().__init__()
+        self.is_rgb = is_rgb
+        self.transforms = transforms
+        self.root = dataset_root
+        self.dataset_list = np.loadtxt(val_txt, str, delimiter='\t')
+        if val_num > 0:
+            self.dataset_list = self.dataset_list[:val_num]
+
+    def __len__(self):
+        return len(self.dataset_list)
+
+    def __getitem__(self, index):
+        file_label = self.dataset_list[index].split(' ')
+        label = int(file_label[1])
+        img_path = Path(self.root) / file_label[0]
+        img = Image.open(str(img_path)).convert('RGB')
+        
+        if self.transforms is not None:
+            img = self.transforms(img)
+
+        return img, label
 
 # resize
 def resize(image, size, interpolation=cv2.INTER_LINEAR):
@@ -53,6 +82,79 @@ def center_crop(image, size):
     y = int(round((h - oh) / 2.))
 
     return crop(image, y, x, oh, ow)
+
+@torch.no_grad()
+def run_val_dataloader(
+        model,
+        dataset_root,
+        val_txt='list_val.txt',
+        use_normal=False,
+        resize_size=256,
+        crop_size=224,
+        mean=None,
+        variance=None,
+        swap_rb=False,
+        return_pt=False,
+        ):
+
+    total = -1
+    if VAL_NUM is not None and VAL_NUM.isdigit():
+        total = int(VAL_NUM)
+
+    if use_normal:
+        val_transform = transforms.Compose([
+                transforms.Resize(resize_size),
+                transforms.CenterCrop(crop_size),
+                transforms.ToTensor(),
+                transforms.Normalize(mean=mean, std=variance),
+            ])
+    else:
+        val_transform = transforms.Compose([
+                transforms.Resize(resize_size),
+                transforms.CenterCrop(crop_size),
+                transforms.ToTensor(),
+            ])
+
+    val_dataset = ILSVRC_Dataset(dataset_root, val_txt, total, is_rgb=not swap_rb, transforms=val_transform)
+    val_loader = DataLoader(val_dataset, batch_size=1, num_workers=2)
+
+    count_TOP1 = 0
+    count_TOP5 = 0
+    total = len(val_loader)
+    # 根据环境变量配置项VAL_NUM来确定是否运行部分样本
+    if VAL_NUM is not None and VAL_NUM.isdigit():
+        total = int(VAL_NUM)
+
+    for img, label in tqdm(val_loader):
+        if not use_normal:    # apu infer
+            img = img * 255
+            input = img.numpy().astype(np.uint8).transpose((0, 2, 3, 1))
+        else:
+            if return_pt:
+                input = img
+            else:
+                input = img.numpy()
+        result = model(input)
+
+        if isinstance(result, list):
+            result = torch.from_numpy(result[0])
+        
+        if return_pt and isinstance(result, tuple):
+            result = result[0]
+
+        _, pred = result.topk(5, -1, True, True)
+        pred = pred.t()
+        correct = pred.eq(label.view(1, -1).expand_as(pred))
+
+        correct_1 = correct[:1].view(-1).float().sum(0, keepdim=True)
+        correct_5 = correct[:5].view(-1).float().sum(0, keepdim=True)
+        count_TOP1 += correct_1
+        count_TOP5 += correct_5
+
+    top1 = float(count_TOP1) / float(total)
+    top5 = float(count_TOP5) / float(total)
+
+    return top1, top5
 
 def run_val(
         model,

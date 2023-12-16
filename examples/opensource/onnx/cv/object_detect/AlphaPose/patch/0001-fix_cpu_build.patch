@@ -1,0 +1,105 @@
+From 0d26c585f66bdfbf6e5fd1f5dafca77bbe25253e Mon Sep 17 00:00:00 2001
+From: "lynxi" <lynxi@lynxi.com>
+Date: Tue, 10 Oct 2023 17:45:46 +0800
+Subject: [PATCH] fix_cpu_build
+
+---
+ alphapose/utils/roi_align/roi_align.py |  3 +-
+ detector/nms/nms_wrapper.py            |  2 +-
+ setup.py                               | 46 +++++++++++++-------------
+ 3 files changed, 26 insertions(+), 25 deletions(-)
+
+diff --git a/alphapose/utils/roi_align/roi_align.py b/alphapose/utils/roi_align/roi_align.py
+index b761075..b460beb 100644
+--- a/alphapose/utils/roi_align/roi_align.py
++++ b/alphapose/utils/roi_align/roi_align.py
+@@ -3,7 +3,8 @@ from torch.autograd import Function
+ from torch.autograd.function import once_differentiable
+ from torch.nn.modules.utils import _pair
+ 
+-from . import roi_align_cuda
++# from . import roi_align_cuda
++from . import *
+ 
+ 
+ class RoIAlignFunction(Function):
+diff --git a/detector/nms/nms_wrapper.py b/detector/nms/nms_wrapper.py
+index 9a051e7..fdfa8ef 100644
+--- a/detector/nms/nms_wrapper.py
++++ b/detector/nms/nms_wrapper.py
+@@ -1,7 +1,7 @@
+ import numpy as np
+ import torch
+ 
+-from . import nms_cpu, nms_cuda
++from . import nms_cpu#, nms_cuda
+ from .soft_nms_cpu import soft_nms_cpu
+ 
+ 
+diff --git a/setup.py b/setup.py
+index 25d14cd..6696639 100644
+--- a/setup.py
++++ b/setup.py
+@@ -132,28 +132,28 @@ def get_ext_modules():
+                 name='nms_cpu',
+                 module='detector.nms',
+                 sources=['src/nms_cpu.cpp']),
+-            make_cuda_ext(
+-                name='nms_cuda',
+-                module='detector.nms',
+-                sources=['src/nms_cuda.cpp', 'src/nms_kernel.cu']),
+-            make_cuda_ext(
+-                name='roi_align_cuda',
+-                module='alphapose.utils.roi_align',
+-                sources=['src/roi_align_cuda.cpp', 'src/roi_align_kernel.cu']),
+-            make_cuda_ext(
+-                name='deform_conv_cuda',
+-                module='alphapose.models.layers.dcn',
+-                sources=[
+-                    'src/deform_conv_cuda.cpp',
+-                    'src/deform_conv_cuda_kernel.cu'
+-                ]),
+-            make_cuda_ext(
+-                name='deform_pool_cuda',
+-                module='alphapose.models.layers.dcn',
+-                sources=[
+-                    'src/deform_pool_cuda.cpp',
+-                    'src/deform_pool_cuda_kernel.cu'
+-                ]),
++            # make_cuda_ext(
++            #     name='nms_cuda',
++            #     module='detector.nms',
++            #     sources=['src/nms_cuda.cpp', 'src/nms_kernel.cu']),
++            # make_cuda_ext(
++            #     name='roi_align_cuda',
++            #     module='alphapose.utils.roi_align',
++            #     sources=['src/roi_align_cuda.cpp', 'src/roi_align_kernel.cu']),
++            # make_cuda_ext(
++            #     name='deform_conv_cuda',
++            #     module='alphapose.models.layers.dcn',
++            #     sources=[
++            #         'src/deform_conv_cuda.cpp',
++            #         'src/deform_conv_cuda_kernel.cu'
++            #     ]),
++            # make_cuda_ext(
++            #     name='deform_pool_cuda',
++            #     module='alphapose.models.layers.dcn',
++            #     sources=[
++            #         'src/deform_pool_cuda.cpp',
++            #         'src/deform_pool_cuda_kernel.cu'
++            #     ]),
+         ]
+     return ext_modules
+ 
+@@ -208,7 +208,7 @@ if __name__ == '__main__':
+         python_requires=">=3",
+         setup_requires=['pytest-runner', 'numpy', 'cython'],
+         tests_require=['pytest'],
+-        install_requires=get_install_requires(),
++        # install_requires=get_install_requires(),
+         ext_modules=get_ext_modules(),
+         cmdclass={'build_ext': BuildExtension},
+         zip_safe=False)
+-- 
+2.17.1
+

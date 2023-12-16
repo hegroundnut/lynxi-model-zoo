@@ -1,5 +1,5 @@
 From 3aca0c4477b268d34fe7150fa6f934ba117d20e9 Mon Sep 17 00:00:00 2001
-From: "shuai.zhang" <shuai.zhang@lynxi.com>
+From: "lynxi" <lynxi@lynxi.com>
 Date: Mon, 26 Jun 2023 17:45:03 +0800
 Subject: [PATCH] yolov8seg_fix_head_and_seg_concatenate
 

@@ -1,5 +1,5 @@
 From f51cd9d21206850cd258999bc6b6083debb2b196 Mon Sep 17 00:00:00 2001
-From: "chao.tang" <chao.tang@lynxi.com>
+From: "lynxi" <lynxi@lynxi.com>
 Date: Mon, 13 Mar 2023 17:44:43 +0800
 Subject: [PATCH] yolov5_fix_5dims_permute
 
