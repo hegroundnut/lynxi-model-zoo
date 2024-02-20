@@ -23,67 +23,62 @@ function Warr() {
 function Build_model() {
     model=$1
 
-    batch_list=(1 4 8)
+    msg="start do model: ${model} without quant"
+    Info $msg
+    python3 lynxi_model_build.py --model ${model} \
+                                --mean 123.68 116.28 103.5 \
+                                --variance 58.395 57.12 57.375  \
+                                --batch_size ${batch_size}  \
+                                --imgsz 256 128
 
-    for batch in ${batch_list[@]}
-    do
-        msg="start do model: ${model} without quant at batch: ${batch}"
+    if [ $? -ne 0 ]
+    then
+        msg="${model} without quant failed"
+        Error $msg
+        exit 1
+    else
+        msg="${model} without quant success"
         Info $msg
-        python3 lynxi_model_build.py --model ${model} \
-                                    --mean 123.68 116.28 103.5 \
-                                    --variance 58.395 57.12 57.375  \
-                                    --imgsz 256 128 \
-                                    --batch_size ${batch}
+    fi
 
-        if [ $? -ne 0 ]
-        then
-            msg="${model} without quant failed"
-            Error $msg
-            exit 1
-        else
-            msg="${model} without quant success"
-            Info $msg
-        fi
+    quant_images_path=${PROJECT_ROOT}/dataset/Reid/quant_image/
 
-        quant_images_path=${PROJECT_ROOT}/dataset/Reid/quant_image/
+    # lyngor1.11.0版本量化编译失败，暂时跳过
+    # if [ -d ${quant_images_path} ]; then
+    #     count=$(find ${quant_images_path} -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" \) | wc -l)
+    #     if [ $count -gt 0 ]; then
+    #         msg="start do model: ${model} with quant at batch: ${batch}"
+    #         Info $msg
+    #         python3 lynxi_model_build.py --model ${model} \
+    #                                     --mean 123.68 116.28 103.5 \
+    #                                     --variance 58.395 57.12 57.375  \
+    #                                     --imgsz 256 128    \
+    #                                     --batch_size ${batch}   \
+    #                                     --quant \
+    #                                     --quant_images ${quant_images_path} \
+    #                                     --quant_wscale power2
 
-        # lyngor1.11.0版本量化编译失败，暂时跳过
-        # if [ -d ${quant_images_path} ]; then
-        #     count=$(find ${quant_images_path} -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" \) | wc -l)
-        #     if [ $count -gt 0 ]; then
-        #         msg="start do model: ${model} with quant at batch: ${batch}"
-        #         Info $msg
-        #         python3 lynxi_model_build.py --model ${model} \
-        #                                     --mean 123.68 116.28 103.5 \
-        #                                     --variance 58.395 57.12 57.375  \
-        #                                     --imgsz 256 128    \
-        #                                     --batch_size ${batch}   \
-        #                                     --quant \
-        #                                     --quant_images ${quant_images_path} \
-        #                                     --quant_wscale power2
-
-        #         if [ $? -ne 0 ]
-        #         then
-        #             msg="${model} with quant failed"
-        #             Error $msg
-        #             exit 1
-        #         else
-        #             msg="${model} with quant success"
-        #             Info $msg
-        #         fi
-        #     else
-        #         msg="quant image is none, So skip build quant model."
-        #         Warr $msg
-        #         msg="if you want to build quant model, pls put images to"${quant_images_path}
-        #         Warr $msg
-        #     fi
-        # else
-        #     msg="quant image is none, So skip build quant model."
-        #     Warr $msg
-        #     msg="if you want to build quant model, pls put images to"${quant_images_path}
-        #     Warr $msg
-        # fi
-    done
+    #         if [ $? -ne 0 ]
+    #         then
+    #             msg="${model} with quant failed"
+    #             Error $msg
+    #             exit 1
+    #         else
+    #             msg="${model} with quant success"
+    #             Info $msg
+    #         fi
+    #     else
+    #         msg="quant image is none, So skip build quant model."
+    #         Warr $msg
+    #         msg="if you want to build quant model, pls put images to"${quant_images_path}
+    #         Warr $msg
+    #     fi
+    # else
+    #     msg="quant image is none, So skip build quant model."
+    #     Warr $msg
+    #     msg="if you want to build quant model, pls put images to"${quant_images_path}
+    #     Warr $msg
+    # fi
 
 }
 
@@ -93,7 +88,7 @@ function Run_compare() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -136,7 +131,7 @@ function Run_val() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -168,7 +163,7 @@ function Run_perf() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -242,14 +237,34 @@ function check_code() {
     fi
 }
 
+# 默认的 batch_list
+default_batch_list=(1 4)
+
 # 1. load config file
-while getopts ":f:" OPT;
-do
-    case $OPT in
-        f) file_conf="$OPTARG";;
-    esac
+while [[ $# -gt 0 ]]; do
+    if [ "$1" = "-f" ]; then
+        file_conf=$2
+        shift 2
+    elif [ "$1" = "-b" ]; then
+        shift
+        batch_list=()
+        while [[ $1 != -* && ! -z $1 ]]; do
+            batch_list+=($1)
+            shift
+        done
+    else
+        echo "Invalid option: $1"
+        exit 1
+    fi
 done
+
+# 如果 batch_list 数组为空，则使用默认值
+if [ ${#batch_list[@]} -eq 0 ]; then
+    batch_list=("${default_batch_list[@]}")
+fi
 source $file_conf
+
+echo "Batch list: ${batch_list[@]}"
 
 # 2. check config and evn
 check_dataset $dataset_url
@@ -263,19 +278,22 @@ fi
 
 check_model $model_url
 
-# 3. build model
-Build_model $runtime_model_path
+for batch_size in ${batch_list[@]};
+do
+    # 3. build model
+    Build_model $runtime_model_path
 
-# 4. model compare
-Run_compare $runtime_model_path
+    # 4. model compare
+    Run_compare $runtime_model_path
 
-# 5. model eva
-if [ $have_dataset -ne 0 ]
-then
-    Warr 'dataset not exit, so skip model eva'
-else
-    Run_val $runtime_model_path $runtime_dataset_root
-fi
+    # 5. model eva
+    if [ $have_dataset -ne 0 ]
+    then
+        Warr 'dataset not exit, so skip model eva'
+    else
+        Run_val $runtime_model_path $runtime_dataset_root
+    fi
 
-# 6. perf model
-Run_perf
+    # 6. perf model
+    Run_perf
+done

@@ -135,8 +135,18 @@ python3 val.py --data ./yolov7/data/coco.yaml \
 (注： 其中x7模式精度低一些原因主要在于x7模式在nms阶段不能设置multi_label，其余测试和原始工程一致，multi_label=True)
 | Model                                                  | Precision | BatchSize  | map50 | Framework | FPS  |
 | -----------------------------------------------------  | --------- | ---------- | ----  | --------- | ---  |
+| yolov7-tiny-320                                        | float32   | 1          | 0.446 | Pytorch   |  -   | 
+| yolov7-tiny-416                                        | float32   | 1          | 0.512 | Pytorch   |  -   | 
 | yolov7                                                 | float32   | 1          | 0.695 | Pytorch   |  -   |
 | yolov7x                                                | float32   | 1          | 0.709 | Pytorch   |  -   |
+| yolov7-w6                                              | float32   | 1          | 0.720 | Pytorch   |  -   | 
+| yolov7-e6                                              | float32   | 1          | 0.733 | Pytorch   |  -   | 
+| yolov7-d6                                              | float32   | 1          | 0.736 | Pytorch   |  -   | 
+| yolov7-e6e                                             | float32   | 1          | 0.739 | Pytorch   |  -   | 
+| yolov7-tiny_b1_h320_w320_c3_iuint8_ofloat16_0000       | float32   | 1          | 0.446 | Pytorch   | 440  | 
+| yolov7-tiny_b1_h320_w320_c3_iuint8_ofloat16_0000_quant | float32   | 1          | 0.440 | Pytorch   | 573  | 
+| yolov7-tiny_b1_h416_w416_c3_iuint8_ofloat16_0000       | float32   | 1          | 0.499 | Pytorch   | 345  | 
+| yolov7-tiny_b1_h416_w416_c3_iuint8_ofloat16_0000_quant | float32   | 1          | 0.492 | Pytorch   | 428  | 
 | yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.695 | lyngor    | 14   |
 | yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.673 | lyngor    | 19   |
 | yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000_x7         | float16   | 1          | 0.692 | lyngor    | 15   |
@@ -145,6 +155,14 @@ python3 val.py --data ./yolov7/data/coco.yaml \
 | yolov7x_b1_h640_w640_c3_iuint8_ofloat16_0000_quant     | int8      | 1          | 0.685 | lyngor    | 11   |
 | yolov7x_b1_h640_w640_c3_iuint8_ofloat16_0000_x7        | float16   | 1          | 0.705 | lyngor    |  9   |
 | yolov7x_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant  | int8      | 1          | 0.681 | lyngor    | 13   |
+| yolov7-w6_b1_h1280_w1280_c3_iuint8_ofloat16_0000       | float16   | 1          | 0.720 | lyngor    | 2.9  | 
+| yolov7-w6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant | int8      | 1          | 0.690 | lyngor    | 3.9  | 
+| yolov7-e6_b1_h1280_w1280_c3_iuint8_ofloat16_0000       | float16   | 1          | 0.733 | lyngor    | 1.4  | 
+| yolov7-e6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant | int8      | 1          | 0.703 | lyngor    | 1.8  | 
+| yolov7-d6_b1_h1280_w1280_c3_iuint8_ofloat16_0000       | float16   | 1          | 0.736 | lyngor    | 1.2  | 
+| yolov7-d6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant | int8      | 1          | 0.699 | lyngor    | 1.6  | 
+| yolov7-e6e_b1_h1280_w1280_c3_iuint8_ofloat16_0000      | float16   | 1          | 0.739 | lyngor    | 0.8  | 
+| yolov7-e6e_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant| int8      | 1          | 0.711 | lyngor    | 1.0  | 
 
 ## 4. 免责声明
 

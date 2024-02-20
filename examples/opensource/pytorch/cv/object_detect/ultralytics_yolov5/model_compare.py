@@ -39,14 +39,15 @@ def merge_out(out):
 def compute_mse(lynxi_out, framework_out):
     lynxi_out = merge_out(lynxi_out)
 
-    mse_diff = mse_loss(lynxi_out, framework_out)
+    mse_diff = mse_loss(lynxi_out, framework_out).item()
 
     return mse_diff
 
 def model_compare(lynxi_model, framework_model, num_loop=1000, mean=[0.0], variance=[1.0], imgsz=[640, 640]):
     mse_dif = 0.0
+    run_batch = lynxi_model.batch_size
     for n in tqdm(range(num_loop)):
-        input = np.random.randint(0, 255, (1, imgsz[0], imgsz[1], 3), dtype=np.uint8)
+        input = np.random.randint(0, 255, (run_batch, imgsz[0], imgsz[1], 3), dtype=np.uint8)
         input_framework = input.astype(np.float32)
         input_framework /= variance
         input_framework = input_framework.transpose(0, 3, 1, 2)
@@ -70,7 +71,7 @@ def model_compare_torch(torchscript_model, framework_model, variance=[1.0], imgs
     framework_out, _ = framework_model(in_)
 
     torchscript_out = torch.cat([x.reshape(x.shape[0], -1, x.shape[-1]).contiguous() for x in torchscript_out], 1)
-    mse_dif = mse_loss(torchscript_out, framework_out)
+    mse_dif = mse_loss(torchscript_out, framework_out).item()
     
     return mse_dif
 

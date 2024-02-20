@@ -20,7 +20,7 @@ PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
-from excuter import lynxiInfer, torchInfer
+from excuter import lynxiInfer, pad_to_batch
 
 from utils.callbacks import Callbacks
 from utils.dataloaders import create_dataloader
@@ -129,9 +129,7 @@ def run(
     if 'Net_0' in weights[0]:
         use_lynxi = True
         model = lynxiInfer(weights[0], cover_type=False)
-    elif 'torchscript' in weights[0]:
-        use_lynxi = False
-        model = torchInfer(weights[0])
+        model_batch = model.batch_size
     elif '.pt' in weights[0]:
         print('use torch')
         use_lynxi = False
@@ -198,15 +196,16 @@ def run(
         # Inference
         with dt[1]:
             if use_lynxi:
-                out = model(im_in.numpy())
-                outputs = [torch.from_numpy(x) for x in out]
+                tmp_in, valid_batch = pad_to_batch(im_in, model_batch)
+                out = model(tmp_in)
+                outputs = [torch.from_numpy(x[:valid_batch]) for x in out]
 
                 if use_max_class_index_mode:
-                    result_tmp = [i.reshape(1, -1, 7) for i in outputs]
+                    result_tmp = [i.reshape(valid_batch, -1, 7) for i in outputs]
                     pred = torch.cat(result_tmp, 1)
-                    idx = np.ascontiguousarray(pred[0][:, 5:6].numpy())
+                    idx = np.ascontiguousarray(pred[..., 5:6].numpy())
                     idx.dtype = np.uint16
-                    pred[0][:, 5:6] = torch.from_numpy(idx.astype("float16"))
+                    pred[..., 5:6] = torch.from_numpy(idx.astype("float16"))
                     out = pred.float()
                 else:
                     pred = torch.cat(outputs, 2)
@@ -215,12 +214,6 @@ def run(
             else:
                 if use_torch:
                     out = model(im_in)[0]
-                else:
-                    out = model(im_in)
-                    outputs = [torch.from_numpy(x) if isinstance(x, np.ndarray) else x for x in out]
-                    pred = torch.cat(outputs, 2)
-                    pred = pred.view((pred.shape[0], -1, pred.shape[-1]))
-                    out = pred.float()
 
         # NMS
         targets[:, 2:] *= torch.tensor((width, height, width, height), device=device)  # to pixels

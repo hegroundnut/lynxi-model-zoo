@@ -1,9 +1,7 @@
 from torch.utils.data import *
-from imutils import paths
-import numpy as np
+from pathlib import Path
 import random
 import cv2
-import os
 
 CHARS = ['京', '沪', '津', '渝', '冀', '晋', '蒙', '辽', '吉', '黑',
          '苏', '浙', '皖', '闽', '赣', '鲁', '豫', '鄂', '湘', '粤',
@@ -22,7 +20,7 @@ class LPRDataLoader(Dataset):
         self.img_dir = img_dir
         self.img_paths = []
         for i in range(len(img_dir)):
-            self.img_paths += [el for el in paths.list_images(img_dir[i])]
+            self.img_paths += [str(el) for el in Path(img_dir[i]).glob('**/*.jpg')]
         random.shuffle(self.img_paths)
         self.img_size = imgSize
         self.lpr_max_len = lpr_max_len
@@ -43,8 +41,7 @@ class LPRDataLoader(Dataset):
             Image = cv2.resize(Image, self.img_size)
         Image = self.PreprocFun(Image)
 
-        basename = os.path.basename(filename)
-        imgname, suffix = os.path.splitext(basename)
+        imgname = Path(filename).stem
         imgname = imgname.split("-")[0].split("_")[0]
         label = list()
         for c in imgname:

@@ -40,8 +40,9 @@ if __name__ == '__main__':
 
     mse_diff = 0.
 
+    model_batch = apu_model.batch_size
     for i in range(opt.loop):
-        input_data = np.random.randint(0, 255, [1, input_shape[0], input_shape[1], 3], dtype=np.uint8)
+        input_data = np.random.randint(0, 255, [model_batch, input_shape[0], input_shape[1], 3], dtype=np.uint8)
         onnx_input = input_data.astype(np.float32)
         onnx_input = onnx_input.transpose(0, 3, 1, 2)
         print(onnx_input.shape)
@@ -54,6 +55,6 @@ if __name__ == '__main__':
         print("[{}] gender: {}, age: {}".format("onnx", gender_onnx, age_onnx))
         print("[{}] gender: {}, age: {}".format("apu", gender_apu, age_apu))
 
-        mse_diff = mse_loss(torch.from_numpy(onnx_out[0]), torch.from_numpy(apu_out[0]))
+        mse_diff += mse_loss(torch.from_numpy(onnx_out[0]), torch.from_numpy(apu_out[0])).item()
 
     print('onnx and apu output mse_loss avg: {} with loop: {}'.format(mse_diff/opt.loop, opt.loop))

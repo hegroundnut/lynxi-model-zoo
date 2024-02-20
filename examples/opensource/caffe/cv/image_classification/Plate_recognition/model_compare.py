@@ -30,14 +30,15 @@ def compute_mse(lynxi_out, framework_out):
     mse_diff = 0.0
     for out0, out1 in zip(lynxi_out, framework_out):
         out1 = out1.transpose(0, 2, 1, 3)
-        mse_diff += mse_loss(torch.from_numpy(out0), torch.from_numpy(out1))
+        mse_diff += mse_loss(torch.from_numpy(out0), torch.from_numpy(out1)).item()
 
     return mse_diff / num
 
 def model_compare(lynxi_model, framework_model, num_loop=1000, mean=[0.0], variance=[1.0]):
     mse_dif = 0.0
+    model_batch = lynxi_model.batch_size
     for n in tqdm(range(num_loop)):
-        input = np.random.randint(0, 255, (1, 40, 160, 3), dtype=np.uint8)
+        input = np.random.randint(0, 255, (model_batch, 40, 160, 3), dtype=np.uint8)
         input_framework = input.astype(np.float)
         input_framework[:, :, :, 0] = (input_framework[:, :, :, 0] - mean[0]) / variance[0]
         input_framework[:, :, :, 1] = (input_framework[:, :, :, 1] - mean[1]) / variance[0]

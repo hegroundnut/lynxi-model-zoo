@@ -12,7 +12,7 @@ FILE = Path(__file__).resolve()
 PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
-from excuter import lynxiInfer, torchInfer
+from excuter import lynxiInfer
 
 ROOT = FILE.parents[0] / 'YOLOv5-LPRNet-Licence-Recognition'  # YOLOv5 root directory
 if str(ROOT) not in sys.path:
@@ -32,22 +32,17 @@ def parser_args():
     args = parser.parse_args()
     return args
 
-def merge_out(out):
-    outputs = [torch.from_numpy(x) for x in out]
-    outputs = torch.cat([x.reshape(x.shape[0], -1, x.shape[-1]).contiguous() for x in outputs], 1)
-    return outputs
-
 def compute_mse(lynxi_out, framework_out):
-    # lynxi_out = merge_out(lynxi_out)
     lynxi_out = torch.from_numpy(lynxi_out[0])
-    mse_diff = mse_loss(lynxi_out, framework_out)
+    mse_diff = mse_loss(lynxi_out, framework_out).item()
 
     return mse_diff
 
 def model_compare(lynxi_model, framework_model, num_loop=1000, mean=[0.0], variance=[1.0], imgsz=[384, 640]):
     mse_dif = 0.0
+    model_batch = lynxi_model.batch_size
     for n in tqdm(range(num_loop)):
-        input = np.random.randint(0, 255, (1, imgsz[0], imgsz[1], 3), dtype=np.uint8)
+        input = np.random.randint(0, 255, (model_batch, imgsz[0], imgsz[1], 3), dtype=np.uint8)
         input_framework = input.astype(np.float32)
         input_framework /= variance
         input_framework = input_framework.transpose(0, 3, 1, 2)

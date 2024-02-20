@@ -14,10 +14,8 @@ if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 from excuter import lynxiInfer, onnxInfer
 
-def gender_age_post(pred):
-    gender = np.argmax(pred[:, :2])
-    age = np.round(pred[:, 2]*100).astype(np.int32)
-    return gender, age
+import onnxruntime
+onnxruntime.set_default_logger_severity(3)
 
 def parser_args():
     parser = argparse.ArgumentParser()
@@ -48,6 +46,7 @@ if __name__ == '__main__':
     if len(opt.variance) == 1:
         opt.variance = (opt.variance[0], opt.variance[0], opt.variance[0])
 
+    opt.batch_size = apu_model.batch_size
     for i in range(opt.loop):
         input_data = np.random.randint(0, 255, [opt.batch_size, input_shape[0], input_shape[1], 3], dtype=np.uint8)
         onnx_input = input_data.astype(np.float32)
@@ -57,6 +56,6 @@ if __name__ == '__main__':
         onnx_out = onnx_model(onnx_input)
         apu_out = apu_model(input_data)
 
-        mse_diff = mse_loss(torch.from_numpy(onnx_out[0]), torch.from_numpy(apu_out[0]))
+        mse_diff = mse_loss(torch.from_numpy(onnx_out[0]), torch.from_numpy(apu_out[0])).item()
 
     print('onnx and apu output mse_loss avg: {} with loop: {}'.format(mse_diff/opt.loop, opt.loop))

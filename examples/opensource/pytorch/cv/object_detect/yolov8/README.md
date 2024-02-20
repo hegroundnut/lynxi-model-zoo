@@ -18,9 +18,9 @@
 # 该部分内容包含在run.sh中的check_code部分，如果想自己手动分步执行各个流程，请先手动执行打patch操作！！！
 # 首次执行之后，后面可跳过本步骤
 # 切换到patch指定提交
-git checkout e5cb35edfc3bbc9d7d7db8a6042778a751f0e39e
+git checkout 3c1170769a63068185a17f56229906440bee188e
 # 合入patch修改
-git am --keep-cr ../patch/0001-yolov8_fix_detect_return_and_coco_img_path_and_req_f.patch
+git am --keep-cr ../patch/0001-updata_yolov8_version.patch
 # 如果运行失败请查看错误log，咨询相关开发人员
 # 安装相关依赖
 pip3 install -r requirements.txt
@@ -43,6 +43,8 @@ ln -sf ../../../../../../../dataset/COCO/coco datasets/coco
 # 如果该步骤未进行，则不会编译量化模型
 
 # 请根据model_url下载原始模型，并把yolov8s.pt放在./weights/yolov8s.pt
+# 目前已支持以下模型
+[yolov8n yolov8s yolov8m yolov8l yolov8x]
 ```
 
 ### 2.3 一键运行
@@ -58,16 +60,17 @@ bash run.sh -f ./config/user.conf
 # ${model_path}指代2.2中根据model_url下载模型存放位置
 # 编译非量化
 python3 lynxi_model_build.py --model ${model_path} \
+                             --batch_size ${batch_size} \
                                 --variance 255
 
 # 编译量化
 # 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
 
-# 注意，目前版本Lyngor编译yolov8量化模型存在问题，待后续支持。run.sh将跳过量化编译。
-# python3 lynxi_model_build.py --model ${model_path} \
-#                                 --variance 255 \
-#                                 --quant \
-#                                 --quant_images ../../../../../../dataset/COCO/quant_image/
+python3 lynxi_model_build.py --model ${model_path} \
+                             --batch_size ${batch_size} \
+                                --variance 255 \
+                                --quant \
+                                --quant_images ../../../../../../dataset/COCO/quant_image/
 
 ```
 
@@ -107,15 +110,23 @@ python3 lynxi_val.py --data coco.yaml \
 
 ## 3. 数据总结
 
-| Model           | Precision | BatchSize  | mAP50  | Framework   | FPS  |
-| ------------    | --------- | ---------- | ------ | ----------- | ---  |
-| yolov8n_v0.0    | float32   | 1          | 0.521  | Pytorch     |  -   |
-| yolov8s_v0.0    | float32   | 1          | 0.613  | Pytorch     |  -   |
-| yolov8m_v0.0    | float32   | 1          | 0.667  | Pytorch     |  -   |
-| yolov8l_v0.0    | float32   | 1          | 0.695  | Pytorch     |  -   |
-| yolov8n_v0.0_b1_h640_w640_c3_iuint8_ofloat16_0000           | float16   | 1          | 0.521  | lyngor    | 92  |
-| yolov8s_v0.0_b1_h640_w640_c3_iuint8_ofloat16_0000           | float16   | 1          | 0.612  | lyngor    | 43  |
-| yolov8m_v0.0_b1_h640_w640_c3_iuint8_ofloat16_0000           | float16   | 1          | 0.666  | lyngor    | 19  |
+| Model                 | Precision | BatchSize  | mAP50  | Framework | FPS  |
+| --------------------  | --------- | ---------- | ------ | --------- | ---  |
+| yolov8n               | float32   | 1          | 0.525  | Pytorch   |  -   |
+| yolov8s               | float32   | 1          | 0.617  | Pytorch   |  -   |
+| yolov8m               | float32   | 1          | 0.671  | Pytorch   |  -   |
+| yolov8l               | float32   | 1          | 0.696  | Pytorch   |  -   |
+| yolov8x               | float32   | 1          | 0.707  | Pytorch   |  -   |
+| yolov8n_b1_h640_w640  | float16   | 1          | 0.525  | lyngor    |  127 |
+| yolov8n_b1_h640_w640  | int8      | 1          | 0.497  | lyngor    |  125 |
+| yolov8s_b1_h640_w640  | float16   | 1          | 0.617  | lyngor    |  70  |
+| yolov8s_b1_h640_w640  | int8      | 1          | 0.585  | lyngor    |  74  |
+| yolov8m_b1_h640_w640  | float16   | 1          | 0.670  | lyngor    |  27  |
+| yolov8m_b1_h640_w640  | int8      | 1          | 0.646  | lyngor    |  34  |
+| yolov8l_b1_h640_w640  | float16   | 1          | 0.696  | lyngor    |  10  |
+| yolov8l_b1_h640_w640  | int8      | 1          | 0.668  | lyngor    |  16  |
+| yolov8x_b1_h640_w640  | float16   | 1          | 0.706  | lyngor    |   6  |
+| yolov8x_b1_h640_w640  | int8      | 1          | 0.690  | lyngor    |   8  |
 
 ## 4. 免责声明
 

@@ -15,7 +15,7 @@ PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
-from excuter import lynxiInfer, CaffeInfer
+from excuter import lynxiInfer, CaffeInfer, pad_to_batch
 
 chars = [
     u"京", u"沪", u"津", u"渝", u"冀", u"晋", u"蒙", u"辽", u"吉", u"黑", u"苏", u"浙", u"皖", u"闽", u"赣", u"鲁",
@@ -72,7 +72,7 @@ def val(args, infer_model):
     # TestNet = Net.eval()
     epoch_size = len(datasets) // args.batch_size
     print(epoch_size)
-    batch_iterator = DataLoader(datasets, args.batch_size, shuffle=True, num_workers=args.num_workers, collate_fn=collate_fn)
+    batch_iterator = DataLoader(datasets, args.batch_size, shuffle=False, num_workers=args.num_workers, collate_fn=collate_fn)
 
     Tp = 0
     Tn_1 = 0
@@ -83,8 +83,9 @@ def val(args, infer_model):
         targets, images = get_targets_images(images, labels, lengths)# images (1, 40, 160, 3)
         with torch.no_grad():
             if args.use_lynxi:
-                preds = infer_model(images)[0]
-                preds = torch.from_numpy(preds).permute(0, 2, 1, 3) # (1, 20, 84, 1) -> (1, 84, 20, 1)
+                tmp_in, valid_batch = pad_to_batch(images, args.batch_size)
+                preds = infer_model(tmp_in)[0]
+                preds = torch.from_numpy(preds[:valid_batch]).permute(0, 2, 1, 3) # (1, 20, 84, 1) -> (1, 84, 20, 1)
             else:
                 img_in = images.astype('float32') 
                 img_in[:, :, :, 0] = (img_in[:, :, :, 0] - args.mean[0]) / args.variance[0]
@@ -93,27 +94,28 @@ def val(args, infer_model):
                 img_in = np.transpose(img_in, (0, 3, 2, 1)) #(1, 3, 160, 40)
                 preds = infer_model(img_in)[0]
 
-        preds = np.squeeze(preds[0][:, 2:, :])
-        results = ""
-        confidence = 0.0
-        preds = preds.T
-        table_pred = preds
-        res = table_pred.argmax(axis=1)
-        preb_labels = []
-        for i, one in enumerate(res):
-            if one < len(chars) and (i == 0 or (one != res[i-1])):
-                preb_labels.append(one)
-                results += chars[one]
-                confidence += table_pred[i][one]
-        confidence /= len(results)
-        for i, label in enumerate([preb_labels]):
-            if len(label) != len(targets[i]):
-                Tn_1 += 1
-                continue
-            if (np.asarray(targets[i]) == np.asarray(label)).all():
-                Tp += 1
-            else:
-                Tn_2 += 1
+        for ba in range(preds.shape[0]):
+            pred = np.squeeze(preds[ba][:, 2:, :])
+            results = ""
+            confidence = 0.0
+            pred = pred.T
+            table_pred = pred
+            res = table_pred.argmax(axis=1)
+            preb_labels = []
+            for i, one in enumerate(res):
+                if one < len(chars) and (i == 0 or (one != res[i-1])):
+                    preb_labels.append(one)
+                    results += chars[one]
+                    confidence += table_pred[i][one]
+            confidence /= len(results)
+            for i, label in enumerate([preb_labels]):
+                if len(label) != len(targets[ba]):
+                    Tn_1 += 1
+                    continue
+                if (np.asarray(targets[ba]) == np.asarray(label)).all():
+                    Tp += 1
+                else:
+                    Tn_2 += 1
 
     Acc = Tp * 1.0 / (Tp + Tn_1 + Tn_2)
     print("[Info] Test Accuracy: {}".format(Acc))
@@ -133,6 +135,7 @@ if __name__ == '__main__':
         infer_model = lynxiInfer(args.model)
         name = str(Path(args.model).parents[0])
         use_lynxi = True
+        args.batch_size = infer_model.batch_size
     else:
         args.weight, args.model = args.model, args.model.replace("caffemodel", "prototxt")
         infer_model = CaffeInfer(args.model, args.weight)

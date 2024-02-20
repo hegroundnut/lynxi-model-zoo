@@ -4,6 +4,27 @@ import onnxruntime
 import cv2
 import torch
 
+def pad_to_batch(input, run_batch):
+    valid_batch = input.shape[0]
+    if isinstance(input, torch.Tensor):
+        # 输入数据batch和模型编译batch一致
+        if valid_batch == run_batch:
+            return input.detach().cpu().numpy(), valid_batch
+        # 输入数据少于模型编译batch，需要pad数据
+        if valid_batch < run_batch:
+            batch_in = torch.zeros(run_batch, *input.shape[1:], dtype=input.dtype, device=input.device)
+            batch_in[:valid_batch] = input
+            return batch_in.detach().cpu().numpy(), valid_batch
+    elif isinstance(input, np.ndarray):
+        # 输入数据batch和模型编译batch一致
+        if valid_batch == run_batch:
+            return input, valid_batch
+        # 输入数据少于模型编译batch，需要pad数据
+        if valid_batch < run_batch:
+            batch_in = np.zeros((run_batch, *input.shape[1:]), dtype=input.dtype)
+            batch_in[:valid_batch] = input
+            return batch_in, valid_batch
+
 # lynxi py-sdk推理接口封装
 class lynxiInfer(object):
     def __init__(self, model_path, deviceId=0, cover_type=True) -> None:

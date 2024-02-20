@@ -84,7 +84,7 @@ def test(data,
     else:
         model = attempt_load(weights, map_location=device)  # load FP32 model
         model.eval()
-    gs = 64  # grid size (max stride)
+    gs = 32  # grid size (max stride) lynxi for shape 416
     imgsz = check_img_size(imgsz, s=gs)  # check img_size
 
     # Configure

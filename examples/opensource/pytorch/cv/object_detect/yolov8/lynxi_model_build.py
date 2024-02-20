@@ -73,12 +73,6 @@ if __name__ == '__main__':
     model = AutoBackend(opt.model, fuse=False)
     model.model.model[-1].lynxi_compile = True
     model.eval()
-    # save torchscript model
-    save_name = opt.model.replace('pt', 'torchscript')
-    # torchscript模型未保存时保存一次
-    if not Path(save_name).exists():
-        torchscript_model = YOLO(opt.model)
-        torchscript_model.export(format='torchscript')
 
     opt.model = model.model
 
@@ -102,4 +96,5 @@ if __name__ == '__main__':
         quant=opt.quant,
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
+        run_batch=opt.batch_size,
     )

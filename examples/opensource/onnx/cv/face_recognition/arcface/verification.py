@@ -38,7 +38,7 @@ from sklearn.decomposition import PCA
 from sklearn.model_selection import KFold
 
 from pathlib import Path
-import onnxruntime
+from tqdm import tqdm
 import argparse
 
 import sys
@@ -47,7 +47,7 @@ ROOT = FILE.parents[0]  # YOLOv5_face root directory
 PYTHON_COMMON_ROOT = ROOT.resolve().parents[5] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
-from excuter import lynxiInfer, onnxInfer
+from excuter import lynxiInfer, onnxInfer, pad_to_batch
 
 class LFold:
     def __init__(self, n_splits=2, shuffle=False):
@@ -240,13 +240,19 @@ def test(data_set, model, batch_size, nfolds=10, use_apu=False):
     data_list = data_set[0]
     issame_list = data_set[1]
     embeddings_list = []
+    all_total = 0
+    for da in data_list:
+        all_total += da.shape[0]
+    pbar = tqdm(total=all_total)
     time_consumed = 0.0
     for i in range(len(data_list)):
         data = data_list[i]
         embeddings = None
         ba = 0
-        while ba < data.shape[0]:
-            bb = min(ba + batch_size, data.shape[0])
+        total = data.shape[0]
+
+        while ba < total:
+            bb = min(ba + batch_size, total)
             count = bb - ba
             _data = data[bb - batch_size: bb]
             time0 = datetime.datetime.now()
@@ -255,10 +261,12 @@ def test(data_set, model, batch_size, nfolds=10, use_apu=False):
                 _embeddings = model(img.detach().cpu().numpy())[0]
                 # print(_embeddings.shape)
             else:
+                # import pdb; pdb.set_trace()
                 img = _data.detach().cpu().numpy().astype('uint8')
                 img = np.transpose(img, (0, 2, 3, 1))#NCHW->NHWC
-                out = model(img)
-                _embeddings = np.concatenate(out, axis=0)
+                img, valid_batch = pad_to_batch(img, batch_size)
+                out = model(img)[0]
+                _embeddings = out[:valid_batch]
             time_now = datetime.datetime.now()
             diff = time_now - time0
             time_consumed += diff.total_seconds()
@@ -266,6 +274,7 @@ def test(data_set, model, batch_size, nfolds=10, use_apu=False):
                 embeddings = np.zeros((data.shape[0], _embeddings.shape[1]))
             embeddings[ba:bb, :] = _embeddings[(batch_size - count):, :]
             ba = bb
+            pbar.update(count)
         embeddings_list.append(embeddings)
 
     _xnorm = 0.0
@@ -304,6 +313,7 @@ if __name__ == '__main__':
 
     bin_path = args.bin_path
 
+    batch_size = 1
     model = None
     use_apu = False
     if '.onnx' in args.weights:
@@ -311,6 +321,7 @@ if __name__ == '__main__':
     elif 'Net_0' in args.weights:
         use_apu = True
         model = lynxiInfer(args.weights)
+        batch_size = model.batch_size
 
     dir_names = Path(bin_path).iterdir()
     test_targest = []
@@ -333,7 +344,7 @@ if __name__ == '__main__':
     results = []
     for i in range(len(ver_list)):
         acc1, std1, acc2, std2, xnorm, embeddings_list, tpr, fpr = test(
-            ver_list[i], model, 1, 10, use_apu)
+            ver_list[i], model, batch_size, 10, use_apu)
         print('[%s][%s][%d]XNorm: %f' % (model_type, ver_name_list[i], 1, xnorm))
         #print('[%s][%d]Accuracy: %1.5f+-%1.5f' % (ver_name_list[i], nbatch, acc1, std1))
         print('[%s][%s][%d]Accuracy-Flip: %1.5f+-%1.5f' %

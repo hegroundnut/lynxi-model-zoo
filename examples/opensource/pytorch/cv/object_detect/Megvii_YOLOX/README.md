@@ -41,7 +41,9 @@ ln -sf ../../../../../../../dataset/COCO/coco datasets/
 # 请确保待量化图片放置于/PROJECT_ROOT/dataset/COCO/quant_image文件夹
 # 如果该步骤未进行，则不会编译量化模型
 
-# 请根据model_url下载原始模型，并把yolox_s.pth放在./weights/yolox_s.pth
+# 推荐将下载到的模型放在${SAMPLE_ROOT}/weights目录
+# 目前支持的模型列表如下：
+[yolox-s yolox-l yolox-m yolox-x yolox-darknet yolox-nano yolox-tiny]
 ```
 
 ### 2.3 一键运行
@@ -55,13 +57,15 @@ bash run.sh -f ./config/user.conf
 
 ``` bash
 # ${model_path}指代2.2中根据model_url下载模型存放位置
+# ${model_shape[0]}和${model_shape[1]}分别对应输入图片的高和宽
+# ${model_type}用以区分模型名称，注意其中yolox-darknet对应model_type为yolov3
 python3 lynxi_model_build.py --model ${model_path} \
-                             --imgsz 640 640 \
+                             --imgsz ${model_shape[0]} ${model_shape[1]}  \
                              --yolox_model_name ${model_type}
 
 # # 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
 python3 lynxi_model_build.py --model ${model_path} \
-                             --imgsz 640 640 \
+                             --imgsz ${model_shape[0]} ${model_shape[1]}  \
                              --yolox_model_name ${model_type}
                              --quant \
                              --quant_images ../../../../../../dataset/COCO/quant_image/ 
@@ -73,11 +77,11 @@ python3 lynxi_model_build.py --model ${model_path} \
 ``` bash
 # ${name}为编译生成物
 # ${torch_model}为pytorch模型
-# ${net_name}为yolox-s
+# ${net_name}为模型名称，注意其中yolox-darknet对应model_type为yolov3
 python3 model_compare.py --model ${name} \
                             --torchmodel ${torch_model}  \
                             --net_name ${net_name}  \
-                            --imgsz 640 640
+                            --imgsz ${model_shape[0]} ${model_shape[1]} 
 ```
 
 ### 2.6 val2017数据集精度验证
@@ -89,13 +93,14 @@ export YOLOX_DATADIR='./datasets/'
 
 ``` bash
 # 先验证原始模型
-# 比如这里-${model_path}指代 yolox_s.pth, ${model_name}指代 yolox-s
+# 比如这里-${model_path}指代 yolox_s.pth, 
+# ${model_name}指代模型名称，注意其中yolox-darknet对应model_type为yolov3
 python3 lynxi_val.py -n ${model_name} \
                         -b 1 \
                         --conf 0.001 \
                         -c ${model_path} \
                         --fuse \
-                        --imgsz 640 640 
+                        --imgsz ${model_shape[0]} ${model_shape[1]}  
 
 # 编译生成物验证请传入对应模型路径即可（注意需要带'/Net_0/'）
 python3 lynxi_val.py -n ${model_name} \
@@ -103,7 +108,7 @@ python3 lynxi_val.py -n ${model_name} \
                         --conf 0.001 \
                         -c ${model_path} \
                         --fuse \
-                        --imgsz 640 640 
+                        --imgsz ${model_shape[0]} ${model_shape[1]} 
 ```
 
 ### 2.7 性能测试
@@ -120,7 +125,25 @@ python3 lynxi_val.py -n ${model_name} \
 | yolox-s         | float32   | 1          | 0.593  | Pytorch     |  -   |
 | yolox-s         | float16   | 1          | 0.593  | lyngor      | 116  |
 | yolox-s         | int8      | 1          | 0.577  | lyngor      | 129  |
-
+| yolox-l         | float32   | 1          | 0.680  | Pytorch     | ---  |
+| yolox-l         | float16   | 1          | 0.680  | lyngor      | 21   |
+| yolox-l         | int8      | 1          | 0.669  | lyngor      | 31   |
+| yolox-m         | float32   | 1          | 0.656  | Pytorch     |  -   |
+| yolox-m         | float16   | 1          | 0.656  | lyngor      | 57   |
+| yolox-m         | int8      | 1          | 0.643  | lyngor      | 72   |
+| yolox-x         | float32   | 1          | 0.692  | Pytorch     |  -   |
+| yolox-x         | float16   | 1          | 0.692  | lyngor      | 13   |
+| yolox-x         | int8      | 1          | 0.683  | lyngor      | 18   |
+| yolox-darknet   | float32   | 1          | 0.670  | Pytorch     |  -   |
+| yolox-darknet   | float16   | 1          | 0.670  | lyngor      | 16   |
+| yolox-darknet   | int8      | 1          | 0.659  | lyngor      | 27   |
+| yolox-nano      | float32   | 1          | 0.414  | Pytorch     |  -   |
+| yolox-nano      | float16   | 1          | 0.414  | lyngor      | 238  |
+| yolox-nano      | int8      | 1          | 0.391  | lyngor      | 235  |
+| yolox-tiny      | float32   | 1          | 0.503  | Pytorch     |  -   |
+| yolox-tiny      | float16   | 1          | 0.503  | lyngor      | 205  |
+| yolox-tiny      | int8      | 1          | 0.494  | lyngor      | 220  |
+                                                                                                                                                                       
 ## 4. 免责声明
 
 您明确了解并同意，本例程中的软件、数据或者模型由第三方提供并负责维护。在本例程中出现的任何第三方的名称、商标、标识、产品或服务并不构成明示或暗示与该第三方或其软件、数据或模型的相关背书、担保或推荐行为。您进一步了解并同意，使用任何第三方软件、数据或者模型，包括您提供的任何信息或个人数据（不论是有意或无意地），应受相关使用条款、许可协议、隐私政策或其他此类协议的约束。因此，使用本例程中的软件、数据或者模型可能导致的所有风险将由您自行承担。

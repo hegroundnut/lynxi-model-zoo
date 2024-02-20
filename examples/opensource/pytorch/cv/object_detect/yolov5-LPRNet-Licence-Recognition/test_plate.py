@@ -24,7 +24,7 @@ PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
-from excuter import lynxiInfer, torchInfer
+from excuter import lynxiInfer, pad_to_batch
 
 
 def test(data,
@@ -53,7 +53,7 @@ def test(data,
         device = next(model.parameters()).device  # get model device
 
     else:  # called directly
-        device = torch_utils.select_device(opt.device, batch_size=batch_size)
+        device = torch.device('cpu')
         merge = opt.merge  # use Merge NMS
 
         # Directories
@@ -64,11 +64,10 @@ def test(data,
         if 'Net_0' in weights[0]:
             use_lynxi = True
             model = lynxiInfer(weights[0], cover_type=False)
-        elif 'torchscript' in weights[0]:
-            use_lynxi = False
-            model = torchInfer(weights[0])
+            model_batch = model.batch_size
         elif '.pt' in weights[0]:
             print('use torch')
+            # device = torch_utils.select_device(opt.device, batch_size=batch_size)
             use_lynxi = False
             use_torch = True
             model = attempt_load(weights, map_location=device)  # load FP32 model
@@ -124,14 +123,11 @@ def test(data,
             # Run model
             t = torch_utils.time_synchronized()
             if use_lynxi:
-                out = model(im_in.numpy())[0]
-                out = torch.from_numpy(out).float()
+                tmp_in, valid_batch = pad_to_batch(im_in, model_batch)
+                out = model(tmp_in)[0]
+                out = torch.from_numpy(out[:valid_batch]).float()
             else:
-                if use_torch:
-                    out = model(im_in)[0]
-                else:
-                    out = model(im_in)[0]
-                    out = torch.from_numpy(out)
+                out = model(im_in)[0]
             inf_out = out
             t0 += torch_utils.time_synchronized() - t
 

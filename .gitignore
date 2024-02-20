@@ -11,3 +11,6 @@ ILSVRC2012_val.zip
 #lyngor build output
 *_b*_fp16_lyngor1.*
 *_b*_int8_lyngor1.*
+datasets
+runtime
+weights

@@ -64,7 +64,7 @@ def model_compare(lynxi_model, framework_model, num_loop=1000, mean=[0.0], varia
         lynxi_out = lynxi_model(input)
         framework_out = framework_model(torch.from_numpy(input_framework))
 
-        mse_dif += mse_loss(torch.from_numpy(lynxi_out[0]), framework_out)
+        mse_dif += mse_loss(torch.from_numpy(lynxi_out[0]), framework_out).item()
     
     return mse_dif / num_loop
 

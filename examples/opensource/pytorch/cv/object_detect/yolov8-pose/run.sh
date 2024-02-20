@@ -26,6 +26,7 @@ function Build_model() {
     msg="start do model: ${model} without quant"
     Info $msg
     python3 lynxi_model_build.py --model ${model} \
+                                --batch_size ${batch_size}  \
                                 --imgsz 480 640 \
                                 --variance 255
     if [ $? -ne 0 ]
@@ -38,39 +39,40 @@ function Build_model() {
         Info $msg
     fi
 
-    # quant_images_path=${PROJECT_ROOT}/dataset/COCO/quant_image/
+    quant_images_path=${PROJECT_ROOT}/dataset/COCO/quant_image/
 
-    # if [ -d ${quant_images_path} ]; then
-    #     count=$(find ${quant_images_path} -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" \) | wc -l)
-    #     if [ $count -gt 0 ]; then
-    #         msg="start do model: ${model} with quant"
-    #         Info $msg
-    #         python3 lynxi_model_build.py --model ${model} \
-    #                                     --imgsz 480 640 \
-    #                                     --variance 255 \
-    #                                     --quant \
-    #                                     --quant_images ../../../../../../dataset/COCO/quant_image/
-    #         if [ $? -ne 0 ]
-    #         then
-    #             msg="${model} with quant failed"
-    #             Error $msg
-    #             exit 1
-    #         else
-    #             msg="${model} with quant success"
-    #             Info $msg
-    #         fi
-    #     else
-    #         msg="quant image is none, So skip build quant model."
-    #         Warr $msg
-    #         msg="if you want to build quant model, pls put images to"${quant_images_path}
-    #         Warr $msg
-    #     fi
-    # else
-    #     msg="quant image is none, So skip build quant model."
-    #     Warr $msg
-    #     msg="if you want to build quant model, pls put images to"${quant_images_path}
-    #     Warr $msg
-    # fi
+    if [ -d ${quant_images_path} ]; then
+        count=$(find ${quant_images_path} -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" \) | wc -l)
+        if [ $count -gt 0 ]; then
+            msg="start do model: ${model} with quant"
+            Info $msg
+            python3 lynxi_model_build.py --model ${model} \
+                                        --batch_size ${batch_size}  \
+                                        --imgsz 480 640 \
+                                        --variance 255 \
+                                        --quant \
+                                        --quant_images ${quant_images_path}
+            if [ $? -ne 0 ]
+            then
+                msg="${model} with quant failed"
+                Error $msg
+                exit 1
+            else
+                msg="${model} with quant success"
+                Info $msg
+            fi
+        else
+            msg="quant image is none, So skip build quant model."
+            Warr $msg
+            msg="if you want to build quant model, pls put images to"${quant_images_path}
+            Warr $msg
+        fi
+    else
+        msg="quant image is none, So skip build quant model."
+        Warr $msg
+        msg="if you want to build quant model, pls put images to"${quant_images_path}
+        Warr $msg
+    fi
 
 }
 
@@ -80,7 +82,7 @@ function Run_compare() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -121,7 +123,7 @@ function Run_val() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -134,6 +136,7 @@ function Run_val() {
         msg="start to val: ${name}"
         Info $msg
         python3 lynxi_val.py --weights ${name} \
+                    --batch-size ${batch_size}  \
                     --data coco-pose.yaml \
                     --imgsz 480 640
         if [ $? -ne 0 ]
@@ -154,7 +157,7 @@ function Run_perf() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -207,28 +210,28 @@ function check_code() {
 
         # check tag
         commit_msg=$(git log -1 --pretty=%B);
-        if [ "$commit_msg" == 'yolov8pose_fix_pose_and_coco_path' ]
+        if [ "$commit_msg" == 'fix_warmup' ]
         then
             Info 'yolov8 code done'
         else
             git checkout c340f84ce9325de720fbd9ada6523a28fc432651
             # 修改代码
             # 查询patch状态
-            git apply --stat  ../patch/0001-yolov8pose_fix_pose_and_coco_path.patch
+            git apply --stat  ../patch/0001-fix_yolov8_pose.patch
             if [ $? -ne 0 ];
             then
                 echo "[ERROE] patch error, pls check commitid"
                 exit 1
             fi
             # 检查patch是否能正常合入（无提示则正常）
-            git apply --check ../patch/0001-yolov8pose_fix_pose_and_coco_path.patch
+            git apply --check ../patch/0001-fix_yolov8_pose.patch
             if [ $? -ne 0 ];
             then
                 echo "[ERROE] patch error, pls check patch"
                 exit 1
             fi
             # 打入patch
-            git am --keep-cr ../patch/0001-yolov8pose_fix_pose_and_coco_path.patch
+            git am --keep-cr ../patch/0001-fix_yolov8_pose.patch
 
             if [ $? -ne 0 ];
             then
@@ -251,14 +254,33 @@ function check_code() {
     fi
 }
 
-# 1. load config file
-while getopts ":f:" OPT;
-do
-    case $OPT in
-        f) file_conf="$OPTARG";;
-    esac
+# 默认的 batch_list
+default_batch_list=(1 4)
+
+while [[ $# -gt 0 ]]; do
+    if [ "$1" = "-f" ]; then
+        file_conf=$2
+        shift 2
+    elif [ "$1" = "-b" ]; then
+        shift
+        batch_list=()
+        while [[ $1 != -* && ! -z $1 ]]; do
+            batch_list+=($1)
+            shift
+        done
+    else
+        echo "Invalid option: $1"
+        exit 1
+    fi
 done
+
+# 如果 batch_list 数组为空，则使用默认值
+if [ ${#batch_list[@]} -eq 0 ]; then
+    batch_list=("${default_batch_list[@]}")
+fi
 source $file_conf
+
+echo "Batch list: ${batch_list[@]}"
 
 # 2. check config and evn
 check_model $model_url
@@ -271,21 +293,22 @@ then
     Error 'yolov8 code check failed'
 fi
 
-# 3. build model
-Build_model $runtime_model_path
+for batch_size in ${batch_list[@]};
+do
+    # 3. build model
+    Build_model $runtime_model_path
 
-# 4. model compare
-Run_compare $runtime_model_path
+    # 4. model compare
+    Run_compare $runtime_model_path
 
-runtime_model_path=${runtime_model_path}
-echo ${runtime_model_path}
-# 5. model val
-if [[ ${have_dataset} -ne 0 ]]
-then
-    Warr "NO dataset, skip model val"
-else
-    Run_val $runtime_model_path
-fi
+    # 5. model val
+    if [[ ${have_dataset} -ne 0 ]]
+    then
+        Warr "NO dataset, skip model val"
+    else
+        Run_val $runtime_model_path
+    fi
 
-# 6. perf model
-Run_perf
+    # 6. perf model
+    Run_perf
+done

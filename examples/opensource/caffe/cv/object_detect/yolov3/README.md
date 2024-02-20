@@ -119,7 +119,7 @@ python3 val.py --model ${name} \
 
 | Model         | Precision | BatchSize  | mAP50  | Framework   | FPS  |
 | ------------  | --------- | ---------- | ------ | ----------- | ---  |
-| yolov3_608    | float32   | 1          | 0.6893 | Pytorch     |  -   |
+| yolov3_608    | float32   | 1          | 0.6893 | Caffe       |  -   |
 | yolov3_608    | float16   | 1          | 0.6886 | lyngor      |  29  |
 | yolov3_608    | int8      | 1          | 0.6909 | lyngor      |  27  |
 

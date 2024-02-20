@@ -24,7 +24,7 @@ from ppocr.postprocess import build_post_process
 from ppocr.metrics import build_metric
 from ppocr.data.imaug.operators import NormalizeImage
 import tools.program as program
-from excuter import lynxiInfer, onnxInfer
+from excuter import lynxiInfer, onnxInfer, pad_to_batch
 rec_imgsz = [3, 48, 320]
 
 def resize_img_ratio(img,
@@ -55,6 +55,19 @@ def norm_img_rec(img, mean=0.0, std=1.0):
     img /= std
     return img
 
+def multi_batch_loader(valid_dataloader,
+                       batch_size,
+                    ):
+    batch_list = []
+    for batch in valid_dataloader:
+        batch_list.append(batch)
+        if len(batch_list) == batch_size:
+            yield batch_list
+            batch_list = []
+
+    if len(batch_list) > 0:
+        yield batch_list
+
 def eval_fun(model,
          valid_dataloader,
          post_process_class,
@@ -66,6 +79,9 @@ def eval_fun(model,
          ):
     assert frame_type in ['onnx', 'lyngor'], print(f'invalid frame {frame_type}')
 
+    batch_size = 1
+    if frame_type == 'lyngor':
+        batch_size = model.batch_size
     with paddle.no_grad():
         total_frame = 0.0
         total_time = 0.0
@@ -85,45 +101,72 @@ def eval_fun(model,
                 std=std,
                 order='hwc',
                 )
-        for idx, batch in enumerate(valid_dataloader):
-            if idx >= max_iter:
-                break
-            images = batch[0]
+        for batch_list in multi_batch_loader(valid_dataloader, batch_size):
             start = time.time()
             if model_type == 'det':
-                if frame_type=='onnx':   
+                if frame_type=='onnx':
+                    batch = batch_list[0]
+                    images = batch[0]
                     data={'image': images.numpy()[0]}
                     data = norm_det(data)
                     images = np.expand_dims(data['image'].transpose((2, 0, 1)), axis=0)
+                    outputs = model(images)
+                    preds = {'maps': outputs[0]}
+                    post_result = post_process_class(preds, batch[1].numpy())
                 if frame_type=='lyngor':
-                    images = images.numpy()
-                outputs = model(images)
-                preds = {'maps': outputs[0]}
+                    batch_in = []
+                    batch_ratio = []
+                    for nn_batch in batch_list:
+                        batch_in.append(nn_batch[0].numpy())
+                        batch_ratio.append(nn_batch[1].numpy())
+                    batch_in = np.concatenate(batch_in)
+                    batch_ratio = np.concatenate(batch_ratio)
+                    batch_in, valid_batch = pad_to_batch(batch_in, batch_size)
+                    outputs = model(batch_in)
+                    preds = {'maps': outputs[0][:valid_batch]}
+                    post_result = post_process_class(preds, batch_ratio)
 
             elif model_type == 'rec':
                 if frame_type=='onnx':
+                    batch = batch_list[0]
+                    images = batch[0]
                     images = resize_img_ratio(images.numpy()[0], rec_imgsz)
                     images = np.expand_dims(norm_img_rec(images, mean, std).transpose((2, 0, 1)), axis=0)
+                    preds = model(images)
+                    post_result = post_process_class(preds, batch[1].numpy())
                 elif frame_type=='lyngor':
-                    images = resize_img_ratio(images.numpy()[0], rec_imgsz)
+                    batch_in = []
+                    batch_ratio = []
+                    for nn_batch in batch_list:
+                        images = resize_img_ratio(nn_batch[0].numpy()[0], rec_imgsz)
+                        batch_in.append(images)
+                        batch_ratio.append(nn_batch[1].numpy())
+                    batch_in = np.stack(batch_in)
+                    batch_ratio = np.concatenate(batch_ratio)
 
-                preds = model(images)
-                    
-            batch_numpy = []
-            for item in batch:
-                if isinstance(item, paddle.Tensor):
-                    batch_numpy.append(item.numpy())
-                else:
-                    batch_numpy.append(item)
-            # Obtain usable results from post-processing methods
-            total_time += time.time() - start
-            # Evaluate the results of the current batch
-            post_result = post_process_class(preds, batch_numpy[1])
-            eval_class(post_result, batch_numpy)
+                    batch_in, valid_batch = pad_to_batch(batch_in, batch_size)
 
-            pbar.update(1)
-            total_frame += len(images)
-            sum_images += 1
+                    preds = model(batch_in)
+                    post_result = post_process_class(preds, batch_ratio)
+
+            for ii, batch in enumerate(batch_list):
+                batch_numpy = []
+                for item in batch:
+                    if isinstance(item, paddle.Tensor):
+                        batch_numpy.append(item.numpy())
+                    else:
+                        batch_numpy.append(item)
+                # Obtain usable results from post-processing methods
+                total_time += time.time() - start
+                # Evaluate the results of the current batch
+                if model_type == 'det':
+                    eval_class([post_result[ii]], batch_numpy)
+                elif model_type == 'rec':
+                    eval_class([[post_result[0][ii]], [post_result[1][ii]]], batch_numpy)
+
+                pbar.update(1)
+                total_frame += 1
+                sum_images += 1
         # Get final metric，eg. acc or hmean
         metric = eval_class.get_metric()
 

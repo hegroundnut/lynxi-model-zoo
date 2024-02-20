@@ -12,7 +12,7 @@ FILE = Path(__file__).resolve()
 PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
-from excuter import lynxiInfer, torchInfer
+from excuter import lynxiInfer
 
 ROOT = FILE.parents[0] / 'yolov5'  # YOLOv5 root directory
 if str(ROOT) not in sys.path:
@@ -43,9 +43,10 @@ def compute_mse(lynxi_out, framework_out):
     return mse_diff
 
 def model_compare(lynxi_model, framework_model, num_loop=1000, mean=[0.0], variance=[1.0], imgsz=[640, 640]):
+    batch = lynxi_model.batch_size
     mse_dif = 0.0
     for n in tqdm(range(num_loop)):
-        input = np.random.randint(0, 255, (1, imgsz[0], imgsz[1], 3), dtype=np.uint8)
+        input = np.random.randint(0, 255, (batch, imgsz[0], imgsz[1], 3), dtype=np.uint8)
         input_framework = input.astype(np.float32)
         input_framework /= variance
         input_framework = input_framework.transpose(0, 3, 1, 2)

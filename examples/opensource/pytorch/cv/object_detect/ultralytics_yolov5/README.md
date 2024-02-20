@@ -134,12 +134,17 @@ python3 lynxi_val.py --data ./yolov5/data/coco.yaml \
 | yolov5m_v6.2    | float32   | 1          | 0.633  | Pytorch     |  -   |
 | yolov5l_v6.2    | float32   | 1          | 0.665  | Pytorch     |  -   |
 | yolov5s_v7.0    | float32   | 1          | 0.561  | Pytorch     |  -   |
+| yolov5s-1280_v7.0      | float32   | 1   | 0.484  | Pytorch     |  -   |   
+| yolov5s-relu_v7.0      | float32   | 1   | 0.533  | Pytorch     |  -   |   
+| yolov5s-leakyrelu_v7.0 | float32   | 1   | 0.554  | Pytorch     |  -   |   
 | yolov5n_v7.0    | float32   | 1          | 0.451  | Pytorch     |  -   |
 | yolov5m_v7.0    | float32   | 1          | 0.633  | Pytorch     |  -   |
 | yolov5l_v7.0    | float32   | 1          | 0.665  | Pytorch     |  -   |
 | yolov5x_v7.0    | float32   | 1          | 0.684  | Pytorch     |  -   |
 | yolov5n6_v7.0   | float32   | 1          | 0.536  | Pytorch     |  -   |
 | yolov5s6_v7.0   | float32   | 1          | 0.628  | Pytorch     |  -   |
+| yolov5m6_v7.0   | float32   | 1          | 0.686  | Pytorch     |  -   |   
+| yolov5x6_v7.0   | float32   | 1          | 0.721  | Pytorch     |  -   |    
 | yolov5x_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000              | float16   | 1          | 0.684  | lyngor    | 11  |
 | yolov5x_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_quant        | int8      | 1          | 0.657  | lyngor    | 16  |
 | yolov5x_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_x7           | float16   | 1          | 0.683  | lyngor    | 12  |
@@ -208,6 +213,18 @@ python3 lynxi_val.py --data ./yolov5/data/coco.yaml \
 | yolov5s_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_quant        | int8      | 1          | 0.531  | lyngor    | 139 |
 | yolov5s_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_x7           | float16   | 1          | 0.561  | lyngor    | 193 |
 | yolov5s_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant     | int8      | 1          | 0.53   | lyngor    | 215 |
+| yolov5s_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.484  | lyngor    | 13  | 
+| yolov5s_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.437  | lyngor    | 14  |   
+| yolov5s_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7         | float16   | 1          | 0.483  | lyngor    | 15  |   
+| yolov5s_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7_quant   | int8      | 1          | 0.435  | lyngor    | 16  | 
+| yolov5s-relu_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000               | float16   | 1    | 0.533  | lyngor    | 222 |   
+| yolov5s-relu_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_quant         | int8      | 1    | 0.528  | lyngor    | 284 |   
+| yolov5s-relu_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_x7            | float16   | 1    | 0.533  | lyngor    | 263 |   
+| yolov5s-relu_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant      | int8      | 1    | 0.528  | lyngor    | 351 |   
+| yolov5s-leakyrelu_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000          | float16   | 1    | 0.554  | lyngor    | 217 |   
+| yolov5s-leakyrelu_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_quant    | int8      | 1    | 0.362  | lyngor    | 263 |   
+| yolov5s-leakyrelu_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_x7       | float16   | 1    | 0.554  | lyngor    | 254 |   
+| yolov5s-leakyrelu_v7.0_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant | int8      | 1    | 0.362  | lyngor    | 316 |   
 | yolov5n6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000           | float16   | 1          | 0.536  | lyngor    | 21  |
 | yolov5n6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant     | int8      | 1          | 0.488  | lyngor    | 21  |
 | yolov5n6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7        | float16   | 1          | 0.535  | lyngor    | 25  |
@@ -216,6 +233,14 @@ python3 lynxi_val.py --data ./yolov5/data/coco.yaml \
 | yolov5s6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant     | int8      | 1          | 0.591  | lyngor    |  9  |
 | yolov5s6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7        | float16   | 1          | 0.627  | lyngor    |  9  |
 | yolov5s6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7_quant  | int8      | 1          | 0.59   | lyngor    | 10  |
+| yolov5m6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000           | float16   | 1          | 0.686  | lyngor    |  7  |  
+| yolov5m6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant     | int8      | 1          | 0.631  | lyngor    |  8  |  
+| yolov5m6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7        | float16   | 1          | 0.686  | lyngor    |  7  |  
+| yolov5m6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7_quant  | int8      | 1          | 0.630  | lyngor    | 10  |  
+| yolov5x6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000           | float16   | 1          | 0.721  | lyngor    |  2  |  
+| yolov5x6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant     | int8      | 1          | 0.684  | lyngor    |  2  |  
+| yolov5x6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7        | float16   | 1          | 0.720  | lyngor    |  2  |  
+| yolov5x6_v7.0_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7_quant  | int8      | 1          | 0.684  | lyngor    |  2  |  
 
 ## 4. 免责声明
 

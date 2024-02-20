@@ -102,13 +102,13 @@ python3 model_compare.py --apu-model ${model} \
 # 先验证原始模型
 # 比如这里${name}指代 ppyoloe_plus_crn_s_80e_coco.onnx
 # ${runtime_dataset_root}指的是coco数据存放路径
-python3 val.py --model ./yolov7/data/coco.yaml \
+python3 val.py --model {name} \
                 --dataset ${runtime_dataset_root} \
                 --imgsz $input_shape $input_shape    \
                 --batch_size 1
 
 # 编译生成物验证请传入对应模型路径即可（注意需要带'/Net_0/'）
-python3 val.py --model ./yolov7/data/coco.yaml \
+python3 val.py --model {name} \
                 --dataset ${runtime_dataset_root} \
                 --imgsz $input_shape $input_shape    \
                 --batch_size 1
@@ -125,10 +125,22 @@ python3 val.py --model ./yolov7/data/coco.yaml \
 
 | Model                                                  | Precision | BatchSize  | map.50:.95 | Framework | FPS  |
 | -----------------------------------------------------  | --------- | ---------- | ---------  | --------- | ---  |
+| ppyoloe_crn_s_300e_coco                                | float32   | 1          |    0.333   | ONNX      |  -   |
+| ppyoloe_crn_m_300e_coco                                | float32   | 1          |    0.403   | ONNX      |  -   |
+| ppyoloe_crn_l_300e_coco                                | float32   | 1          |    0.433   | ONNX      |  -   |
+| ppyoloe_crn_x_300e_coco                                | float32   | 1          |    0.455   | ONNX      |  -   |
 | ppyoloe_plus_crn_s_coco                                | float32   | 1          |    0.436   | ONNX      |  -   |
 | ppyoloe_plus_crn_m_coco                                | float32   | 1          |    0.497   | ONNX      |  -   |
 | ppyoloe_plus_crn_l_coco                                | float32   | 1          |    0.528   | ONNX      |  -   |
 | ppyoloe_plus_crn_x_coco                                | float32   | 1          |    0.547   | ONNX      |  -   |
+| ppyoloe_crn_s_300e_coco_b1_h640_w640                   | float16   | 1          |    0.333   | lyngor    |  111 |
+| ppyoloe_crn_s_300e_coco_b1_h640_w640_quant             | int8      | 1          |    0.300   | lyngor    |  121 |
+| ppyoloe_crn_m_300e_coco_b1_h640_w640                   | float16   | 1          |    0.404   | lyngor    |  54  |
+| ppyoloe_crn_m_300e_coco_b1_h640_w640_quant             | int8      | 1          |    0.386   | lyngor    |  67  |
+| ppyoloe_crn_l_300e_coco_b1_h640_w640                   | float16   | 1          |    0.434   | lyngor    |  32  |
+| ppyoloe_crn_l_300e_coco_b1_h640_w640_quant             | int8      | 1          |    0.406   | lyngor    |  44  |
+| ppyoloe_crn_x_300e_coco_b1_h640_w640                   | float16   | 1          |    0.454   | lyngor    |  16  |
+| ppyoloe_crn_x_300e_coco_b1_h640_w640_quant             | int8      | 1          |    0.433   | lyngor    |  23  |
 | ppyoloe_plus_crn_s_80e_coco_b1_h640_w640               | float16   | 1          |    0.436   | lyngor    |  94  |
 | ppyoloe_plus_crn_s_80e_coco_b1_h640_w640_quant         | int8      | 1          |    0.420   | lyngor    |  98  |
 | ppyoloe_plus_crn_m_80e_coco_b1_h640_w640               | float16   | 1          |    0.498   | lyngor    |  46  |

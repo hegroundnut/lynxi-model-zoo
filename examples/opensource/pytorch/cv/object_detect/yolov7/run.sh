@@ -21,7 +21,8 @@ function Warr() {
 
 # compile model
 function Build_model() {
-    post_model=(0 1)
+    # post_model=(0 1)
+    post_model=(0)            # lynxi
     model=$1
     input_shape=$2
     for post in ${post_model[@]}
@@ -296,11 +297,15 @@ declare -A model_list_dict
 
 model_list_dict["yolov7"]="./weights/yolov7.pt"
 model_list_dict["yolov7x"]="./weights/yolov7x.pt"
+model_list_dict["yolov7-tiny-320"]="./weights/yolov7-tiny.pt"
+# model_list_dict["yolov7-tiny-416_"]="./weights/yolov7-tiny.pt"
+model_list_dict["yolov7-w6"]="./weights/yolov7-w6.pt"
+model_list_dict["yolov7-e6"]="./weights/yolov7-e6.pt"
+model_list_dict["yolov7-d6"]="./weights/yolov7-d6.pt"
+model_list_dict["yolov7-e6e_6"]="./weights/yolov7-e6e.pt"  
 
 # 其余模型自行下载采用同样方式添加(内存太小会失败)
-# model_list_dict["yolov7-e6"]="./weights/yolov7-e6.pt"
-# model_list_dict["yolov7-w6"]="./weights/yolov7-w6.pt"
-# model_list_dict["yolov7-d6"]="./weights/yolov7-d6.pt"
+# model_list_dict["yolov7-tiny-silu"]="./weights/yolov7-tiny-silu.pt"  # 加载方式不一样
 
 for model_name in "${!model_list_dict[@]}";
 do
@@ -310,6 +315,10 @@ do
     if [[ $model_name == *"6" ]]; then
         model_shape=1280
         x7_mode=1
+    elif [[ $model_name =~ yolov7-tiny-320$ ]]; then
+        model_shape=320
+    elif [[ $model_name =~ yolov7-tiny-416_$ ]]; then
+        model_shape=416
     else
         model_shape=640
         x7_mode=1

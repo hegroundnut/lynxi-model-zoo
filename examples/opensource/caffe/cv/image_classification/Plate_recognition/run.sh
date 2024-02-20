@@ -25,6 +25,7 @@ function Build_model() {
     msg="start do model: ${model} without quant: "
     Info $msg
     python3 lynxi_model_build.py --model ${caffemodel_path} \
+                                --batch_size ${batch_size}  \
                                 --variance 128   \
                                 --mean 127.5
 
@@ -47,6 +48,7 @@ function Build_model() {
             Info $msg
 
             python3 lynxi_model_build.py --model ${caffemodel_path} \
+                                        --batch_size ${batch_size}  \
                                         --variance 128   \
                                         --mean 127.5  \
                                         --quant \
@@ -83,7 +85,7 @@ function Run_compare() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -131,7 +133,7 @@ function Run_val() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -165,7 +167,7 @@ function Run_perf() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -177,7 +179,7 @@ function Run_perf() {
     do
         msg="${name} start to perf:"
         Info $msg
-        /usr/local/lynxi/sdk/tests/inferPerfv2 $name 100000
+        /usr/local/lynxi/sdk/tests/inferPerfv2 $name 10000
     done
 }
 
@@ -221,14 +223,34 @@ function check_prototxt() {
     fi
 }
 
+# 默认的 batch_list
+default_batch_list=(1 4)
+
 # 1. load config file
-while getopts ":f:" OPT;
-do
-    case $OPT in
-        f) file_conf="$OPTARG";;
-    esac
+while [[ $# -gt 0 ]]; do
+    if [ "$1" = "-f" ]; then
+        file_conf=$2
+        shift 2
+    elif [ "$1" = "-b" ]; then
+        shift
+        batch_list=()
+        while [[ $1 != -* && ! -z $1 ]]; do
+            batch_list+=($1)
+            shift
+        done
+    else
+        echo "Invalid option: $1"
+        exit 1
+    fi
 done
+
+# 如果 batch_list 数组为空，则使用默认值
+if [ ${#batch_list[@]} -eq 0 ]; then
+    batch_list=("${default_batch_list[@]}")
+fi
 source $file_conf
+
+echo "Batch list: ${batch_list[@]}"
 
 # 2. check config and evn
 check_dataset $dataset_url
@@ -238,20 +260,23 @@ check_model $model_url
 
 check_prototxt $prototxt_url
 
-# 3. build model
-Build_model $runtime_model_path
+for batch_size in ${batch_list[@]};
+do
+    # 3. build model
+    Build_model $runtime_model_path
 
-# 4. model compare
+    # 4. model compare
 
-Run_compare $runtime_model_path $runtime_prototxt_path
+    Run_compare $runtime_model_path $runtime_prototxt_path
 
-# 5. model eva
-if [ $have_dataset -ne 0 ]
-then
-    Warr 'dataset not exit, so skip model eva'
-else
-    Run_val
-fi
+    # 5. model eva
+    if [ $have_dataset -ne 0 ]
+    then
+        Warr 'dataset not exit, so skip model eva'
+    else
+        Run_val
+    fi
 
-# 6. perf model
-Run_perf
+    # 6. perf model
+    Run_perf
+done

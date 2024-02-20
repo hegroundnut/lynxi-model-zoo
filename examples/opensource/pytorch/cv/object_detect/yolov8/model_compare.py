@@ -24,27 +24,24 @@ def parser_args():
     parser = argparse.ArgumentParser()
     parser.add_argument('--model', type=str, default='', help='model path')
     parser.add_argument('--torchmodel', type=str, default='', help='torch model path')
+    parser.add_argument('--imgsz', type=int, default=640, help='input image size')
     parser.add_argument('--device', type=int, default=0, help='apu device')
     parser.add_argument('--mean', nargs='+', type=float, default=[0.0], help='norm mean')
     parser.add_argument('--variance', nargs='+', type=float, default=[255.0], help='norm std')
     args = parser.parse_args()
     return args
 
-def merge_out(out):
-    outputs = [torch.from_numpy(x) for x in out]
-    outputs = torch.cat([x.reshape(x.shape[0], -1, x.shape[-1]).contiguous() for x in outputs], 1)
-    return outputs
-
 def compute_mse(lynxi_out, framework_out):
     lynxi_out = torch.from_numpy(lynxi_out)
-    mse_diff = mse_loss(lynxi_out, framework_out)
+    mse_diff = mse_loss(lynxi_out, framework_out).item()
 
     return mse_diff
 
 def model_compare(lynxi_model, framework_model, num_loop=1000, mean=[0.0], variance=[1.0], imgsz=[640, 640]):
     mse_dif = 0.0
+    model_batch = lynxi_model.batch_size
     for n in tqdm(range(num_loop)):
-        input = np.random.randint(0, 255, (1, imgsz[0], imgsz[1], 3), dtype=np.uint8)
+        input = np.random.randint(0, 255, (model_batch, imgsz[0], imgsz[1], 3), dtype=np.uint8)
         input_framework = input.astype(np.float32)
         input_framework /= variance
         input_framework = input_framework.transpose(0, 3, 1, 2)
@@ -83,10 +80,10 @@ if __name__ == "__main__":
     torchscript_model.eval()
     torchscript_model.model.model[-1].lynxi_compile = True
 
-    torch_diff = model_compare_torch(torchscript_model, pt_model, variance=args.variance)
+    torch_diff = model_compare_torch(torchscript_model, pt_model, variance=args.variance, imgsz=[args.imgsz, args.imgsz])
     print('torch diff with before change code with after: {}'.format(torch_diff))
 
-    mse_diff = model_compare(lynxi_model, pt_model, num_loop=100, mean=args.mean, variance=args.variance)
+    mse_diff = model_compare(lynxi_model, pt_model, num_loop=100, mean=args.mean, variance=args.variance, imgsz=[args.imgsz, args.imgsz])
     
     model_name = str(Path(args.model).parents[0].stem)
     print('{} compare with torch, mse loss: {}'.format(model_name, mse_diff))

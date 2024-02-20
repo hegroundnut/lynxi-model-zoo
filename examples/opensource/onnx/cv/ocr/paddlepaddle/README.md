@@ -117,8 +117,9 @@ python3 lynxi_val.py -c PaddleOCR/configs/det/det_mv3_db.yml \
 |           Model          | Precision | BatchSize |    prec   |  recall  |  hmean  | framework | FPS  | inputShape |
 | ------------------------ | --------- | --------- | --------- | -------- |-------- |---------- | ---  | ---------- |
 | ch_PP-OCRv3_det_inferdet | float32   | 1         |   0.4848  | 0.4015   | 0.4392  |   onnx    | ---  |  736x1280  |
-| ch_PP-OCRv3_det_inferdet | float16   | 1         |   0.4882  | 0.4092   | 0.4452  |  lyngor   |  11  |  736x1280  |
-
+| ch_PP-OCRv3_det_inferdet | float16   | 1         |   0.4882  | 0.4092   | 0.4452  |  lyngor   |  15  |  736x1280  |
+| ch_PP-OCRv3_det_inferdet | float16   | 1         |   0.4068  | 0.3196   | 0.3580  |  lyngor   |  17  |  960x960   |
+| ch_PP-OCRv3_det_inferdet | float16   | 1         |   0.2243  | 0.2128   | 0.2184  |  lyngor   | 1.6  |  2560x1440 |
 
 ## 3. 方向分类模型使用流程
 ### 3.1 下载源代码

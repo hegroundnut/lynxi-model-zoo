@@ -21,7 +21,7 @@
 # 切换到patch指定提交
 git checkout c340f84ce9325de720fbd9ada6523a28fc432651
 # 合入patch修改
-git am --keep-cr ../patch/0001-yolov8pose_fix_pose_and_coco_path.patch
+git am --keep-cr ../patch/0001-fix_yolov8_pose.patch
 # 如果运行失败请查看错误log，咨询相关开发人员
 # 安装相关依赖
 pip3 install -r requirements.txt

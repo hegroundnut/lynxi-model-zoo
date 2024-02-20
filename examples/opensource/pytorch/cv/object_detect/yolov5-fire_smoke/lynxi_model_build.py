@@ -61,9 +61,6 @@ if __name__ == '__main__':
     # 编译生成物的存储路径
     out_path = save_root + f"/{model_name}_b{opt.batch_size}_h{opt.imgsz[0]}_w{opt.imgsz[1]}_c3_i{opt.input_type}_o{opt.output_type}_0000"
 
-    if opt.post_mode == 1:
-        out_path += "_x7"
-
     if opt.quant:
         out_path += "_quant"
 
@@ -77,14 +74,6 @@ if __name__ == '__main__':
 
     model.model.model[-1].lynxi_compile = True
     model.eval()
-
-    # save torchscript model
-    save_name = opt.model.replace('pt', 'torchscript')
-    # torchscript模型未保存时保存一次
-    if not Path(save_name).exists():
-        input = torch.ones(1, 3, opt.imgsz[0], opt.imgsz[1])
-        trace = torch.jit.trace(model, input, strict=False)
-        trace.save(save_name)
 
     opt.model = model.model
 
@@ -108,4 +97,5 @@ if __name__ == '__main__':
         quant=opt.quant,
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
+        run_batch=opt.batch_size,
     )

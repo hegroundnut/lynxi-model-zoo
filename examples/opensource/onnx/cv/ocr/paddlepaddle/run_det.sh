@@ -29,7 +29,8 @@ function Build_model() {
 
     python3 lynxi_model_build.py --model ${model} \
                                  --model_type ONNX \
-                                 --imgsz 736 1280 \
+                                 --imgsz "${model_shape[@]}" \
+                                 --batch_size ${batch_size} \
                                  --mean 109.125 102.6 91.35 \
                                  --variance 51.525 50.4 50.625 \
                                  --input_nodes x
@@ -51,7 +52,7 @@ function Run_compare() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}_h${model_shape[0]}_w${model_shape[1]}")
 
     for name in ${model_names}
     do
@@ -70,7 +71,7 @@ function Run_compare() {
                                  --onnxmodel $onnx_model \
                                  --mean 109.125 102.6 91.35 \
                                  --variance 51.525 50.4 50.625  \
-                                 --imgsz 736 1280
+                                 --imgsz "${model_shape[@]}"
 
         if [ $? -ne 0 ]
         then
@@ -99,7 +100,14 @@ function Run_val() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}_h${model_shape[0]}_w${model_shape[1]}")
+
+    h=$(awk -v val="${model_shape[0]}" 'BEGIN {print val}')
+    w=$(awk -v val="${model_shape[1]}" 'BEGIN {print val}')
+
+    # 根据新的输入维度生成新的配置文件
+    new_config_yml="det_mv3_db.yml"
+    sed "s/image_shape: \[736, 1280\]/image_shape: \[${h}, ${w}\]/g" ./PaddleOCR/configs/det/det_mv3_db.yml > ${new_config_yml}
 
     for name in ${model_names}
     do
@@ -114,7 +122,7 @@ function Run_val() {
     do
         msg="start to val: ${name}"
         Info $msg
-        python3 lynxi_val.py -c PaddleOCR/configs/det/det_mv3_db.yml \
+        python3 lynxi_val.py -c ${new_config_yml} \
                              -o Global.model_path=${name} \
                                 Global.mean=0.485,0.456,0.406 \
                                 Global.std=0.229,0.224,0.225 \
@@ -140,7 +148,7 @@ function Run_perf() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}_h${model_shape[0]}_w${model_shape[1]}")
 
     for name in ${model_names}
     do
@@ -155,7 +163,7 @@ function Run_perf() {
     do
         msg="${name} start to perf:"
         Info $msg
-        /usr/local/lynxi/sdk/tests/inferPerfv2 $name 1000
+        /usr/local/lynxi/sdk/tests/inferPerfv2 $name 100
     done
 }
 
@@ -232,14 +240,34 @@ function check_code() {
     fi
 }
 
+# 默认的 batch_list
+default_batch_list=(1 4)
+
 # 1. load config file
-while getopts ":f:" OPT;
-do
-    case $OPT in
-        f) file_conf="$OPTARG";;
-    esac
+while [[ $# -gt 0 ]]; do
+    if [ "$1" = "-f" ]; then
+        file_conf=$2
+        shift 2
+    elif [ "$1" = "-b" ]; then
+        shift
+        batch_list=()
+        while [[ $1 != -* && ! -z $1 ]]; do
+            batch_list+=($1)
+            shift
+        done
+    else
+        echo "Invalid option: $1"
+        exit 1
+    fi
 done
+
+# 如果 batch_list 数组为空，则使用默认值
+if [ ${#batch_list[@]} -eq 0 ]; then
+    batch_list=("${default_batch_list[@]}")
+fi
 source $file_conf
+
+echo "Batch list: ${batch_list[@]}"
 
 # 2. check config and evn
 check_dataset $dataset_url
@@ -252,21 +280,45 @@ then
     Error 'PaddleOCR code check failed'
 fi
 
-check_model $model_url
+# 存储多个模型信息
+declare -A model_list_dict
 
-# 3. build model
-Build_model $runtime_model_path
+model_list_dict["paddleOCRv3_det"]="./weights/paddleOCRv3_det.onnx"
+model_list_dict["paddleOCRv3_det_2560"]="./weights/paddleOCRv3_det.onnx"
+model_list_dict["paddleOCRv3_det_960"]="./weights/paddleOCRv3_det.onnx"
 
-# 4. model compare
-Run_compare $runtime_model_path
 
-# 5. model eva
-if [ $have_dataset -ne 0 ]
-then
-    Warr 'dataset not exit, so skip model eva'
-else
-    Run_val $runtime_model_path
-fi
+for model_name in "${!model_list_dict[@]}";
+do
+    Info "start to do ${model_name}"
+    runtime_model_path=${model_list_dict[$model_name]}
+    check_model $model_url
 
-# 6. perf model
-Run_perf
+    if [[ $model_name == "paddleOCRv3_det_2560" ]]; then
+        model_shape=(2560 1440)
+    elif [[ $model_name == "paddleOCRv3_det_960" ]]; then
+        model_shape=(960 960)
+    else
+        model_shape=(736 1280)
+    fi
+
+    for batch_size in ${batch_list[@]};
+    do
+        # 3. build model
+        Build_model $runtime_model_path
+
+        # 4. model compare
+        Run_compare $runtime_model_path
+
+        # 5. model eva
+        if [[ ${have_dataset} -ne 0 ]]
+        then
+            Warr 'dataset not exit, so skip model eva'
+        else
+            Run_val $runtime_model_path
+        fi
+
+        # 6. perf model
+        Run_perf
+    done
+done

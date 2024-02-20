@@ -48,13 +48,17 @@ def build_model(
     ### 量化校准相关
     ### 检查文件夹里是否有图片, 生成校验数据集
     qconf=None
-    if quant:
+    use_kwargs_qconf = False
+    if "qconf" in kwargs.keys():
+        qconf = kwargs["qconf"]
+        use_kwargs_qconf = qconf is not None
+    if quant and qconf is None:
         dataset = []
         jpgs = []
         for root, dirs, files in os.walk(quant_images):
             for f in files:
                 jpgs.append(os.path.join(root,f))
-        print("jpgs:", jpgs)
+        # print("jpgs:", jpgs)
 
         import cv2
         for fname in jpgs:
@@ -81,11 +85,11 @@ def build_model(
         transpose_axis=transpose_axis,
         out_transpose_axis=out_transpose_axis,) 
     # 步骤b：通过lyn.Builder对算子图进行编译，得到推理引擎（既新模型）
-    offline_builder = lyn.Builder(target='apu', run_batch=run_batch)
+    offline_builder = lyn.Builder(target='apu')
     if quant:
-        offline_builder.build(mod.graph, mod.params, out_path=output_path, build_mode=build_mode, opt_level=opt_level, post_mode=post_mode, qconf=qconf, version=version)
+        offline_builder.build(mod.graph, mod.params, out_path=output_path, build_mode=build_mode, opt_level=opt_level, post_mode=post_mode, qconf=qconf, version=version, run_batch=run_batch)
     else:
-        offline_builder.build(mod.graph, mod.params, out_path=output_path, build_mode=build_mode, post_mode=post_mode, opt_level=opt_level, version=version)
+        offline_builder.build(mod.graph, mod.params, out_path=output_path, build_mode=build_mode, post_mode=post_mode, opt_level=opt_level, version=version, run_batch=run_batch)
     print("###[lynbuild] model build end! output_path is:", output_path)
     return output_path
 

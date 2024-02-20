@@ -1,7 +1,7 @@
-From 7ba5571003991222c5e30c10976e17c03ed1d6d5 Mon Sep 17 00:00:00 2001
-From: "lynxi" <lynxi@lynxi.com>
+From a7504afc72a7c429707471c12a9f67d8bc8a9208 Mon Sep 17 00:00:00 2001
+From: lynxi <lynxi@lynxi.com>
 Date: Thu, 15 Jun 2023 11:12:33 +0800
-Subject: [PATCH] yolov8pose_fix_pose_and_coco_path
+Subject: [PATCH 1/2] yolov8pose_fix_pose_and_coco_path
 
 ---
  ultralytics/datasets/coco-pose.yaml |  2 +-
@@ -111,6 +111,34 @@ index a3338fe..146ad48 100644
          data['path'] = path  # download scripts
      for k in 'train', 'val', 'test':
          if data.get(k):  # prepend path
+-- 
+2.17.1
+
+From bcd1aaaeac1982dd2da234ad3edfd543ce539379 Mon Sep 17 00:00:00 2001
+From: "lynxi" <lynxi@lynxi.com>
+Date: Fri, 19 Jan 2024 17:41:03 +0800
+Subject: [PATCH 2/2] fix_warmup
+
+---
+ ultralytics/yolo/engine/validator.py | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/ultralytics/yolo/engine/validator.py b/ultralytics/yolo/engine/validator.py
+index f84c8d0..9c81839 100644
+--- a/ultralytics/yolo/engine/validator.py
++++ b/ultralytics/yolo/engine/validator.py
+@@ -137,7 +137,10 @@ class BaseValidator:
+             self.dataloader = self.dataloader or self.get_dataloader(self.data.get(self.args.split), self.args.batch)
+ 
+             model.eval()
+-            model.warmup(imgsz=(1 if pt else self.args.batch, 3, imgsz, imgsz))  # warmup
++            if isinstance(imgsz, list):
++                model.warmup(imgsz=(1 if pt else self.args.batch, 3, imgsz[0], imgsz[1]))  # warmup
++            else:
++                 model.warmup(imgsz=(1 if pt else self.args.batch, 3, imgsz, imgsz))  # warmup
+ 
+         dt = Profile(), Profile(), Profile(), Profile()
+         n_batches = len(self.dataloader)
 -- 
 2.17.1
 

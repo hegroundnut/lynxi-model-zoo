@@ -32,7 +32,7 @@ def parse_opt():
     parser.add_argument('--output_path', type=str, default=None, help='output path')
     parser.add_argument('--batch_size', type=int, default=1, help='batch size')
     parser.add_argument('--build_mode', type=str, default='abc_only', help='apu build mode')
-    parser.add_argument('--opt_level', type=int, default=4, help='optimization level')
+    parser.add_argument('--opt_level', type=int, default=3, help='optimization level')
     parser.add_argument('--post_mode', type=int, default=0, help='set yolov5 post model type')
     parser.add_argument('--quant', action='store_true', help='INT8 quantization')
     parser.add_argument('--quant_images', type=str, default='../../../../../../dataset/ilsvrc2012/image/', help='quant images dir')
@@ -54,9 +54,6 @@ if __name__ == '__main__':
 
     # 编译生成物的存储路径
     out_path = save_root + f"/{model_name}_b{opt.batch_size}_h{opt.imgsz[0]}_w{opt.imgsz[1]}_c3_i{opt.input_type}_o{opt.output_type}_0000"
-
-    if opt.post_mode == 1:
-        out_path += "_x7"
 
     if opt.quant:
         out_path += "_quant"
@@ -86,4 +83,5 @@ if __name__ == '__main__':
         quant=opt.quant,
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
+        run_batch=opt.batch_size,
     )

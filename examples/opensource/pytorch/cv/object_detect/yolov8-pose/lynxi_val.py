@@ -19,7 +19,7 @@ PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
-from excuter import lynxiInfer, torchInfer
+from excuter import lynxiInfer, pad_to_batch
 
 from ultralytics.yolo.utils import DEFAULT_CFG, LOGGER, colorstr, ops
 from ultralytics.yolo.utils.torch_utils import de_parallel
@@ -48,10 +48,11 @@ class LynxiValidator(PoseValidator):
         callbacks.add_integration_callbacks(self)
         self.run_callbacks('on_val_start')
         assert model is not None, 'Either trainer or model is needed for validation'
-        self.device = select_device(self.args.device, self.args.batch)
+        self.device = select_device('cpu', self.args.batch)
         self.args.half &= self.device.type != 'cpu'
 
-        model = lynxiInfer(model, cover_type=False)
+        model = lynxiInfer(model, cover_type=True)
+        model_batch = model.batch_size
         
         self.model = model
         self.model.names = {0: 'person'}
@@ -77,10 +78,12 @@ class LynxiValidator(PoseValidator):
             with dt[0]:
                 batch = self.preprocess(batch)
 
+            nb, nc, nh, hw = batch['img'].shape
             # inference
             with dt[1]:
-                preds = model(batch['img'].permute(0, 2, 3, 1).numpy())
-                preds = torch.from_numpy(preds[0])
+                tmp_in, valid_batch = pad_to_batch(batch['img'].permute(0, 2, 3, 1), model_batch)
+                preds = model(tmp_in)
+                preds = torch.from_numpy(preds[0][:valid_batch])
 
             # postprocess
             with dt[2]:

@@ -265,6 +265,10 @@ model_list_dict["ppyoloe_plus_crn_s_80e_coco"]="./weights/ppyoloe_plus_crn_s_80e
 model_list_dict["ppyoloe_plus_crn_l_80e_coco"]="./weights/ppyoloe_plus_crn_l_80e_coco.onnx"
 model_list_dict["ppyoloe_plus_crn_m_80e_coco"]="./weights/ppyoloe_plus_crn_m_80e_coco.onnx"
 model_list_dict["ppyoloe_plus_crn_x_80e_coco"]="./weights/ppyoloe_plus_crn_x_80e_coco.onnx"
+model_list_dict["ppyoloe_crn_s_300e_coco"]="./weights/ppyoloe_crn_s_300e_coco.onnx"
+model_list_dict["ppyoloe_crn_l_300e_coco"]="./weights/ppyoloe_crn_l_300e_coco.onnx"
+model_list_dict["ppyoloe_crn_m_300e_coco"]="./weights/ppyoloe_crn_m_300e_coco.onnx"
+model_list_dict["ppyoloe_crn_x_300e_coco"]="./weights/ppyoloe_crn_x_300e_coco.onnx"
 
 for model_name in "${!model_list_dict[@]}";
 do

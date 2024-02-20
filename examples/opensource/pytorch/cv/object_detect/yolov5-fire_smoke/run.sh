@@ -26,6 +26,7 @@ function Build_model() {
     msg="start do model: ${model} without quant"
     Info $msg
     python3 lynxi_model_build.py --model ${model} \
+                                 --batch_size ${batch_size} \
                                  --variance 255
 
     if [ $? -ne 0 ]
@@ -46,6 +47,7 @@ function Build_model() {
             msg="start do model: ${model} with quant"
             Info $msg
             python3 lynxi_model_build.py --model ${model} \
+                                        --batch_size ${batch_size} \
                                         --variance 255 \
                                         --quant \
                                         --quant_images ${quant_images_path}
@@ -80,7 +82,7 @@ function Run_compare() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -122,7 +124,7 @@ function Run_val() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -155,7 +157,7 @@ function Run_perf() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -252,14 +254,34 @@ function check_code() {
     fi
 }
 
+# 默认的 batch_list
+default_batch_list=(1 4)
+
 # 1. load config file
-while getopts ":f:" OPT;
-do
-    case $OPT in
-        f) file_conf="$OPTARG";;
-    esac
+while [[ $# -gt 0 ]]; do
+    if [ "$1" = "-f" ]; then
+        file_conf=$2
+        shift 2
+    elif [ "$1" = "-b" ]; then
+        shift
+        batch_list=()
+        while [[ $1 != -* && ! -z $1 ]]; do
+            batch_list+=($1)
+            shift
+        done
+    else
+        echo "Invalid option: $1"
+        exit 1
+    fi
 done
+
+# 如果 batch_list 数组为空，则使用默认值
+if [ ${#batch_list[@]} -eq 0 ]; then
+    batch_list=("${default_batch_list[@]}")
+fi
 source $file_conf
+
+echo "Batch list: ${batch_list[@]}"
 
 # 2. check config and evn
 check_model $model_url
@@ -272,20 +294,22 @@ then
     Error 'yolov5 code check failed'
 fi
 
-# 3. build model
-Build_model $runtime_model_path
+for batch_size in ${batch_list[@]};
+do
+    # 3. build model
+    Build_model $runtime_model_path
 
-# 4. model compare
-Run_compare $runtime_model_path
+    # 4. model compare
+    Run_compare $runtime_model_path
 
-runtime_model_path=${runtime_model_path/%pt/torchscript}
-# 5. model val
-if [[ ${have_dataset} -ne 0 ]]
-then
-    Warr "NO dataset, skip model val"
-else
-    Run_val $runtime_model_path $runtime_dataset_root
-fi
+    # 5. model val
+    if [[ ${have_dataset} -ne 0 ]]
+    then
+        Warr "NO dataset, skip model val"
+    else
+        Run_val $runtime_model_path $runtime_dataset_root
+    fi
 
-# 5. perf model
-Run_perf
+    # 5. perf model
+    Run_perf
+done
