@@ -23,7 +23,7 @@ git checkout 3c1170769a63068185a17f56229906440bee188e
 git am --keep-cr ../patch/0001-updata_yolov8_version.patch
 # 如果运行失败请查看错误log，咨询相关开发人员
 # 安装相关依赖
-pip3 install -r requirements.txt
+pip3 install -r ../requirements.txt
 ```
 
 ### 2.2 下载模型和数据集

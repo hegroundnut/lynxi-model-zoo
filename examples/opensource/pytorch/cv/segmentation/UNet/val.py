@@ -26,7 +26,7 @@ PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
-from excuter import lynxiInfer, torchInfer
+from excuter import lynxiInfer, torchInfer, pad_to_batch
 
 @torch.no_grad()
 def evaluate(net, dataloader, device, use_apu):
@@ -91,15 +91,15 @@ if __name__ == '__main__':
     n_train = len(dataset) - n_val
     train_set, val_set = random_split(dataset, [n_train, n_val], generator=torch.Generator().manual_seed(0))
 
-    val_loader = DataLoader(val_set, shuffle=False, drop_last=True, batch_size=1, num_workers=0, pin_memory=True)
-
     # 3. load model
     device = torch.device('cpu')
     use_apu = True if 'Net_0' in opt.model else False
     use_pt = True if '.pth' in opt.model else False
     model = None
+    batch_size = 1
     if use_apu:
         model = lynxiInfer(opt.model)
+        batch_size = model.batch_size
     else:
         if use_pt:
             model = UNet(n_channels=3, n_classes=2, bilinear=False)
@@ -109,6 +109,8 @@ if __name__ == '__main__':
             model.eval()
         else:
             model = torchInfer(opt.model)
+
+    val_loader = DataLoader(val_set, shuffle=False, drop_last=True, batch_size=batch_size, num_workers=0, pin_memory=True)
 
     print_name = 'torch' if not use_apu else 'apu'
     print_name = print_name + '_quant' if 'quant' in opt.model else ''

@@ -1,46 +1,68 @@
-From 0d26c585f66bdfbf6e5fd1f5dafca77bbe25253e Mon Sep 17 00:00:00 2001
+From 52e23ac6a8f675720c6d33991bdd9b2a78c30165 Mon Sep 17 00:00:00 2001
 From: "lynxi" <lynxi@lynxi.com>
-Date: Tue, 10 Oct 2023 17:45:46 +0800
-Subject: [PATCH] fix_cpu_build
+Date: Wed, 28 Feb 2024 10:29:37 +0800
+Subject: [PATCH] fix_alphapose_cpu_build
 
 ---
- alphapose/utils/roi_align/roi_align.py |  3 +-
- detector/nms/nms_wrapper.py            |  2 +-
- setup.py                               | 46 +++++++++++++-------------
- 3 files changed, 26 insertions(+), 25 deletions(-)
+ setup.py | 73 +++++++++++++++++++++++++++++++-------------------------
+ 1 file changed, 41 insertions(+), 32 deletions(-)
 
-diff --git a/alphapose/utils/roi_align/roi_align.py b/alphapose/utils/roi_align/roi_align.py
-index b761075..b460beb 100644
---- a/alphapose/utils/roi_align/roi_align.py
-+++ b/alphapose/utils/roi_align/roi_align.py
-@@ -3,7 +3,8 @@ from torch.autograd import Function
- from torch.autograd.function import once_differentiable
- from torch.nn.modules.utils import _pair
- 
--from . import roi_align_cuda
-+# from . import roi_align_cuda
-+from . import *
- 
- 
- class RoIAlignFunction(Function):
-diff --git a/detector/nms/nms_wrapper.py b/detector/nms/nms_wrapper.py
-index 9a051e7..fdfa8ef 100644
---- a/detector/nms/nms_wrapper.py
-+++ b/detector/nms/nms_wrapper.py
-@@ -1,7 +1,7 @@
- import numpy as np
- import torch
- 
--from . import nms_cpu, nms_cuda
-+from . import nms_cpu#, nms_cuda
- from .soft_nms_cpu import soft_nms_cpu
- 
- 
 diff --git a/setup.py b/setup.py
-index 25d14cd..6696639 100644
+index 25d14cd..3cb1493 100644
 --- a/setup.py
 +++ b/setup.py
-@@ -132,28 +132,28 @@ def get_ext_modules():
+@@ -6,7 +6,7 @@ import time
+ import numpy as np
+ from Cython.Build import cythonize
+ from setuptools import Extension, find_packages, setup
+-from torch.utils.cpp_extension import BuildExtension, CUDAExtension
++from torch.utils.cpp_extension import BuildExtension, CppExtension
+ 
+ MAJOR = 0
+ MINOR = 5
+@@ -101,20 +101,29 @@ def make_cython_ext(name, module, sources):
+     return extension
+ 
+ 
+-def make_cuda_ext(name, module, sources):
++def make_cpu_ext(name, module, sources):
+ 
+-    return CUDAExtension(
++    return CppExtension(
+         name='{}.{}'.format(module, name),
+         sources=[os.path.join(*module.split('.'), p) for p in sources],
+         extra_compile_args={
+             'cxx': [],
+-            'nvcc': [
+-                '-D__CUDA_NO_HALF_OPERATORS__',
+-                '-D__CUDA_NO_HALF_CONVERSIONS__',
+-                '-D__CUDA_NO_HALF2_OPERATORS__',
+-            ]
+         })
+ 
++# def make_cuda_ext(name, module, sources):
++
++#     return CUDAExtension(
++#         name='{}.{}'.format(module, name),
++#         sources=[os.path.join(*module.split('.'), p) for p in sources],
++#         extra_compile_args={
++#             'cxx': [],
++#             'nvcc': [
++#                 '-D__CUDA_NO_HALF_OPERATORS__',
++#                 '-D__CUDA_NO_HALF_CONVERSIONS__',
++#                 '-D__CUDA_NO_HALF2_OPERATORS__',
++#             ]
++#         })
++
+ 
+ def get_ext_modules():
+     ext_modules = []
+@@ -128,32 +137,32 @@ def get_ext_modules():
+                 name='soft_nms_cpu',
+                 module='detector.nms',
+                 sources=['src/soft_nms_cpu.pyx']),
+-            make_cuda_ext(
++            make_cpu_ext(
                  name='nms_cpu',
                  module='detector.nms',
                  sources=['src/nms_cpu.cpp']),
@@ -91,7 +113,7 @@ index 25d14cd..6696639 100644
          ]
      return ext_modules
  
-@@ -208,7 +208,7 @@ if __name__ == '__main__':
+@@ -208,7 +217,7 @@ if __name__ == '__main__':
          python_requires=">=3",
          setup_requires=['pytest-runner', 'numpy', 'cython'],
          tests_require=['pytest'],

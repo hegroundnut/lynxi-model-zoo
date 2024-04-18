@@ -91,7 +91,7 @@ def val(args, infer_model):
                 img_in[:, :, :, 0] = (img_in[:, :, :, 0] - args.mean[0]) / args.variance[0]
                 img_in[:, :, :, 1] = (img_in[:, :, :, 1] - args.mean[1]) / args.variance[0]
                 img_in[:, :, :, 2] = (img_in[:, :, :, 2] - args.mean[2]) / args.variance[0]
-                img_in = np.transpose(img_in, (0, 3, 2, 1)) #(1, 3, 160, 40)
+                img_in = np.transpose(img_in, (0, 3, 1, 2)) #(1, 3, 40, 160)
                 preds = infer_model(img_in)[0]
 
         for ba in range(preds.shape[0]):

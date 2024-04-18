@@ -22,9 +22,6 @@ from lynxi_model_compile import build_model
 
 import lyngor as lyn
 
-from torchstat import stat
-import torchsummary
-
 def parse_opt():
     parser = argparse.ArgumentParser()
     parser.add_argument('--model', type=str, default='', help='model.pt path(s)')
@@ -76,13 +73,7 @@ if __name__ == '__main__':
     model = attempt_load(opt.model, map_location=torch.device('cpu'))
     model.model[-1].lynxi_compile = True
     model.eval()
-    # save torchscript model
-    save_name = opt.model.replace('pt', 'torchscript')
-    # torchscript模型未保存时保存一次
-    if not Path(save_name).exists():
-        input = torch.ones(1, 3, opt.imgsz[0], opt.imgsz[1])
-        trace = torch.jit.trace(model, input, strict=False)
-        trace.save(save_name)
+
     opt.model = model
 
     build_model(
@@ -105,4 +96,5 @@ if __name__ == '__main__':
         quant=opt.quant,
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
+        run_batch=opt.batch_size,
     )

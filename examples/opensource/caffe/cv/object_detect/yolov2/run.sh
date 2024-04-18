@@ -23,57 +23,49 @@ function Warr() {
 function Build_model() {
     model=$1
 
-    model_shape=(416 608)
+    msg="start do model: ${model} without quant and inputshape: ${model_shape}x${model_shape}"
+    Info $msg
+    python3 lynxi_model_build.py --model ${model} \
+                                --input_nodes data \
+                                --batch_size ${batch_size}  \
+                                --imgsz ${model_shape} ${model_shape}    \
+                                --mean 0   \
+                                --variance 255
 
-    for shape in ${model_shape[@]}
-    do
-        msg="start do model: ${model} without quant and inputshape: ${shape}x${shape}"
+    if [ $? -ne 0 ]
+    then
+        msg="${model} without quant failed"
+        Error $msg
+        exit 1
+    else
+        msg="${model} without quant success"
         Info $msg
-        python3 lynxi_model_build.py --model ${model} \
-                                    --input_nodes data \
-                                    --imgsz ${shape} ${shape}    \
-                                    --mean 0   \
-                                    --variance 255
+    fi
 
-        if [ $? -ne 0 ]
-        then
-            msg="${model} without quant failed"
-            Error $msg
-            exit 1
-        else
-            msg="${model} without quant success"
+    quant_images_path=${PROJECT_ROOT}/dataset/COCO/quant_image/
+
+    if [ -d ${quant_images_path} ]; then
+        count=$(find ${quant_images_path} -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" \) | wc -l)
+        if [ $count -gt 0 ]; then
+            msg="start do model: ${model} with quant and inputshape: ${model_shape}x${model_shape}"
             Info $msg
-        fi
+            python3 lynxi_model_build.py --model ${model} \
+                                        --input_nodes data \
+                                        --batch_size ${batch_size}  \
+                                        --imgsz ${model_shape} ${model_shape}    \
+                                        --mean 0   \
+                                        --variance 255   \
+                                        --quant \
+                                        --quant_images ${quant_images_path}
 
-        quant_images_path=${PROJECT_ROOT}/dataset/COCO/quant_image/
-
-        if [ -d ${quant_images_path} ]; then
-            count=$(find ${quant_images_path} -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" \) | wc -l)
-            if [ $count -gt 0 ]; then
-                msg="start do model: ${model} with quant and inputshape: ${shape}x${shape}"
-                Info $msg
-                python3 lynxi_model_build.py --model ${model} \
-                                            --input_nodes data \
-                                            --imgsz ${shape} ${shape}    \
-                                            --mean 0   \
-                                            --variance 255   \
-                                            --quant \
-                                            --quant_images ${quant_images_path}
-
-                if [ $? -ne 0 ]
-                then
-                    msg="${model} with quant failed"
-                    Error $msg
-                    exit 1
-                else
-                    msg="${model} with quant success"
-                    Info $msg
-                fi
+            if [ $? -ne 0 ]
+            then
+                msg="${model} with quant failed"
+                Error $msg
+                exit 1
             else
-                msg="quant image is none, So skip build quant model."
-                Warr $msg
-                msg="if you want to build quant model, pls put images to"${quant_images_path}
-                Warr $msg
+                msg="${model} with quant success"
+                Info $msg
             fi
         else
             msg="quant image is none, So skip build quant model."
@@ -81,7 +73,12 @@ function Build_model() {
             msg="if you want to build quant model, pls put images to"${quant_images_path}
             Warr $msg
         fi
-    done
+    else
+        msg="quant image is none, So skip build quant model."
+        Warr $msg
+        msg="if you want to build quant model, pls put images to"${quant_images_path}
+        Warr $msg
+    fi
 
 }
 
@@ -91,7 +88,7 @@ function Run_compare() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}_h${model_shape}")
 
     for name in ${model_names}
     do
@@ -102,16 +99,10 @@ function Run_compare() {
     for name in ${model_list[@]}
     do
         msg="start to compare: ${name}"
-        Info $msg
-        shape=608
-        if [[ ${name} =~ 'h416_w416' ]] 
-        then
-            shape=416
-        fi
-        echo $shape
+
         python3 lyncompare.py --caffe-model ${caffe_model} \
                               --apu-model ${name}   \
-                              --imgsz ${shape} ${shape}
+                              --imgsz ${model_shape} ${model_shape}
 
         if [ $? -ne 0 ]
         then
@@ -132,22 +123,15 @@ function Run_val() {
     then
         msg="skip framework val"
         Info $msg
+        model_list=()
     else
-        model_shape=(416 608)
-
-        for shape in ${model_shape[@]}
-        do
-            python3 val.py --model ${caffe_model} \
-                           --dataset ${dataset_dir} \
-                           --imgsz ${shape} ${shape}            
-        done
+        model_list=(${caffe_model})
     fi
 
-    model_list=()
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}_h${model_shape}")
 
     for name in ${model_names}
     do
@@ -159,14 +143,9 @@ function Run_val() {
     do
         msg="start to val: ${name}"
         Info $msg
-        shape=608
-        if [[ ${name} =~ 'h416_w416' ]] 
-        then
-            shape=416
-        fi
         python3 val.py --model ${name} \
                        --dataset ${dataset_dir} \
-                       --imgsz ${shape} ${shape}
+                       --imgsz ${model_shape} ${model_shape}
 
         if [ $? -ne 0 ]
         then
@@ -185,7 +164,7 @@ function Run_perf() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}_h${model_shape}")
 
     for name in ${model_names}
     do
@@ -229,33 +208,96 @@ function check_dataset() {
     fi
 }
 
-# 1. load config file
-while getopts ":f:" OPT;
+# 1. load config
+batch_list=(1 4)
+model_list=("yolov2_416" "yolov2_608")
+file_conf="./config/user.conf"
+
+function print_help()
+{
+    echo "================================================="
+    echo "$0 -b 1,4,7 -m modelname -f config.conf"
+    echo "-b batch_list(1,2,4)"
+    echo "-m model"
+    echo "-f config.conf"
+    echo "-h print_help"
+    echo "================================================="
+}
+
+while getopts "f:b:hm:" arg    #选项后面的冒号表示该选项需要参数
 do
-    case $OPT in
-        f) file_conf="$OPTARG";;
+    case $arg in
+        b)
+            batch_list_orig=$OPTARG
+            IFS=',' read -ra batch_list <<< "$batch_list_orig"
+            ;;
+        m)
+            model_list_orig=$OPTARG
+            IFS=',' read -ra model_list <<< "$model_list_orig"
+            ;;
+        f)
+            file_conf="$OPTARG"
+            ;;
+        h)
+            print_help
+            exit 0
+            ;;
+        ?)  #当有不认识的选项的时候arg为?
+            echo "unkonw argument"
+            print_help
+            exit 2
+            ;;
     esac
 done
+
 source $file_conf
 
+echo "Batch list: ${batch_list[@]}"
+echo "Model list: ${model_list[@]}"
+
 # 2. check config and evn
-check_model $model_url
 check_dataset $dataset_url
 have_dataset=$?
 
-# 3. build model
-Build_model $runtime_model_path
+# 存储多个模型信息
+declare -A model_list_dict
 
-# 4. model compare
-Run_compare $runtime_model_path
+model_list_dict["yolov2_416"]="./weights/yolov2.prototxt"
+model_list_dict["yolov2_608"]="./weights/yolov2.prototxt"
 
-# 5. model val
-if [[ ${have_dataset} -ne 0 ]]
-then
-    Warr "NO dataset, skip model val"
-else
-    Run_val $runtime_model_path $runtime_dataset_root
-fi
+for net_name in "${model_list[@]}";
+do
+    Info "start to do ${net_name}"
+    runtime_model_path=${model_list_dict[$net_name]}
 
-# 5. perf model
-Run_perf
+    check_model $model_url
+
+    if [[ $net_name =~ ^(yolov2_)?([0-9]+)$ ]]; then
+        model_shape=${BASH_REMATCH[2]}
+    fi
+
+    for batch_size in ${batch_list[@]};
+    do
+        # 3. build model
+        Build_model $runtime_model_path
+
+        # 4. model compare
+        Run_compare $runtime_model_path
+
+        if [ -n $TEST_GOLDEN ] && [[ $TEST_GOLDEN -eq 1 ]]
+        then
+            Info "Test Golden mode, skip val"
+        else
+            # 5. model val
+            if [[ ${have_dataset} -ne 0 || ${batch_size} -ne 1 ]]
+            then
+                Warr "NO dataset or batch size != 1, skip model val"
+            else
+                Run_val $runtime_model_path $runtime_dataset_root
+            fi
+        fi
+
+        # 5. perf model
+        Run_perf
+    done
+done

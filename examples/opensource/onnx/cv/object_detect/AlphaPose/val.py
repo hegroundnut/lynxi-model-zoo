@@ -16,7 +16,7 @@ PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
-from excuter import lynxiInfer, onnxInfer
+from excuter import lynxiInfer, onnxInfer, pad_to_batch
 
 """Validation script."""
 import json
@@ -104,9 +104,9 @@ def validate_gt(m, cfg, heatmap_to_coord, batch_size=20, num_workers=20, use_mod
         if use_mode == run_mode[2]:
             in_ = (inps + mean_)* 255
             in_ = in_.permute(0, 2, 3, 1).numpy().astype(np.uint8)
-            # import pdb; pdb.set_trace()
-            output = m(in_)[0]
-            output = torch.from_numpy(output)
+            tmp_in, valid_batch = pad_to_batch(in_, batch_size)
+            output = m(tmp_in)[0]
+            output = torch.from_numpy(output[:valid_batch])
         elif use_mode == run_mode[1]:
             output = m(inps.numpy())[0]
             output = torch.from_numpy(output)
@@ -177,6 +177,7 @@ if __name__ == "__main__":
     if 'Net_0' in opt.checkpoint:
         m = lynxiInfer(model_path=opt.checkpoint)
         use_mode = run_mode[2]
+        opt.batch = m.batch_size
     elif '.onnx' in opt.checkpoint:
         m = onnxInfer(model_path=opt.checkpoint)
         use_mode = run_mode[1]

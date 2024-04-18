@@ -94,4 +94,5 @@ if __name__ == '__main__':
         opt_level=opt.opt_level,
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
+        run_batch=opt.batch_size,
     )

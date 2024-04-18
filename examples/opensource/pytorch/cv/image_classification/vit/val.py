@@ -25,12 +25,13 @@ if __name__ == '__main__':
     args = parser_args()
 
     infer_model = None
-
+    batch_size = 1
     if 'Net_0' in args.model:
         infer_model = lynxiInfer(args.model, args.device)
         name = str(Path(args.model).parents[0])
         use_normal = False
         return_pt = False
+        batch_size = infer_model.batch_size
     else:
         infer_model = ViTForImageClassification.from_pretrained(args.model)
         infer_model.config.return_dict = False
@@ -49,5 +50,5 @@ if __name__ == '__main__':
     args.variance = [std if std < 1. else std / 255 for std in args.variance]
 
     val_list = str(Path(args.dataset_root).parents[0] / 'list_val.txt')
-    top1, top5 = run_val_dataloader(infer_model, args.dataset_root, val_txt=val_list, use_normal=use_normal, mean=args.mean, variance=args.variance, swap_rb=True, return_pt=return_pt)
+    top1, top5 = run_val_dataloader(infer_model, args.dataset_root, val_txt=val_list, use_normal=use_normal, mean=args.mean, variance=args.variance, swap_rb=True, return_pt=return_pt, batch_size=batch_size)
     print('{}: top1: {}, top5: {}'.format(name, top1, top5))

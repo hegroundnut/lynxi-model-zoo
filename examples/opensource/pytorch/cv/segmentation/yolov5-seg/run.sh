@@ -26,6 +26,7 @@ function Build_model() {
     msg="start do model: ${model} without quant"
     Info $msg
     python3 lynxi_model_build.py --model ${model} \
+                                --batch_size ${batch_size}  \
                                 --imgsz 640 640 \
                                 --variance 255
     if [ $? -ne 0 ]
@@ -47,6 +48,7 @@ function Build_model() {
             Info $msg
             python3 lynxi_model_build.py --model ${model} \
                                         --imgsz 640 640 \
+                                        --batch_size ${batch_size}  \
                                         --variance 255 \
                                         --quant \
                                         --quant_images ${quant_images_path}
@@ -80,7 +82,7 @@ function Run_compare() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -121,7 +123,7 @@ function Run_val() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -154,7 +156,7 @@ function Run_perf() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path})
+    model_names=$(ls ${model_path} | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -251,17 +253,54 @@ function check_code() {
     fi
 }
 
-# 1. load config file
-while getopts ":f:" OPT;
+# 1. load config
+batch_list=(1 4)
+model_list=("yolov5s-seg")
+file_conf="./config/user.conf"
+
+function print_help()
+{
+    echo "================================================="
+    echo "$0 -b 1,4,7 -m modelname -f config.conf"
+    echo "-b batch_list(1,2,4)"
+    echo "-m model"
+    echo "-f config.conf"
+    echo "-h print_help"
+    echo "================================================="
+}
+
+while getopts "f:b:hm:" arg    #选项后面的冒号表示该选项需要参数
 do
-    case $OPT in
-        f) file_conf="$OPTARG";;
+    case $arg in
+        b)
+            batch_list_orig=$OPTARG
+            IFS=',' read -ra batch_list <<< "$batch_list_orig"
+            ;;
+        m)
+            model_list_orig=$OPTARG
+            IFS=',' read -ra model_list <<< "$model_list_orig"
+            ;;
+        f)
+            file_conf="$OPTARG"
+            ;;
+        h)
+            print_help
+            exit 0
+            ;;
+        ?)  #当有不认识的选项的时候arg为?
+            echo "unkonw argument"
+            print_help
+            exit 2
+            ;;
     esac
 done
+
 source $file_conf
 
+echo "Batch list: ${batch_list[@]}"
+echo "Model list: ${model_list[@]}"
+
 # 2. check config and evn
-check_model $model_url
 check_dataset $dataset_url
 have_dataset=$?
 
@@ -271,21 +310,40 @@ then
     Error 'yolov5 code check failed'
 fi
 
-# 3. build model
-Build_model $runtime_model_path
+# 存储多个模型信息
+declare -A model_list_dict
 
-# 4. model compare
-Run_compare $runtime_model_path
+model_list_dict["yolov5s-seg"]="./weights/yolov5s-seg.pt"
 
-runtime_model_path=${runtime_model_path}
-echo ${runtime_model_path}
-# 5. model val
-if [[ ${have_dataset} -ne 0 ]]
-then
-    Warr "NO dataset, skip model val"
-else
-    Run_val $runtime_model_path
-fi
+for model_name in "${model_list[@]}";
+do
+    Info "start to do ${model_name}"
+    runtime_model_path=${model_list_dict[$model_name]}
 
-# 6. perf model
-Run_perf
+    check_model $model_url
+
+    for batch_size in ${batch_list[@]};
+    do
+        # 3. build model
+        Build_model $runtime_model_path
+
+        # 4. model compare
+        Run_compare $runtime_model_path
+
+        if [ -n $TEST_GOLDEN ] && [[ $TEST_GOLDEN -eq 1 ]]
+        then
+            Info "Test Golden mode, skip val"
+        else
+            # 5. model val
+            if [[ ${have_dataset} -ne 0 ]]
+            then
+                Warr "NO dataset, skip model val"
+            else
+                Run_val $runtime_model_path
+            fi
+        fi
+
+        # 6. perf model
+        Run_perf
+    done
+done

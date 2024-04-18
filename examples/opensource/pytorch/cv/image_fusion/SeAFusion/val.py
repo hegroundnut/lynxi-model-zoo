@@ -6,7 +6,7 @@ FILE = Path(__file__).resolve()
 PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
-from excuter import lynxiInfer
+from excuter import lynxiInfer, pad_to_batch
 
 CODE_ROOT = FILE.parent / 'SeAFusion'
 if str(CODE_ROOT) not in sys.path:
@@ -205,6 +205,7 @@ if __name__ == '__main__':
     save_dir = args.save_dir
 
     infer_model = None
+    batch_size = 1
     if '.pt' in args.model or '.pth' in args.model or 'torchscript' in args.model:
         infer_model = FusionNet(output=1)
         infer_model.load_state_dict(torch.load(args.model, map_location=torch.device('cpu')))
@@ -217,13 +218,14 @@ if __name__ == '__main__':
         name = str(Path(args.model).parents[0])
         save_dir += 'apu'
         use_apu = True
+        batch_size = infer_model.batch_size
 
     segment_eva = segment_evaluate('./SeAFusion/model/Fusion/model_final.pth')
 
     test_dataset = Fusion_val_dataset('test', dataset_root=args.dataset_root)
     test_loader = DataLoader(
         dataset=test_dataset,
-        batch_size=1,
+        batch_size=batch_size,
         shuffle=False,
         num_workers=1,
         pin_memory=True,
@@ -237,8 +239,10 @@ if __name__ == '__main__':
             vi_Y, vi_Cb, vi_Cr = RGB2YCrCb(img_vis)
             if use_apu:
                 vi_Y_np = vi_Y.half().numpy()
-                apu_in = np.concatenate([vi_Y_np, img_ir.half().numpy()], axis=1)
-                fused_img = infer_model(apu_in)[0]
+                vi_Y_np_tmp, valid_batch = pad_to_batch(vi_Y_np, batch_size)
+                img_ir_np_tmp, valid_batch = pad_to_batch(img_ir.half().numpy(), batch_size)
+                apu_in = np.concatenate([vi_Y_np_tmp, img_ir_np_tmp], axis=1)
+                fused_img = infer_model(apu_in)[0][:valid_batch]
                 fused_img = torch.from_numpy(fused_img)
             else:
                 fused_img = infer_model(vi_Y, img_ir)

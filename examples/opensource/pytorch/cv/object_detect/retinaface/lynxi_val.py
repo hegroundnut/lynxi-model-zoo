@@ -114,7 +114,7 @@ def main(args):
     _t = {'forward_pass': Timer(), 'misc': Timer()}
 
     # testing begin
-    for i, img_name in enumerate(test_dataset):
+    for i, img_name in tqdm(enumerate(test_dataset), total=num_images):
         if img_name[-3:]=="jpg":
             image_path = os.path.join(testset_folder, img_name)
             img = cv2.imread(image_path, cv2.IMREAD_COLOR)

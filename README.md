@@ -12,8 +12,8 @@
 - [x] lyndriver
 
 当前发布版本使用匹配软件版本如下：
-- LynSDK&LynDriver V1.14.0
-- Lyngor V1.14.0
+- LynSDK&LynDriver V1.17.1
+- Lyngor V1.17.0
 
 ``` shell
 git clone https://gitee.com/Lynxi/lynxi-model-zoo.git
@@ -53,6 +53,7 @@ pip3 install lyngor-x.x.x.x-cp36-cp36m-linux_x86_64.whl
 |shufflenetv2|Pytorch|[shufflenetv2_x0.5](examples/opensource/pytorch/cv/image_classification/shufflenet_v2/)<br>[shufflenetv2_x1](examples/opensource/pytorch/cv/image_classification/shufflenet_v2/)|[1,3,224,224]<br>[1,3,224,224]|⚫<br>⚫|⚫<br>⚫|
 |vit|Pytorch|[vit-base-patch16](examples/opensource/pytorch/cv/image_classification/vit/)|[1,3,224,224]|⚫|⚫|
 |Person-Attribute|Pytorch|[Person-Attribute-resnet50](examples/opensource/pytorch/cv/image_classification/Person-Attribute/)|[1,3,288,144]|⚫|⚫|
+|Person_reID|Pytorch|[Person_reID-resnet50](examples/opensource/pytorch/cv/image_classification/Person_reID/)|[1,3,256,128]|⚫|-|
 |Vehicle-Attribute|ONNX|[Vehicle-Attribute](examples/opensource/onnx/cv/image_classification/Vehicle-Attribute/)|[1,3,192,256]|⚫|⚫|
 |face_recognition_arcface|ONNX|[face_recognition_arcface](examples/opensource/onnx/cv/face_recognition/arcface/)|[1,3,112,112]|⚫|⚫|
 |face_attribute|ONNX|[face_attribute](examples/opensource/onnx/cv/face_attribute/insightface/)|[1,3,96,96]|⚫|⚫|
@@ -65,6 +66,7 @@ pip3 install lyngor-x.x.x.x-cp36-cp36m-linux_x86_64.whl
 | :---: | :---: | :---: | :--- | :---: | :---: |
 |YOLOv2|Caffe|[yolov2](examples/opensource/caffe/cv/object_detect/yolov2/)|[1,3,416,416]<br>[1,3,608,608]|⚫<br>⚫|⚫<br>⚫|
 |YOLOv3|Caffe|[yolov3](examples/opensource/caffe/cv/object_detect/yolov3/)|[1,3,416,416]<br>[1,3,608,608]|⚫<br>⚫|⚫<br>⚫|
+|YOLOv3|Keras|[yolov3](examples/opensource/keras/cv/object_detect/yolov3/)|[1,3,416,416]|⚫|⚫|
 |YOLOv4|Pytorch|<br>[yolov4](examples/opensource/pytorch/cv/object_detect/YOLOv4/)<br><br>[yolov4-tiny](examples/opensource/pytorch/cv/object_detect/YOLOv4/)<br>[yolov4-csp](examples/opensource/pytorch/cv/object_detect/YOLOv4/)<br>[yolov4-csp-swish](examples/opensource/pytorch/cv/object_detect/YOLOv4/)<br>[yolov4-csp-x-swish](examples/opensource/pytorch/cv/object_detect/YOLOv4/)|[1,3,320,320]<br>[1,3,416,416]<br>[1,3,512,512]<br>[1,3,416,416]<br>[1,3,640,640]<br>[1,3,640,640]<br>[1,3,640,640]|⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫|⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫|
 |YOLOv4|ONNX|<br><br>[yolov4](examples/opensource/onnx/cv/object_detect/YOLOv4/)<br><br><br>[yolov4-tiny](examples/opensource/onnx/cv/object_detect/YOLOv4/)<br>[yolov4-csp](examples/opensource/onnx/cv/object_detect/YOLOv4/)<br>[yolov4-csp-swish](examples/opensource/onnx/cv/object_detect/YOLOv4/)<br>[yolov4-csp-x-swish](examples/opensource/onnx/cv/object_detect/YOLOv4/)|[1,3,320,320]<br>[1,3,416,416]<br>[1,3,512,512]<br>[1,3,608,608]<br>[1,3,640,640]<br>[1,3,416,416]<br>[1,3,640,640]<br>[1,3,640,640]<br>[1,3,640,640]|⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫|⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫|
 |YOLOv4|Tensorflow|<br><br>[yolov4](examples/opensource/tensorflow/cv/object_detect/YOLOv4/)<br><br><br>[yolov4-tiny](examples/opensource/tensorflow/cv/object_detect/YOLOv4/)|[1,3,320,320]<br>[1,3,416,416]<br>[1,3,512,512]<br>[1,3,608,608]<br>[1,3,640,640]<br>[1,3,416,416]|⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫|⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫|
@@ -77,8 +79,8 @@ pip3 install lyngor-x.x.x.x-cp36-cp36m-linux_x86_64.whl
 |FCOS|Pytorch|[FCOS_imprv_R_50](examples/opensource/pytorch/cv/object_detect/FCOS/)|[1,3,800,1280]|⚫|⚫|
 |Face_Pytorch|Pytorch|[Face_Pytorch](examples/opensource/pytorch/cv/object_detect/Face_Pytorch/)|[1,3,112,112]|⚫|⚫|
 |ppyoloe|ONNX|[ppyoloe_plus_crn_s](examples/opensource/onnx/cv/object_detect/ppyoloe)<br>[ppyoloe_plus_crn_m](examples/opensource/onnx/cv/object_detect/ppyoloe)<br>[ppyoloe_plus_crn_l](examples/opensource/onnx/cv/object_detect/ppyoloe)<br>[ppyoloe_plus_crn_x](examples/opensource/onnx/cv/object_detect/ppyoloe)<br>[ppyoloe_crn_s](examples/opensource/onnx/cv/object_detect/ppyoloe)<br>[ppyoloe_crn_m](examples/opensource/onnx/cv/object_detect/ppyoloe)<br>[ppyoloe_crn_l](examples/opensource/onnx/cv/object_detect/ppyoloe)<br>[ppyoloe_crn_x](examples/opensource/onnx/cv/object_detect/ppyoloe)|[1,3,640,640]<br>[1,3,640,640]<br>[1,3,640,640]<br>[1,3,640,640]<br>[1,3,640,640]<br>[1,3,640,640]<br>[1,3,640,640]<br>[1,3,640,640]<br>[1,3,640,640]|⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫|⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫|
-|openpose|Pytorch|[openpose_body](examples/opensource/pytorch/cv/object_detect/openpose/)|[1,3,184,368]|⚫|⚫|
-|alphaPose|Pytorch|[halpe26_fast_res50](examples/opensource/onnx/cv/object_detect/AlphaPose/)|[1,3,256,192]|⚫|⚫|
+|openpose|Pytorch|[openpose_body](examples/opensource/pytorch/cv/object_detect/openpose/)<br>[hand-pose](examples/opensource/pytorch/cv/object_detect/openpose/)|[1,3,184,368]<br>[1,3,184,368]|⚫<br>⚫|⚫<br>⚫|
+|alphaPose|ONNX|[halpe26_fast_res50](examples/opensource/onnx/cv/object_detect/AlphaPose/)|[1,3,256,192]|⚫|⚫|
 |yolov5-pose|Pytorch|[yolov5s6_pose_640_ti_lite](examples/opensource/pytorch/cv/object_detect/yolov5-pose/)<br>[yolov5s6_pose_960_ti_lite](examples/opensource/pytorch/cv/object_detect/yolov5-pose/)<br>[yolov5s6_pose_1280_ti_lite](examples/opensource/pytorch/cv/object_detect/yolov5-pose/)<br>[yolov5m6_pose_640_ti_lite](examples/opensource/pytorch/cv/object_detect/yolov5-pose/)<br>[yolov5m6_pose_960_ti_lite](examples/opensource/pytorch/cv/object_detect/yolov5-pose/)<br>[yolov5s6_pose_640](examples/opensource/pytorch/cv/object_detect/yolov5-pose/)<br>[yolov5m6_pose_960](examples/opensource/pytorch/cv/object_detect/yolov5-pose/)<br>[yolov5l6_pose_960](examples/opensource/pytorch/cv/object_detect/yolov5-pose/)|[1,3,640,640]<br>[1,3,960,960]<br>[1,3,1280,1280]<br>[1,3,640,640]<br>[1,3,960,960]<br>[1,3,640,640]<br>[1,3,960,960]<br>[1,3,960,960]|⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫|⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫<br>⚫|
 |yolov8-pose|Pytorch|[yolov8n-pose](examples/opensource/pytorch/cv/object_detect/yolov8-pose/)<br>[yolov8s-pose](examples/opensource/pytorch/cv/object_detect/yolov8-pose/)|[1,3,480,640]<br>[1,3,480,640]|⚫<br>⚫|-<br>-|
 |YOLOv5-LPRNet|Pytorch|[yolov5-plate-detect](examples/opensource/pytorch/cv/object_detect/yolov5-LPRNet-Licence-Recognition/)|[1,3,384,640]|⚫|⚫|
@@ -88,7 +90,7 @@ pip3 install lyngor-x.x.x.x-cp36-cp36m-linux_x86_64.whl
 |yolov5-face-detect|Pytorch|[yolov5s-face-detect](examples/opensource/pytorch/cv/object_detect/yolov5-face-detect/)|[1,3,640,640]|⚫|⚫|
 |yolov7-face-detect|Pytorch|[yolov7s-face-detect](examples/opensource/pytorch/cv/object_detect/yolov7-face-detect/)|[1,3,640,640]|⚫|⚫|
 |retinaface|Pytorch|[retinaface_resnet50](examples/opensource/pytorch/cv/object_detect/retinaface/)|[1,3,800,1280]|⚫|⚫|
-|scrfd|Pytorch|[scrfd_500m](examples/opensource/onnx/cv/face_detect/scrfd/)|[1,3,640,640]<br>[1,3,800,1280]|⚫<br>⚫|⚫<br>⚫|
+|scrfd|ONNX|[scrfd_500m](examples/opensource/onnx/cv/face_detect/scrfd/)|[1,3,640,640]<br>[1,3,800,1280]|⚫<br>⚫|⚫<br>⚫|
 |paddlepaddle-OCRv3|ONNX|[ch_PP-OCRv3_det](examples/opensource/onnx/cv/ocr/paddlepaddle/)<br>[ch_ppocr_mobile_v2.0_cls](examples/opensource/onnx/cv/ocr/paddlepaddle/)<br>[ch_PP-OCRv3_rec](examples/opensource/onnx/cv/ocr/paddlepaddle/)|[1,3,736,1280]<br>[1,3,48,320]<br>[1,3,48,320]|⚫<br>⚫<br>⚫|-<br>-<br>-|
 
 - 图像分割
@@ -113,6 +115,7 @@ pip3 install lyngor-x.x.x.x-cp36-cp36m-linux_x86_64.whl
 |Algorithm|Framework|Model Name|Input Shape|fp16|int8|
 | :---: | :---: | :---: | :--- | :---: | :---: |
 |SeAFusion|Pytorch|[SeAFusion](examples/opensource/pytorch/cv/image_fusion/SeAFusion/)|{[1,1,480,640],[1,1,480,640]}|⚫|-|
+|Real-ESRGAN|Pytorch|[RealESRGAN_x4plus_anime_6B](examples/opensource/pytorch/cv/image_enhance/Real-ESRGAN/)|[1,3,256,256]|⚫|-|
 |DeepSort|Pytorch|[osnet_x0_25_market1501](examples/opensource/pytorch/cv/tracking/yolov5-deepsort/)|[1,3,256,128]|⚫|⚫|
 |STSGCN|Pytorch|[STSGCN_PEMS04](examples/opensource/pytorch/tsf/trafficflow/stsgcn)|[1,12,307,1]|⚫|-|
 

@@ -24,6 +24,7 @@ ROOT = Path(os.path.relpath(ROOT, Path.cwd()))  # relative
 
 from src import util
 from src.model import bodypose_model
+from src.model import handpose_model
 
 PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
@@ -294,8 +295,13 @@ def main(args):
             model = torchInfer(args.model)
         else:
             use_torch = False
-            model = bodypose_model()
-            model_dict = util.transfer(model, torch.load(args.model))
+            if "body" in args.model:
+                model = bodypose_model()
+                model_dict = util.transfer(model, torch.load(args.model))
+            elif "hand" in args.model:
+                model  = handpose_model()
+                model_dict = util.transfer(model, torch.load(args.model))
+
             model.load_state_dict(model_dict)
             model.eval()
     batch_size = 1

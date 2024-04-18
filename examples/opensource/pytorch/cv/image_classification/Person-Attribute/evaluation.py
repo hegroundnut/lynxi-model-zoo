@@ -14,7 +14,7 @@ FILE = Path(__file__).resolve()
 PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
-from excuter import lynxiInfer, torchInfer
+from excuter import lynxiInfer, torchInfer, pad_to_batch
 
 ROOT = FILE.parents[0] / 'Person-Attribute-Recognition-MarketDuke'  # Person-Attribute-Recognition-MarketDuke root directory
 if str(ROOT) not in sys.path:
@@ -122,6 +122,18 @@ def eva_func(preds_tensor, labels_tensor, attribute_list, print_table=False):
 
 def run_val(args):
     ######################################################################
+    # Model
+    # ---------
+    use_torch = False
+    use_apu = False
+    model = None
+
+    if 'Net_0' in args.weight:
+        use_apu = True
+        model = lynxiInfer(args.weight)
+        args.batch_size = model.batch_size
+
+    ######################################################################
     # Load Data
     # ---------
     # Note that we only perform evaluation on gallery set.
@@ -132,21 +144,7 @@ def run_val(args):
     num_sample = len(test_loader.dataset)
     num_id = num_ids_dict[args.dataset]
 
-    ######################################################################
-    # Model
-    # ---------
-    use_torch = False
-    use_apu = False
-    model = None
-
-    if 'Net_0' in args.weight:
-        use_apu = True
-        model = lynxiInfer(args.weight)
-    elif 'torchscript' in args.weight:
-        use_apu = False
-        use_torch = False
-        model = torchInfer(args.weight)
-    elif '.pt' in args.weight:
+    if '.pt' in args.weight:
         use_apu = False
         use_torch = True
 
@@ -179,7 +177,7 @@ def run_val(args):
 
                 input_ = input_.permute(0, 3, 1, 2)   # nhwc -> nchw
             else:
-                input_ = input_.numpy()
+                input_, valid_batch = pad_to_batch(input_, args.batch_size)
 
             if not args.use_id:
                 pred_label = model(input_)
@@ -187,7 +185,7 @@ def run_val(args):
                 pred_label, _ = model(input_)
 
             if not use_torch:
-                pred_label = torch.from_numpy(pred_label[0])
+                pred_label = torch.from_numpy(pred_label[0][:valid_batch])
 
             preds = torch.gt(pred_label, torch.ones_like(pred_label)/2)
             # transform to numpy format

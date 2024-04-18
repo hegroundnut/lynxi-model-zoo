@@ -20,7 +20,7 @@ if str(ROOT / 'STSGCN_Pytorch') not in sys.path:
 if str(ROOT.parents[5] / 'python') not in sys.path:
     sys.path.append(str(ROOT.parents[5] / 'python'))
 
-from excuter import lynxiInfer
+from excuter import lynxiInfer, pad_to_batch
 
 from utils import load_model, get_dataloader, metric
 
@@ -38,12 +38,14 @@ def get_torch_model(torch_model_path, model_config):
 
 def run_lyn_model(lyn_model, dataloader):
     outputs = []
+    batch_size = lyn_model.batch_size
 
     # apu推理
     for iter, (x, y) in tqdm.tqdm(enumerate(dataloader['test_loader'].get_iterator())):
         testx = dataloader['scaler'].inverse_transform(x).astype('float32')
 
-        preds = lyn_model(testx)[0]
+        tmp_in, valid_batch = pad_to_batch(testx, batch_size)
+        preds = lyn_model(tmp_in)[0][:valid_batch]
 
         outputs.append(preds)
     predicted = np.concatenate(outputs,axis=0)
@@ -71,6 +73,7 @@ def run_val(model_path, model_config, batch_size=1):
     if 'Net_0' in model_path:
         use_lynxi = True
         model = get_lyngor_model(model_path)
+        batch_size = model.batch_size
     elif 'pth' in model_path:
         use_lynxi = False
         model = get_torch_model(model_path, model_config)

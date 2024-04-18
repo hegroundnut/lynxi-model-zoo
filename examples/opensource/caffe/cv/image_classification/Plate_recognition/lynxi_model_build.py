@@ -22,7 +22,7 @@ def parse_opt():
     parser.add_argument('--model_type', type=str, default='Caffe', help='framework name')
     parser.add_argument("--input_type", dest="input_type", type=str, default="uint8", choices=["int8","uint8","float16","float32"], help="设置输入数据类型set inputs nodes data type")
     parser.add_argument("--input_nodes", dest="input_nodes", nargs='+',type=str, default=['data'], help="设置输入节点set input nodes")
-    parser.add_argument("--transpose_axis", dest="transpose_axis", nargs='+',type=str, default=[(0,3,2,1)], help="设置输出转置轴set input transpose axis")
+    parser.add_argument("--transpose_axis", dest="transpose_axis", nargs='+',type=str, default=[(0,3,1,2)], help="设置输出转置轴set input transpose axis")
     parser.add_argument("--out_transpose_axis", dest="out_transpose_axis", nargs='+',type=str, default=[(0,2,1,3)], help="设置输出转置轴set output transpose axis")
     parser.add_argument("--output_nodes", dest="output_nodes", nargs='+',type=str, default=None, help="设置输出节点set output nodes")
     parser.add_argument("--output_type", dest="output_type", type=str, default="float16", choices=["int8","uint8","float16","float32"], help="设置输出类型set output nodes data type")

@@ -29,6 +29,7 @@ function Build_model() {
     msg="start do model: ${model} without quant"
     Info $msg
     python3 lynxi_model_build.py --model ${model} \
+                                --batch_size ${batch_size}  \
                                 --imgsz ${model_shape[0]} ${model_shape[1]} \
                                 --yolox_model_name ${model_type} 
                             
@@ -51,6 +52,7 @@ function Build_model() {
             msg="start do model: ${model} with quant"
             Info $msg
             python3 lynxi_model_build.py --model ${model} \
+                                        --batch_size ${batch_size}  \
                                         --imgsz ${model_shape[0]} ${model_shape[1]} \
                                         --yolox_model_name ${model_type} \
                                         --quant \
@@ -92,7 +94,7 @@ function Run_compare() {
     else
         grep_flag=${net_name}
     fi
-    model_names=$(ls ${model_path} | grep "${grep_flag}")
+    model_names=$(ls ${model_path} | grep "${grep_flag}" | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -140,7 +142,7 @@ function Run_val() {
     else
         grep_flag=${model_type}
     fi
-    model_names=$(ls ${model_path} | grep "${grep_flag}")
+    model_names=$(ls ${model_path} | grep "${grep_flag}" | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -180,7 +182,7 @@ function Run_perf() {
     else
         grep_flag=${model_type}
     fi
-    model_names=$(ls ${model_path} | grep "${grep_flag}")
+    model_names=$(ls ${model_path} | grep "${grep_flag}" | grep "_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -234,7 +236,7 @@ function check_code() {
 
         # check tag
         commit_msg=$(git log -1 --pretty=%B);
-        if [ "$commit_msg" == 'fix_coco_dataset' ]
+        if [ "$commit_msg" == 'fix_lynxi_multibatch_input' ]
         then
             Info 'YOLOX code done'
         else
@@ -242,7 +244,7 @@ function check_code() {
             git checkout ac58e0a5e68e57454b7b9ac822aced493b553c53
             # 修改代码
             # 查询patch状态
-            git apply --stat --whitespace=fix ../patch/yolox-fix-patch.patch
+            git apply --stat --whitespace=fix ../patch/0001-fix_yolox_lynxi.patch
             echo $?
             if [ $? -ne 0 ];
             then 
@@ -250,14 +252,14 @@ function check_code() {
                 exit 1
             fi
             # 检查patch是否能正常合入（无提示则正常）
-            git apply --check ../patch/yolox-fix-patch.patch
+            git apply --check ../patch/0001-fix_yolox_lynxi.patch
             if [ $? -ne 0 ];
             then
                 echo "[ERROR] patch error, pls check patch"
                 exit 1
             fi
             # 打入patch
-            git am ../patch/yolox-fix-patch.patch
+            git am ../patch/0001-fix_yolox_lynxi.patch
             if [ $? -ne 0 ];
             then
                 echo "[ERROR] patch apply failed, pls check branch"
@@ -279,14 +281,53 @@ function check_code() {
     fi
 }
 
-# 1. load config file
-while getopts ":f:" OPT;
+# 1. load config
+batch_list=(1 4)
+model_list=("yolox_s" "yolox_l" "yolox_m" "yolox_x"
+            "yolov3" "yolox_nano" "yolox_tiny")
+file_conf="./config/user.conf"
+
+function print_help()
+{
+    echo "================================================="
+    echo "$0 -b 1,4,7 -m modelname -f config.conf"
+    echo "-b batch_list(1,2,4)"
+    echo "-m model"
+    echo "-f config.conf"
+    echo "-h print_help"
+    echo "================================================="
+}
+
+while getopts "f:b:hm:" arg    #选项后面的冒号表示该选项需要参数
 do
-    case $OPT in
-        f) file_conf="$OPTARG";;
+    case $arg in
+        b)
+            batch_list_orig=$OPTARG
+            IFS=',' read -ra batch_list <<< "$batch_list_orig"
+            ;;
+        m)
+            model_list_orig=$OPTARG
+            IFS=',' read -ra model_list <<< "$model_list_orig"
+            ;;
+        f)
+            file_conf="$OPTARG"
+            ;;
+        h)
+            print_help
+            exit 0
+            ;;
+        ?)  #当有不认识的选项的时候arg为?
+            echo "unkonw argument"
+            print_help
+            exit 2
+            ;;
     esac
 done
+
 source $file_conf
+
+echo "Batch list: ${batch_list[@]}"
+echo "Model list: ${model_list[@]}"
 
 # 2. check config and evn
 check_dataset $dataset_url
@@ -309,7 +350,7 @@ model_list_dict["yolov3"]="./weights/yolox_darknet.pth"
 model_list_dict["yolox_nano"]="./weights/yolox_nano.pth"
 model_list_dict["yolox_tiny"]="./weights/yolox_tiny.pth"
 
-for model_name in "${!model_list_dict[@]}";
+for model_name in "${model_list[@]}";
 do
     Info "start to do ${model_name}"
     runtime_model_path=${model_list_dict[$model_name]}
@@ -323,20 +364,28 @@ do
         model_shape=(640 640)
     fi
 
-    # 3. build model
-    Build_model $runtime_model_path $model_name $model_shape
+    for batch_size in ${batch_list[@]};
+    do
+        # 3. build model
+        Build_model $runtime_model_path $model_name $model_shape
 
-    # 4. model compare
-    Run_compare $model_name $runtime_model_path $model_shape
+        # 4. model compare
+        Run_compare $model_name $runtime_model_path $model_shape
 
-    # 5. model eval
-    if [ $have_dataset -ne 0 ]
-    then
-        Warr 'dataset not exit, so skip model eval'
-    else
-        Run_val $runtime_model_path $model_name $model_shape
-    fi
+        if [ -n $TEST_GOLDEN ] && [[ $TEST_GOLDEN -eq 1 ]]
+        then
+            Info "Test Golden mode, skip val"
+        else
+            # 5. model eval
+            if [ $have_dataset -ne 0 ]
+            then
+                Warr 'dataset not exit, so skip model eval'
+            else
+                Run_val $runtime_model_path $model_name $model_shape
+            fi
+        fi
 
-    # 6. perf model
-    Run_perf  $model_name
+        # 6. perf model
+        Run_perf  $model_name
+    done
 done

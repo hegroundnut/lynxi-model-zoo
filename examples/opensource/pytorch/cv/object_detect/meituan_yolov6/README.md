@@ -71,12 +71,6 @@ python3 lynxi_model_build.py --model ${model_path} \
                                 --imgsz ${input_shape} ${input_shape}   \
                                 --post_mode 0
 
-# 编译非量化x7模式
-python3 lynxi_model_build.py --model ${model_path} \
-                                --variance 255 \
-                                --imgsz ${input_shape} ${input_shape}   \
-                                --post_mode 1
-
 # 编译量化非x7模式
 # 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
 python3 lynxi_model_build.py --model ${model_path} \
@@ -85,15 +79,6 @@ python3 lynxi_model_build.py --model ${model_path} \
                                 --quant \
                                 --quant_images ../../../../../../dataset/COCO/quant_image/ \
                                 --post_mode 0
-
-# 编译量化x7模式
-# 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
-python3 lynxi_model_build.py --model ${model_path} \
-                                --variance 255 \
-                                --imgsz ${input_shape} ${input_shape}   \
-                                --quant \
-                                --quant_images ../../../../../../dataset/COCO/quant_image/ \
-                                --post_mode 1
 ```
 
 编译完成之后生成物存放在`./runtime/Lyngor_vx.x.x_xxxxx`目录
@@ -152,52 +137,28 @@ python3 val.py --data ./YOLOv6/data/coco.yaml \
 | yolov6x_mbla                                            | float32   | 1          | 0.709 | Pytorch   |  -   |
 | yolov6n_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.531 | lyngor    | 319  |
 | yolov6n_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.488 | lyngor    | 351  |
-| yolov6n_b1_h640_w640_c3_iuint8_ofloat16_0000_x7         | float16   | 1          | 0.524 | lyngor    | 356  |
-| yolov6n_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant   | int8      | 1          | 0.482 | lyngor    | 402  |
 | yolov6s_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.617 | lyngor    | 128  |
 | yolov6s_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.566 | lyngor    | 199  |
-| yolov6s_b1_h640_w640_c3_iuint8_ofloat16_0000_x7         | float16   | 1          | 0.609 | lyngor    | 122  |
-| yolov6s_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant   | int8      | 1          | 0.560 | lyngor    | 216  |
 | yolov6m_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.669 | lyngor    | 60   |
 | yolov6m_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.645 | lyngor    | 105  |
-| yolov6m_b1_h640_w640_c3_iuint8_ofloat16_0000_x7         | float16   | 1          | 0.662 | lyngor    | 60   |
-| yolov6m_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant   | int8      | 1          | 0.640 | lyngor    | 110  |
 | yolov6l_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.701 | lyngor    | 27   |
 | yolov6l_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.636 | lyngor    | 43   |
-| yolov6l_b1_h640_w640_c3_iuint8_ofloat16_0000_x7         | float16   | 1          | 0.694 | lyngor    | 32   |
-| yolov6l_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant   | int8      | 1          | 0.630 | lyngor    | 55   |
 | yolov6s_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.639 | lyngor    | 94   |
 | yolov6s_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.612 | lyngor    | 102  |
-| yolov6s_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000_x7         | float16   | 1          | 0.632 | lyngor    | 119  |
-| yolov6s_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant   | int8      | 1          | 0.604 | lyngor    | 138  |
 | yolov6m_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.676 | lyngor    | 46   |
 | yolov6m_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.645 | lyngor    | 56   |
-| yolov6m_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000_x7         | float16   | 1          | 0.667 | lyngor    | 54   |
-| yolov6m_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant   | int8      | 1          | 0.637 | lyngor    | 67   |
 | yolov6l_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.693 | lyngor    | 22   |
 | yolov6l_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.626 | lyngor    | 30   |
-| yolov6l_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000_x7         | float16   | 1          | 0.685 | lyngor    | 24   |
-| yolov6l_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant   | int8      | 1          | 0.620 | lyngor    | 35   |
 | yolov6x_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.709 | lyngor    | 10   |
 | yolov6x_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.633 | lyngor    | 12   |
-| yolov6x_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000_x7         | float16   | 1          | 0.701 | lyngor    | 10   |
-| yolov6x_mbla_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant   | int8      | 1          | 0.628 | lyngor    | 13   |
 | yolov6n6_b1_h1280_w1280_c3_iuint8_ofloat16_0000              | float16   | 1          | 0.614 | lyngor    | 47   |
 | yolov6n6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant        | int8      | 1          | 0.473 | lyngor    | 55   |
-| yolov6n6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7           | float16   | 1          | 0.608 | lyngor    | 50   |
-| yolov6n6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7_quant     | int8      | 1          | 0.467 | lyngor    | 58   |
 | yolov6s6_b1_h1280_w1280_c3_iuint8_ofloat16_0000              | float16   | 1          | 0.674 | lyngor    | 14   |
 | yolov6s6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant        | int8      | 1          | 0.583 | lyngor    | 28   |
-| yolov6s6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7           | float16   | 1          | 0.668 | lyngor    | 14   |
-| yolov6s6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7_quant     | int8      | 1          | 0.576 | lyngor    | 29   |
 | yolov6m6_b1_h1280_w1280_c3_iuint8_ofloat16_0000              | float16   | 1          | 0.721 | lyngor    |  5   |
 | yolov6m6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant        | int8      | 1          | 0.653 | lyngor    |  8   |
-| yolov6m6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7           | float16   | 1          | 0.714 | lyngor    |  5   |
-| yolov6m6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7_quant     | int8      | 1          | 0.646 | lyngor    |  8   |
 | yolov6l6_b1_h1280_w1280_c3_iuint8_ofloat16_0000              | float16   | 1          | 0.741 | lyngor    |  2   |
 | yolov6l6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant        | int8      | 1          | 0.619 | lyngor    |  4   |
-| yolov6l6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7           | float16   | 1          | 0.734 | lyngor    |  2   |
-| yolov6l6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_x7_quant     | int8      | 1          | 0.611 | lyngor    |  4   |
 
 
 ## 4. 免责声明

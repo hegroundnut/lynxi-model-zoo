@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:
 ROOT = Path(os.path.relpath(ROOT, Path.cwd()))  # relative
 
 from src.model import bodypose_model
+from src.model import handpose_model
 from src import util
 
 PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
@@ -71,21 +72,17 @@ if __name__ == '__main__':
     print(opt.output_path)
 
     # Load model
-    model = bodypose_model()
-    model_dict = util.transfer(model, torch.load(opt.model))
+    if "body" in opt.model:
+        model = bodypose_model()
+        model_dict = util.transfer(model, torch.load(opt.model))
+    elif "hand" in opt.model:
+        model  = handpose_model()
+        model_dict = util.transfer(model, torch.load(opt.model))
     model.load_state_dict(model_dict)
-
-    # save torchscript model
-    save_name = opt.model.replace('pt', 'torchscript')
-    # torchscript模型未保存时保存一次
-    if not Path(save_name).exists():
-        input = torch.ones(1, 3, opt.imgsz[0], opt.imgsz[1])
-        trace = torch.jit.trace(model, input, strict=False)
-        trace.save(save_name)
-    opt.model = model
+    model.eval()
 
     build_model(
-        opt.model,
+        model,
         model_type=opt.model_type,
         input_nodes=opt.input_nodes,
         output_nodes=opt.output_nodes,
@@ -104,4 +101,5 @@ if __name__ == '__main__':
         quant=opt.quant,
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
+        run_batch=opt.batch_size,
     )

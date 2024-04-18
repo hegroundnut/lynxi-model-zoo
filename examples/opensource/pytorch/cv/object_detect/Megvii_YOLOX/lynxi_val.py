@@ -34,7 +34,7 @@ PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
-from excuter import lynxiInfer, torchInfer
+from excuter import lynxiInfer, torchInfer, pad_to_batch
 
 def parse_opt():
     parser = argparse.ArgumentParser("YOLOX Eval")
@@ -167,6 +167,7 @@ def main(exp, args, num_gpu):
         print("using lynxi")
         use_lynxi = True
         model = lynxiInfer(args.ckpt, cover_type=False)
+        args.batch_size = model.batch_size
     elif 'torchscripth' in args.ckpt:
         print('using torchscript')
         model = torchInfer(args.ckpt)

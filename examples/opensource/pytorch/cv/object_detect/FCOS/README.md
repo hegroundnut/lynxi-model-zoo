@@ -22,10 +22,11 @@
 # 切换到patch指定提交
 git checkout 4fd0887ed32a3fb8b6ab7c692d198fef339c4ceb
 # 合入patch修改
-git am ../patch/0001-fcos-patch-v3.patch --ignore-whitespace
+git am ../patch/0001-fcos-patch-v4.patch --ignore-whitespace
 # 如果运行失败请查看错误log，咨询相关开发人员
 # 安装相关依赖
-python3 -m pip install -e .
+pip3 install ninja yacs cython matplotlib tqdm
+python3 setup.py build develop --no-deps
 ```
 
 ### 2.2 下载数据集

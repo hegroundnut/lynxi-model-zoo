@@ -8,7 +8,7 @@ import argparse
 
 from pathlib import Path
 import time
-from excuter import lynxiInfer
+from excuter import lynxiInfer, pad_to_batch
 
 import torch
 from torch.utils.data import DataLoader, Dataset
@@ -95,6 +95,7 @@ def run_val_dataloader(
         variance=None,
         swap_rb=False,
         return_pt=False,
+        batch_size=1,
         ):
 
     total = -1
@@ -116,11 +117,11 @@ def run_val_dataloader(
             ])
 
     val_dataset = ILSVRC_Dataset(dataset_root, val_txt, total, is_rgb=not swap_rb, transforms=val_transform)
-    val_loader = DataLoader(val_dataset, batch_size=1, num_workers=2)
+    val_loader = DataLoader(val_dataset, batch_size=batch_size, num_workers=2)
 
     count_TOP1 = 0
     count_TOP5 = 0
-    total = len(val_loader)
+    total = len(val_dataset)
     # 根据环境变量配置项VAL_NUM来确定是否运行部分样本
     if VAL_NUM is not None and VAL_NUM.isdigit():
         total = int(VAL_NUM)
@@ -147,7 +148,7 @@ def run_val_dataloader(
         correct = pred.eq(label.view(1, -1).expand_as(pred))
 
         correct_1 = correct[:1].view(-1).float().sum(0, keepdim=True)
-        correct_5 = correct[:5].view(-1).float().sum(0, keepdim=True)
+        correct_5 = correct[:5].reshape(-1).float().sum(0, keepdim=True)
         count_TOP1 += correct_1
         count_TOP5 += correct_5
 
@@ -155,6 +156,35 @@ def run_val_dataloader(
     top5 = float(count_TOP5) / float(total)
 
     return top1, top5
+
+def multi_batch_loader(
+        dataset_list,
+        batch_size,
+        dataset_root,
+        resize_size,
+        crop_size,
+
+        ):
+    batch_list = []
+    label_list = []
+    for batch in dataset_list:
+        file_label = batch.split(' ')
+        img_path = Path(dataset_root) / file_label[0]
+        frame = cv2.imread(str(img_path), cv2.IMREAD_COLOR)
+        if frame is None:
+            print('read image: {} failed'.format(str(img_path)))
+            continue
+        img = resize(frame, resize_size)
+        img = center_crop(img, crop_size)
+        batch_list.append(img)
+        label_list.append(int(file_label[1]))
+        if len(batch_list) == batch_size:
+            yield np.stack(batch_list), np.array(label_list)
+            batch_list = []
+            label_list = []
+
+    if len(batch_list) > 0:
+        yield np.stack(batch_list), np.array(label_list)
 
 def run_val(
         model,
@@ -166,6 +196,8 @@ def run_val(
         mean=None,
         variance=None,
         swap_rb=False,
+        batch_size=1,
+        return_pt=False,
         ):
 
     dataset_list = np.loadtxt(val_txt, str, delimiter='\t')
@@ -176,39 +208,34 @@ def run_val(
     if VAL_NUM is not None and VAL_NUM.isdigit():
         total = int(VAL_NUM)
 
-    for i in tqdm(range(total)):
-        file_label = dataset_list[i].split(' ')
-        img_path = Path(dataset_root) / file_label[0]
-        frame = cv2.imread(str(img_path), cv2.IMREAD_COLOR)
-        if frame is None:
-            print('read image: {} failed'.format(str(img_path)))
-            continue
-        img = resize(frame, resize_size)
-        img = center_crop(img, crop_size)
+    for (img, label) in tqdm(multi_batch_loader(dataset_list[:total], batch_size, dataset_root, resize_size, crop_size), total=math.ceil(total/batch_size)):
+        label = torch.from_numpy(label)
         if swap_rb:
-            img = img[:, :, ::-1]
-
+            img = img[..., ::-1]
         if use_normal:
             img = img.astype(np.float32)
-            img[:, :, 0] = (img[:, :, 0] - mean[0]) / variance[0]
-            img[:, :, 1] = (img[:, :, 1] - mean[1]) / variance[1]
-            img[:, :, 2] = (img[:, :, 2] - mean[2]) / variance[2]
-            img = img.transpose(2, 0, 1)
+            img[..., 0] = (img[..., 0] - mean[0]) / variance[0]
+            img[..., 1] = (img[..., 1] - mean[1]) / variance[1]
+            img[..., 2] = (img[..., 2] - mean[2]) / variance[2]
+            img = img.transpose(0, 3, 1, 2)
 
-        input = img[np.newaxis, :, :, :]
-        result = model(input)
+        if return_pt:
+            result = model(torch.from_numpy(img))
+        else:
+            img, valid_batch = pad_to_batch(img, batch_size)
+            result = model(img)[0]
 
-        prob = np.squeeze(result)
-        idx = np.argsort(-prob)
+            result = torch.from_numpy(result[:valid_batch])
+            result = result.reshape(valid_batch, -1)
 
-        # print(file_label[1], idx[0])
+        _, pred = result.topk(5, -1, True, True)
+        pred = pred.t()
+        correct = pred.eq(label.view(1, -1).expand_as(pred))
 
-        if int(file_label[1]) == int(idx[0]):
-            count_TOP1 = count_TOP1 + 1
-
-        top_indx = np.argwhere(idx[:5] == int(file_label[1]))
-        if top_indx.size != 0:
-            count_TOP5 = count_TOP5 + 1
+        correct_1 = correct[:1].view(-1).float().sum(0, keepdim=True)
+        correct_5 = correct[:5].reshape(-1).float().sum(0, keepdim=True)
+        count_TOP1 += correct_1
+        count_TOP5 += correct_5
 
     top1 = float(count_TOP1) / float(total)
     top5 = float(count_TOP5) / float(total)

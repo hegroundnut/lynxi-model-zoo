@@ -74,13 +74,6 @@ python3 lynxi_model_build.py --model ${model_path} \
                                 --arch ${model_name} \
                                 --post_mode 0
 
-# 编译非量化x7模式
-python3 lynxi_model_build.py --model ${model_path} \
-                                --variance 255 \
-                                --imgsz ${input_shape} ${input_shape}   \
-                                --arch ${model_name} \
-                                --post_mode 1
-
 # 编译量化非x7模式
 # 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
 python3 lynxi_model_build.py --model ${model_path} \
@@ -91,15 +84,6 @@ python3 lynxi_model_build.py --model ${model_path} \
                                 --quant_images ../../../../../../dataset/COCO/quant_image/ \
                                 --post_mode 0
 
-# 编译量化x7模式
-# 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
-python3 lynxi_model_build.py --model ${model_path} \
-                                --variance 255 \
-                                --imgsz ${input_shape} ${input_shape}   \
-                                --arch ${model_name} \
-                                --quant \
-                                --quant_images ../../../../../../dataset/COCO/quant_image/ \
-                                --post_mode 1
 ```
 
 编译完成之后生成物存放在`./runtime/Lyngor_vx.x.x_xxxxx`目录
@@ -159,40 +143,22 @@ python3 evaluation.py --data ./PyTorch_YOLOv4/data/coco.yaml \
 | yolov4-csp-x-swish                              | float32   | 1          | 0.699 | ONNX      |  -  |
 | yolov4-320_onnx_b1_h320_w320                    | float16   | 1          | 0.492 | lyngor    |  44 |
 | yolov4-320_onnx_b1_h320_w320_quant              | int8      | 1          | 0.528 | lyngor    |  61 |
-| yolov4-320_onnx_b1_h320_w320_x7                 | float16   | 1          | 0.486 | lyngor    |  40 |
-| yolov4-320_onnx_b1_h320_w320_x7_quant           | int8      | 1          | 0.519 | lyngor    |  54 |
 | yolov4-416_onnx_b1_h416_w416                    | float16   | 1          | 0.571 | lyngor    |  17 |
 | yolov4-416_onnx_b1_h416_w416_quant              | int8      | 1          | 0.601 | lyngor    |  21 |
-| yolov4-416_onnx_b1_h416_w416_x7                 | float16   | 1          | 0.565 | lyngor    |  17 |
-| yolov4-416_onnx_b1_h416_w416_x7_quant           | int8      | 1          | 0.593 | lyngor    |  21 |
 | yolov4-512_onnx_b1_h512_w512                    | float16   | 1          | 0.618 | lyngor    |  7  |
 | yolov4-512_onnx_b1_h512_w512_quant              | int8      | 1          | 0.642 | lyngor    |  8  |
-| yolov4-512_onnx_b1_h512_w512_x7                 | float16   | 1          | 0.612 | lyngor    |  7  |
-| yolov4-512_onnx_b1_h512_w512_x7_quant           | int8      | 1          | 0.636 | lyngor    |  9  |
 | yolov4-608_onnx_b1_h608_w608                    | float16   | 1          | 0.640 | lyngor    |  7  |
 | yolov4-608_onnx_b1_h608_w608_quant              | int8      | 1          | 0.668 | lyngor    |  9  |
-| yolov4-608_onnx_b1_h608_w608_x7                 | float16   | 1          | 0.636 | lyngor    |  7  |
-| yolov4-608_onnx_b1_h608_w608_x7_quant           | int8      | 1          | 0.663 | lyngor    |  9  |
 | yolov4-640_onnx_b1_h640_w640                    | float16   | 1          | 0.649 | lyngor    |  6  |
 | yolov4-640_onnx_b1_h640_w640_quant              | int8      | 1          | 0.679 | lyngor    |  8  |
-| yolov4-640_onnx_b1_h640_w640_x7                 | float16   | 1          | 0.644 | lyngor    |  6  |
-| yolov4-640_onnx_b1_h640_w640_x7_quant           | int8      | 1          | 0.673 | lyngor    |  8  |
 | yolov4-tiny_onnx_b1_h416_w416                   | float16   | 1          | 0.345 | lyngor    | 355 |
 | yolov4-tiny_onnx_b1_h416_w416_quant             | int8      | 1          | 0.336 | lyngor    | 457 |
-| yolov4-tiny_onnx_b1_h416_w416_x7                | float16   | 1          | 0.338 | lyngor    | 365 |
-| yolov4-tiny_onnx_b1_h416_w416_x7_quant          | int8      | 1          | 0.331 | lyngor    | 472 |
 | yolov4-csp_onnx_b1_h640_w640                    | float16   | 1          | 0.686 | lyngor    |  14 |
 | yolov4-csp_onnx_b1_h640_w640_quant              | int8      | 1          | 0.669 | lyngor    |  19 |
-| yolov4-csp_onnx_b1_h640_w640_x7                 | float16   | 1          | 0.679 | lyngor    |  16 |
-| yolov4-csp_onnx_b1_h640_w640_x7_quant           | int8      | 1          | 0.663 | lyngor    |  22 |
 | yolov4-csp-swish_onnx_b1_h640_w640              | float16   | 1          | 0.674 | lyngor    |  7  |
 | yolov4-csp-swish_onnx_b1_h640_w640_quant        | int8      | 1          | 0.641 | lyngor    |  9  |
-| yolov4-csp-swish_onnx_b1_h640_w640_x7           | float16   | 1          | 0.668 | lyngor    |  7  |
-| yolov4-csp-swish_onnx_b1_h640_w640_x7_quant     | int8      | 1          | 0.640 | lyngor    |  9  |
 | yolov4-csp-x-swish_onnx_b1_h640_w640            | float16   | 1          | 0.699 | lyngor    |  8  |
 | yolov4-csp-x-swish_onnx_b1_h640_w640_quant      | int8      | 1          | 0.685 | lyngor    |  11 |
-| yolov4-csp-x-swish_onnx_b1_h640_w640_x7         | float16   | 1          | 0.692 | lyngor    |  9  |
-| yolov4-csp-x-swish_onnx_b1_h640_w640_x7_quant   | int8      | 1          | 0.680 | lyngor    |  12 |
 
 
 ## 4. 免责声明

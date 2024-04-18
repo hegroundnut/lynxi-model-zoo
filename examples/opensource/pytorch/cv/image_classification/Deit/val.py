@@ -31,6 +31,7 @@ if __name__ == '__main__':
     args = parser_args()
 
     infer_model = None
+    batch_size = 1
     if '.pt' in args.model or '.pth' in args.model:
         # Load model
         name = Path(args.model).stem
@@ -42,6 +43,7 @@ if __name__ == '__main__':
         infer_model = lynxiInfer(args.model, args.device)
         name = str(Path(args.model).parents[0])
         use_normal = False
+        batch_size = infer_model.batch_size
 
     if len(args.mean) == 1:
         args.mean = (args.mean[0], args.mean[0], args.mean[0])
@@ -65,6 +67,7 @@ if __name__ == '__main__':
                     crop_size=args.imgsz, 
                     mean=args.mean, 
                     variance=args.variance, 
-                    return_pt=use_normal
+                    return_pt=use_normal,
+                    batch_size=batch_size,
                 )
     print('{}: top1: {}, top5: {}'.format(name, top1, top5))

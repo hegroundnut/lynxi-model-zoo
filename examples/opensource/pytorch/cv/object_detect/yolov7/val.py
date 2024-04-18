@@ -27,7 +27,7 @@ from utils.torch_utils import select_device, time_synchronized, TracedModel
 PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
-from excuter import lynxiInfer
+from excuter import lynxiInfer, pad_to_batch
 
 names = {0: 'person', 1: 'bicycle', 2: 'car', 3: 'motorcycle', 4: 'airplane', 5: 'bus', 6: 'train', 7: 'truck', 8: 'boat', 
          9: 'traffic light', 10: 'fire hydrant', 11: 'stop sign', 12: 'parking meter', 13: 'bench', 14: 'bird', 15: 'cat', 
@@ -81,6 +81,7 @@ def test(data,
     if "Net_0" in str(weights[0]):
         model = lynxiInfer(str(weights[0]), cover_type=False)
         use_apu = True
+        batch_size = model.batch_size
     else:
         model = attempt_load(weights, map_location=device)  # load FP32 model
         model.eval()
@@ -135,8 +136,9 @@ def test(data,
             # Run model
             t = time_synchronized()
             if use_apu:
-                output = model(img_in)
-                out = torch.cat([torch.from_numpy(tmp_arr) for tmp_arr in output], dim=1)
+                tmp, valid_batch = pad_to_batch(img_in, batch_size)
+                output = model(tmp)
+                out = torch.cat([torch.from_numpy(tmp_arr[:valid_batch, ...]) for tmp_arr in output], dim=1)
                 if use_x7:
                     idx = np.ascontiguousarray(out[:, :, 5:6].numpy())
                     idx.dtype = np.uint16

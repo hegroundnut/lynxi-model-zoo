@@ -14,7 +14,7 @@ FILE = Path(__file__).resolve()
 PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
-from excuter import lynxiInfer
+from excuter import lynxiInfer, pad_to_batch
 
 ROOT = FILE.parents[0] / 'yolor'  # yolor root directory
 if str(ROOT) not in sys.path:
@@ -78,6 +78,7 @@ def test(data,
     if use_lynxi:
         model = lynxiInfer(model_path=weights[0], cover_type=not use_x7)
         s = 64
+        batch_size = model.batch_size
     
     else:
         # device = select_device(opt.device, batch_size=batch_size)
@@ -151,7 +152,8 @@ def test(data,
             # Run model
             t = time_synchronized()
             if use_lynxi:
-                pred = model(img.numpy())[0]
+                tmp, valid_batch = pad_to_batch(img, batch_size)
+                pred = model(tmp)[0][:valid_batch]
                 if use_x7:
                     idx = np.ascontiguousarray(pred[:, :, 5:6])
                     idx.dtype = np.uint16

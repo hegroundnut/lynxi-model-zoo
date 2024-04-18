@@ -118,4 +118,5 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         qconf = qconf,
+        run_batch=opt.batch_size,
     )

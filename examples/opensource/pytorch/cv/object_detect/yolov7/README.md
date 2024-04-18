@@ -68,12 +68,6 @@ python3 lynxi_model_build.py --model ${model_path} \
                                 --imgsz ${input_shape} ${input_shape}   \
                                 --post_mode 0
 
-# 编译非量化x7模式
-python3 lynxi_model_build.py --model ${model_path} \
-                                --variance 255 \
-                                --imgsz ${input_shape} ${input_shape}   \
-                                --post_mode 1
-
 # 编译量化非x7模式
 # 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
 python3 lynxi_model_build.py --model ${model_path} \
@@ -83,14 +77,6 @@ python3 lynxi_model_build.py --model ${model_path} \
                                 --quant_images ../../../../../../dataset/COCO/quant_image/ \
                                 --post_mode 0
 
-# 编译量化x7模式
-# 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
-python3 lynxi_model_build.py --model ${model_path} \
-                                --variance 255 \
-                                --imgsz ${input_shape} ${input_shape}   \
-                                --quant \
-                                --quant_images ../../../../../../dataset/COCO/quant_image/ \
-                                --post_mode 1
 ```
 
 编译完成之后生成物存放在`./runtime/Lyngor_vx.x.x_xxxxx`目录
@@ -149,12 +135,8 @@ python3 val.py --data ./yolov7/data/coco.yaml \
 | yolov7-tiny_b1_h416_w416_c3_iuint8_ofloat16_0000_quant | float32   | 1          | 0.492 | Pytorch   | 428  | 
 | yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.695 | lyngor    | 14   |
 | yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.673 | lyngor    | 19   |
-| yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000_x7         | float16   | 1          | 0.692 | lyngor    | 15   |
-| yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant   | int8      | 1          | 0.671 | lyngor    | 21   |
 | yolov7x_b1_h640_w640_c3_iuint8_ofloat16_0000           | float16   | 1          | 0.709 | lyngor    |  8   |
 | yolov7x_b1_h640_w640_c3_iuint8_ofloat16_0000_quant     | int8      | 1          | 0.685 | lyngor    | 11   |
-| yolov7x_b1_h640_w640_c3_iuint8_ofloat16_0000_x7        | float16   | 1          | 0.705 | lyngor    |  9   |
-| yolov7x_b1_h640_w640_c3_iuint8_ofloat16_0000_x7_quant  | int8      | 1          | 0.681 | lyngor    | 13   |
 | yolov7-w6_b1_h1280_w1280_c3_iuint8_ofloat16_0000       | float16   | 1          | 0.720 | lyngor    | 2.9  | 
 | yolov7-w6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant | int8      | 1          | 0.690 | lyngor    | 3.9  | 
 | yolov7-e6_b1_h1280_w1280_c3_iuint8_ofloat16_0000       | float16   | 1          | 0.733 | lyngor    | 1.4  | 

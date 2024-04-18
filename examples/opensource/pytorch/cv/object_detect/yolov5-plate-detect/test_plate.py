@@ -30,7 +30,7 @@ PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
-from excuter import lynxiInfer, torchInfer
+from excuter import lynxiInfer, torchInfer, pad_to_batch
 
 
 def test(data,
@@ -74,6 +74,7 @@ def test(data,
         if 'Net_0' in weights[0]:
             use_lynxi = True
             model = lynxiInfer(weights[0], cover_type=False)
+            batch_size = model.batch_size
         elif 'torchscript' in weights[0]:
             use_lynxi = False
             model = torchInfer(weights[0])
@@ -142,10 +143,14 @@ def test(data,
             t = time_synchronized()
             # import pdb;pdb.set_trace()
             if use_lynxi:
-                out = model(im_in.numpy())
-                outputs = [torch.from_numpy(x) for x in out]
-                pred = torch.cat(outputs, 2)
-                pred = pred.view((pred.shape[0], -1, pred.shape[-1]))
+                tmp_in, valid_batch = pad_to_batch(im_in, batch_size)
+                out = model(tmp_in)
+                if len(out) != 1:
+                    outputs = [torch.from_numpy(x[:valid_batch, ...]) for x in out]
+                    pred = torch.cat(outputs, 2)
+                    pred = pred.view((pred.shape[0], -1, pred.shape[-1]))
+                else:
+                    pred = torch.from_numpy(out[0][:valid_batch, ...])
                 out = pred.float()
             else:
                 if use_torch:

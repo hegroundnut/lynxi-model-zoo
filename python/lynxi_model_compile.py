@@ -34,7 +34,7 @@ def build_model(
 
     version = -1 if "version" not in kwargs.keys() else kwargs["version"]
     run_batch = 1 if "run_batch" not in kwargs.keys() else kwargs["run_batch"]
-
+    
     inputs_dict = None
     if "inputs_dict" in kwargs.keys():
         inputs_dict = kwargs["inputs_dict"]
@@ -164,6 +164,7 @@ if __name__ == "__main__":
         quant=opt.quant,
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
+        run_batch=opt.batch_size,
     )
 
     print("model build done")

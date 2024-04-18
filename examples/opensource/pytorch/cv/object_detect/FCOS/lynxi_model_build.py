@@ -69,16 +69,7 @@ if __name__ == '__main__':
 
     # Load model
     model = Fcos(config_file=fcos_config('FCOS_imprv_R_50_FPN_1x'), load_checkpoint=opt.model).model
-    model.eval()        
-
-    # save torchscript model
-    save_name = opt.model.replace('pt', 'torchscript')
-
-    # torchscript模型未保存时保存一次
-    if not Path(save_name).exists():
-        input = torch.ones(1, 3, opt.imgsz[0], opt.imgsz[1])
-        trace = torch.jit.trace(model, input, strict=False)
-        trace.save(save_name)
+    model.eval()
 
     opt.model = model
 
@@ -99,4 +90,5 @@ if __name__ == '__main__':
         opt_level=opt.opt_level,
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
+        run_batch=opt.batch_size,
     )

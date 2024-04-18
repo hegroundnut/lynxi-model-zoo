@@ -18,7 +18,7 @@ ROOT = Path(os.path.relpath(ROOT, Path.cwd()))  # relative
 PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
-from excuter import lynxiInfer
+from excuter import lynxiInfer, pad_to_batch
 
 from utils.google_utils import attempt_load
 from utils.datasets import create_dataloader
@@ -71,6 +71,7 @@ def test(data,
     if 'Net_0' in weights[0]:
         model = lynxiInfer(model_path=weights[0], cover_type=not use_x7)
         use_lynxi = True
+        batch_size = model.batch_size
     else:
         use_lynxi = False
         # device = select_device(opt.device, batch_size=batch_size)
@@ -144,7 +145,8 @@ def test(data,
             t = time_synchronized()
             # inf_out, train_out = model(img, augment=augment)  # inference and training outputs
             if use_lynxi:
-                pred = model(img.numpy())[0]
+                tmp, valid_batch = pad_to_batch(img.numpy(), batch_size)
+                pred = model(tmp)[0][:valid_batch]
                 if use_x7:
                     idx = np.ascontiguousarray(pred[:, :, 5:6])
                     idx.dtype = np.uint16

@@ -73,13 +73,6 @@ python3 lynxi_model_build.py --model ${model_path} \
                                 --arch ${model_name}    \
                                 --post_mode 0
 
-# 编译非量化x7模式
-python3 lynxi_model_build.py --model ${model_path} \
-                                --variance 255 \
-                                --imgsz ${input_shape} ${input_shape}   \
-                                --arch ${model_name}    \
-                                --post_mode 1
-
 # 编译量化非x7模式
 # 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
 python3 lynxi_model_build.py --model ${model_path} \
@@ -90,15 +83,6 @@ python3 lynxi_model_build.py --model ${model_path} \
                                 --quant_images ../../../../../../dataset/COCO/quant_image/ \
                                 --post_mode 0
 
-# 编译量化x7模式
-# 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
-python3 lynxi_model_build.py --model ${model_path} \
-                                --variance 255 \
-                                --imgsz ${input_shape} ${input_shape}   \
-                                --arch ${model_name}    \
-                                --quant \
-                                --quant_images ../../../../../../dataset/COCO/quant_image/ \
-                                --post_mode 1
 ```
 
 编译完成之后生成物存放在`./runtime/Lyngor_vx.x.x_xxxxx`目录
@@ -152,24 +136,14 @@ python3 val.py --data ./yolor/data/coco.yaml \
 | yolor_csp_x                                | float32   | 1          | 0.693 | Pytorch   |  -   |
 | yolor_csp_x_pytorch_b1_h640_w640           | float16   | 1          | 0.693 | lyngor    |  10  |
 | yolor_csp_x_pytorch_b1_h640_w640_quant     | int8      | 1          | 0.678 | lyngor    |  13  |
-| yolor_csp_x_pytorch_b1_h640_w640_x7        | float16   | 1          | 0.688 | lyngor    |  12  |
-| yolor_csp_x_pytorch_b1_h640_w640_x7_quant  | int8      | 1          | 0.674 | lyngor    |  16  |
 | yolor-e6_pytorch_b1_h1280_w1280            | float16   | 1          | 0.737 | lyngor    |   1  |
 | yolor-e6_pytorch_b1_h1280_w1280_quant      | int8      | 1          | 0.720 | lyngor    |   1  |
-| yolor-e6_pytorch_b1_h1280_w1280_x7         | float16   | 1          | 0.731 | lyngor    |   1  |
-| yolor-e6_pytorch_b1_h1280_w1280_x7_quant   | int8      | 1          | 0.715 | lyngor    |   1  |
 | yolor-d6_pytorch_b1_h1280_w1280            | float16   | 1          | 0.742 | lyngor    |   1  |
 | yolor-d6_pytorch_b1_h1280_w1280_quant      | int8      | 1          | 0.728 | lyngor    |   1  |
-| yolor-d6_pytorch_b1_h1280_w1280_x7         | float16   | 1          | 0.735 | lyngor    |   1  |
-| yolor-d6_pytorch_b1_h1280_w1280_x7_quant   | int8      | 1          | 0.722 | lyngor    |   1  |
 | yolor-w6_pytorch_b1_h1280_w1280            | float16   | 1          | 0.728 | lyngor    |   2  |
 | yolor-w6_pytorch_b1_h1280_w1280_quant      | int8      | 1          | 0.709 | lyngor    |   2  |
-| yolor-w6_pytorch_b1_h1280_w1280_x7         | float16   | 1          | 0.721 | lyngor    |   2  |
-| yolor-w6_pytorch_b1_h1280_w1280_x7_quant   | int8      | 1          | 0.702 | lyngor    |   3  |
 | yolor-p6_pytorch_b1_h1280_w1280            | float16   | 1          | 0.716 | lyngor    |   2  |
 | yolor-p6_pytorch_b1_h1280_w1280_quant      | int8      | 1          | 0.701 | lyngor    |   3  |
-| yolor-p6_pytorch_b1_h1280_w1280_x7         | float16   | 1          | 0.709 | lyngor    |   2  |
-| yolor-p6_pytorch_b1_h1280_w1280_x7_quant   | int8      | 1          | 0.694 | lyngor    |   3  |
 
 
 ## 4. 免责声明

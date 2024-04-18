@@ -65,7 +65,7 @@ def load_model(cfg, imgsz, modelpath, outputpath):
     classes = load_coco_names(class_names)
 
     # placeholder for detector inputs
-    inputs = tf.placeholder(tf.float32, [1, imgsz[0], imgsz[1], 3], "inputs")
+    inputs = tf.placeholder(tf.float32, [None, imgsz[0], imgsz[1], 3], "inputs")
 
     with tf.variable_scope('detector'):
         detections = model(inputs, len(classes), data_format='NHWC')
@@ -153,4 +153,5 @@ if __name__ == '__main__':
         quant_wscale=opt.quant_wscale,
         inputs_dict=inputs_dict,
         qconf=qconf,
+        run_batch=opt.batch_size,
     )

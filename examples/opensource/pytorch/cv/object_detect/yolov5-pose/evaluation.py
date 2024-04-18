@@ -14,7 +14,7 @@ FILE = Path(__file__).resolve()
 PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
-from excuter import lynxiInfer
+from excuter import lynxiInfer, pad_to_batch
 
 ROOT = FILE.parents[0] / 'edgeai-yolov5'  # edgeai-yolov5 root directory
 if str(ROOT) not in sys.path:
@@ -104,6 +104,7 @@ def test(data,
             [[[[436., 615.]]], [[[739., 380.]]], [[[925., 792.]]]]], dtype=torch.float32)
         model = lynxiInfer(model_path=weights[0])
         use_lynxi = True
+        batch_size = model.batch_size
         gs = 64
 
         grids = []
@@ -189,10 +190,11 @@ def test(data,
             # Run model
             t = time_synchronized()
             if use_lynxi:
-                pred = model(img.numpy())
+                tmp_in, valid_batch = pad_to_batch(img, batch_size)
+                pred = model(tmp_in)
                 # pred = torch.from_numpy(pred)
                 if isinstance(pred, list) and len(pred) == 4:
-                    pred = [torch.from_numpy(x).float() for x in pred]
+                    pred = [torch.from_numpy(x[:valid_batch, ...]).float() for x in pred]
                     out = add_bbox_encoder(pred, grids, stride_list, anchors_grid)
 
                 img = img.permute(0, 3, 1, 2)

@@ -36,6 +36,8 @@ ln -sf ../../../../../../../dataset/PLATE/test datasets/test
 
 # 请保证当前目录在`Plate_recognition`
 # 请根据model_url下载原始模型，并把SegmenationFree-Inception.caffemodel放在./weights/SegmenationFree-Inception.caffemodel
+# 注意，本示例中把对输入的h w进行交换的操作通过添加permute加入了模型内部，相应修改可以参考./weights/SegmenationFree-Inception.prototxt
+# 从而使得输入变为[1, 3, 40, 160]
 
 ```
 

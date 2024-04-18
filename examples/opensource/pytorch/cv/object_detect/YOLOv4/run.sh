@@ -21,7 +21,7 @@ function Warr() {
 
 # compile model
 function Build_model() {
-    post_model=(0 1)
+    post_model=(0)
     model=$1
     input_shape=$2
     for post in ${post_model[@]}
@@ -29,6 +29,7 @@ function Build_model() {
         msg="start do model: ${model} without quant and post: ${post}"
         Info $msg
         python3 lynxi_model_build.py --model ${model} \
+                                     --batch_size ${batch_size} \
                                         --variance 255 \
                                         --imgsz ${input_shape} ${input_shape}   \
                                         --arch ${model_name}    \
@@ -52,6 +53,7 @@ function Build_model() {
                 msg="start do model: ${model} with quant and post: ${post}"
                 Info $msg
                 python3 lynxi_model_build.py --model ${model} \
+                                            --batch_size ${batch_size} \
                                             --variance 255 \
                                             --imgsz ${input_shape} ${input_shape}   \
                                             --quant \
@@ -92,7 +94,7 @@ function Run_compare() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path} | grep "${net_name}_pytorch" | grep -v "_x7")
+    model_names=$(ls ${model_path} | grep "${net_name}_pytorch_b${batch_size}" | grep -v "_x7")
 
     for name in ${model_names}
     do
@@ -137,7 +139,7 @@ function Run_val() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path} | grep "${net_name}_pytorch")
+    model_names=$(ls ${model_path} | grep "${net_name}_pytorch_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -174,7 +176,7 @@ function Run_perf() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path} | grep "${net_name}_pytorch")
+    model_names=$(ls ${model_path} | grep "${net_name}_pytorch_b${batch_size}")
 
     for name in ${model_names}
     do
@@ -271,14 +273,53 @@ function check_code() {
     fi
 }
 
-# 1. load config file
-while getopts ":f:" OPT;
+# 1. load config
+batch_list=(1 4)
+model_list=("yolov4-320" "yolov4-416" "yolov4-512" "yolov4-tiny"
+            "yolov4-csp" "yolov4-csp-swish" "yolov4-csp-x-swish")
+file_conf="./config/user.conf"
+
+function print_help()
+{
+    echo "================================================="
+    echo "$0 -b 1,4,7 -m modelname -f config.conf"
+    echo "-b batch_list(1,2,4)"
+    echo "-m model"
+    echo "-f config.conf"
+    echo "-h print_help"
+    echo "================================================="
+}
+
+while getopts "f:b:hm:" arg    #选项后面的冒号表示该选项需要参数
 do
-    case $OPT in
-        f) file_conf="$OPTARG";;
+    case $arg in
+        b)
+            batch_list_orig=$OPTARG
+            IFS=',' read -ra batch_list <<< "$batch_list_orig"
+            ;;
+        m)
+            model_list_orig=$OPTARG
+            IFS=',' read -ra model_list <<< "$model_list_orig"
+            ;;
+        f)
+            file_conf="$OPTARG"
+            ;;
+        h)
+            print_help
+            exit 0
+            ;;
+        ?)  #当有不认识的选项的时候arg为?
+            echo "unkonw argument"
+            print_help
+            exit 2
+            ;;
     esac
 done
+
 source $file_conf
+
+echo "Batch list: ${batch_list[@]}"
+echo "Model list: ${model_list[@]}"
 
 # 2. check config and evn
 check_dataset $dataset_url
@@ -303,7 +344,7 @@ model_list_dict["yolov4-csp"]="./weights/yolov4-csp.weights"
 model_list_dict["yolov4-csp-swish"]="./weights/yolov4-csp-swish.weights"
 model_list_dict["yolov4-csp-x-swish"]="./weights/yolov4-csp-x-swish.weights"
 
-for model_name in "${!model_list_dict[@]}";
+for model_name in "${model_list[@]}";
 do
     Info "start to do ${model_name}"
     runtime_model_path=${model_list_dict[$model_name]}
@@ -324,21 +365,29 @@ do
         model_shape=640
     fi
 
-    # 3. build model
-    Build_model $runtime_model_path $model_shape
+    for batch_size in ${batch_list[@]};
+    do
+        # 3. build model
+        Build_model $runtime_model_path $model_shape
 
-    # 4. model compare
-    Run_compare $runtime_model_path $model_shape $model_name
+        # 4. model compare
+        Run_compare $runtime_model_path $model_shape $model_name
 
-    # 5. model eva
-    if [ $have_dataset -ne 0 ]
-    then
-        Warr 'dataset not exit, so skip model eva'
-    else
-        Run_val $runtime_model_path $model_shape $model_name
-    fi
+        if [ -n $TEST_GOLDEN ] && [[ $TEST_GOLDEN -eq 1 ]]
+        then
+            Info "Test Golden mode, skip val"
+        else
+            # 5. model eva
+            if [ $have_dataset -ne 0 ]
+            then
+                Warr 'dataset not exit, so skip model eva'
+            else
+                Run_val $runtime_model_path $model_shape $model_name
+            fi
+        fi
 
-    # 6. perf model
-    Run_perf $model_name
+        # 6. perf model
+        Run_perf $model_name
+    done
 
 done

@@ -21,7 +21,7 @@ PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
-from excuter import lynxiInfer, torchInfer
+from excuter import lynxiInfer, torchInfer, pad_to_batch
 
 import torch.nn.functional as F
 
@@ -160,6 +160,7 @@ def run(
     else:
         process = process_mask  # faster
 
+    batch_size = 1
     # Initialize/load model and set device
     use_lynxi = False
     use_torch = False
@@ -167,6 +168,7 @@ def run(
     if 'Net_0' in weights[0]:
         use_lynxi = True
         model = lynxiInfer(weights[0], cover_type=False)
+        batch_size = model.batch_size
     elif 'torchscript' in weights[0]:
         use_lynxi = False
         model = torchInfer(weights[0])
@@ -186,7 +188,6 @@ def run(
     stride = 32
     imgsz = check_img_size(imgsz, s=stride)  # check image size
     nm = de_parallel(model).model.model[-1].nm if isinstance(model, SegmentationModel) else 32  # number of masks
-    batch_size = 1
 
     # Data
     data = check_dataset(data)  # check
@@ -241,9 +242,10 @@ def run(
         # Inference
         with dt[1]:
             if use_lynxi:
-                preds, protos = model(im_in.numpy())
-                preds = torch.from_numpy(preds)
-                protos = torch.from_numpy(protos)
+                tmp_in, valid_batch = pad_to_batch(im_in, batch_size)
+                preds, protos = model(tmp_in)
+                preds = torch.from_numpy(preds[:valid_batch])
+                protos = torch.from_numpy(protos[:valid_batch])
             else:
                 preds, protos = model(im_in)[:2]
 

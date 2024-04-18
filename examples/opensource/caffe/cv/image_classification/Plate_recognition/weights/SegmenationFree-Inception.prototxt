@@ -1,12 +1,24 @@
 input: "data"
 input_dim: 1
 input_dim: 3
-input_dim: 160
 input_dim: 40
+input_dim: 160
+layer {
+    bottom: "data"
+    top: "permute0"
+    name: "permute0"
+    type: "Permute"
+    permute_param {
+        order: 0
+        order: 1
+        order: 3
+        order: 2
+    }
+}
 layer {
   name: "conv0"
   type: "Convolution"
-  bottom: "data"
+  bottom: "permute0"
   top: "conv0"
   convolution_param {
     num_output: 32

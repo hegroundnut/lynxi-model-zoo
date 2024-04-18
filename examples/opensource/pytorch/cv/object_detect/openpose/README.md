@@ -18,9 +18,11 @@
 # 请先进入代码目录之后再进行后续操作
 # 该部分内容包含在run.sh中的check_code部分，如果想自己手动分步执行各个流程，请先手动执行打patch操作！！！
 # 首次执行之后，后面可跳过本步骤
+git clone https://github.com/Hzzone/pytorch-openpose.git
 # 切换到指定版本
 git checkout 5ee71dc10020403dc3def2bb68f9b77c40337ae2
 # 安装python依赖
+pip3 install torch==1.9.0 torchvision==0.10.0
 pip3 install -r requirements.txt
 ```
 
@@ -35,7 +37,7 @@ pip3 install -r requirements.txt
 # 为了方便使用，创建软连接
 # 请保证当前目录在`openpose`
 mkdir datasets
-ln -sf ../../../../../../../dataset/COCO/coco/ ./datasets/coco
+ln -sf ../../../../../../../dataset/COCO/coco datasets/coco
 
 # 如果需要查看模型量化之后精度和性能，请自行在/PROJECT_ROOT/dataset/COCO/目录下建立quant_image文件夹，并放入待量化的图片（简单验证可放入10-20张图片）
 # 请确保待量化图片放置于/PROJECT_ROOT/dataset/COCO/quant_image文件夹
@@ -45,7 +47,7 @@ ln -sf ../../../../../../../dataset/COCO/coco/ ./datasets/coco
 # 推荐将下载到的body_pose_model.pth放在${SAMPLE_ROOT}/weights目录，并修改后缀名为pt
 # 请保证当前目录在`openpose`
 mv ./weights/body_pose_model.pth ./weights/body_pose_model.pt
-
+mv ./weights/hand_pose_model.pth ./weights/hand_pose_model.pt
 ```
 
 ### 2.3 一键运行
@@ -60,7 +62,7 @@ bash run.sh -f ./config/user.conf
 ``` bash
 # ${model_path}指代2.2中根据model_url下载模型存放位置
 # 编译非量化模式
-python3 lynxi_model_build.py --model weights/body_pose_model.pt \
+python3 lynxi_model_build.py --model ${model_path} \
                              --imgsz 184 368  \
                              --mean 128 \
                              --variance 256 \
@@ -68,7 +70,7 @@ python3 lynxi_model_build.py --model weights/body_pose_model.pt \
 
 # 编译量化模式
 # 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
-python3 lynxi_model_build.py --model weights/body_pose_model.pt \
+python3 lynxi_model_build.py --model ${model_path} \
                              --imgsz 184 368  \
                              --mean 128 \
                              --variance 256 \
@@ -116,12 +118,16 @@ python3 val.py --model ${name} \
 ```
 
 ## 3. 数据总结
+以下是用lyngor1.15.0测试数据
  
-| Model           | Precision | BatchSize  | map50 | Framework | FPS  |
-| --------------- | --------- | ---------- | ----  | --------- | ---  |
-| openpose_body   | float32   | 1          | 0.283 | Pytorch   |  -   |
-| openpose_body   | float16   | 1          | 0.283 | lyngor    | 49   |
-| openpose_body   | int8      | 1          | 0.174 | lyngor    | 108  |
+| Model           | shape    | Precision | BatchSize  | map50  | Framework | FPS  |
+| --------------- | -------- | --------- | ---------- | ------ | --------- | ---  |
+| openpose_body   | 368x184  | float32   | 1          | 0.503  | Pytorch   |  -   |
+| openpose_body   | 368x184  | float16   | 1          | 0.503  | lyngor    | 54   |
+| openpose_body   | 368x184  | int8      | 1          | 0.277  | lyngor    | 109  |
+| openpose_hand   | 368x184  | float32   | 1          | --     | Pytorch   |  -   |   
+| openpose_hand   | 368x184  | float16   | 1          | --     | lyngor    | 76   |   
+| openpose_hand   | 368x184  | int8      | 1          | --     | lyngor    | 152  |    
 
 ## 4. 免责声明
 

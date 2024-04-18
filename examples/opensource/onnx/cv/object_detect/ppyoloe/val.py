@@ -25,7 +25,7 @@ PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
-from excuter import lynxiInfer, onnxInfer
+from excuter import lynxiInfer, onnxInfer, pad_to_batch
 
 class PPyoloe_val:
     def __init__(self, 
@@ -45,7 +45,6 @@ class PPyoloe_val:
         
         self.mean = mean
         self.std = std
-        reader_kwargs = {'sample_transforms': [{'Decode': {}}, {'Resize': {'target_size': imgsz, 'keep_ratio': False, 'interp': 2}}, {'NormalizeImage': {'mean': mean, 'std': std, 'norm_type': 'none'}}, {'Permute': {}}], 'batch_size': batch_size, 'num_classes': 80}
 
         self.model = None
         if 'Net_0' in model_path:
@@ -53,11 +52,15 @@ class PPyoloe_val:
             self.use_apu = True
             self.use_onnx = False
             self.multi_input = False
+            batch_size = self.model.batch_size
         elif '.onnx' in model_path:
             self.model = onnxInfer(model_path=model_path)
             self.use_onnx = True
             self.use_apu = False
             self.multi_input = len(self.model.input) != 1
+
+        self.batch_size = batch_size
+        reader_kwargs = {'sample_transforms': [{'Decode': {}}, {'Resize': {'target_size': imgsz, 'keep_ratio': False, 'interp': 2}}, {'NormalizeImage': {'mean': mean, 'std': std, 'norm_type': 'none'}}, {'Permute': {}}], 'batch_size': batch_size, 'num_classes': 80}
 
         self.dataset = COCODataSet(
                             dataset_dir=dataset_dir,
@@ -129,7 +132,9 @@ class PPyoloe_val:
                 im_input = (data['image'].numpy() * std + mean) * 255.0
                 im_input = im_input.astype(np.uint8)
                 im_input = im_input.transpose((0, 2, 3, 1))
+                im_input, valid_batch = pad_to_batch(im_input, self.batch_size)
             if self.use_onnx:
+                valid_batch = 1
                 if not self.multi_input:
                     im_input = data['image'].numpy()
                 else:
@@ -140,10 +145,10 @@ class PPyoloe_val:
             preds = self.model(im_input)
 
             if self.multi_input:
-                output = preds[0]
+                output = preds[0][:valid_batch]
                 num_det = preds[1][0]
             else:
-                preds = preds[0]
+                preds = preds[0][:valid_batch]
                 output, num_det = self.postprocess_paddle(preds, scale_factor)
 
             if output is None:

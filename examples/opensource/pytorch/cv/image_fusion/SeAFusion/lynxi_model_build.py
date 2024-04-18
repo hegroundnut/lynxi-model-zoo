@@ -72,16 +72,8 @@ if __name__ == '__main__':
     model.load_state_dict(torch.load(opt.model, map_location=torch.device('cpu')))
     model.eval()
 
-    # save torchscript model
-    save_name = opt.model.replace('pth', 'torchscript')
-    # torchscript模型未保存时保存一次
-
     input_dict = {'image_vis': [1, 1, opt.imgsz[0], opt.imgsz[1]],
                   'image_ir': [1, 1, opt.imgsz[0], opt.imgsz[1]]}
-    if not Path(save_name).exists():
-        input = torch.ones(1, 1, opt.imgsz[0], opt.imgsz[1])
-        trace = torch.jit.trace(model, (input, torch.ones(1, 1, opt.imgsz[0], opt.imgsz[1])), strict=False)
-        trace.save(save_name)
 
     build_model(
         model,
@@ -104,4 +96,5 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         inputs_dict=input_dict,
+        run_batch=opt.batch_size,
     )

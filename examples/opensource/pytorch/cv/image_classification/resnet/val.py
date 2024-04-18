@@ -6,8 +6,10 @@ FILE = Path(__file__).resolve()
 PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
-from excuter import lynxiInfer, torchInfer
+from excuter import lynxiInfer
 from ILSVRC_evalute import run_val
+
+from lynxi_model_build import resnet_softmax
 
 def parser_args():
     parser = argparse.ArgumentParser()
@@ -23,14 +25,19 @@ if __name__ == '__main__':
     args = parser_args()
 
     infer_model = None
-    if '.pt' in args.model or '.pth' in args.model or 'torchscript' in args.model:
-        infer_model = torchInfer(args.model)
+    if '.pt' in args.model or '.pth' in args.model:
         name = str(Path(args.model).stem)
+        infer_model = resnet_softmax(args.model, arch=name)
+        infer_model.eval()
         use_normal = True
+        return_pt = True
+        batch_size = 1
     elif 'Net_0' in args.model:
         infer_model = lynxiInfer(args.model, args.device)
         name = str(Path(args.model).parents[0])
         use_normal = False
+        return_pt = False
+        batch_size = infer_model.batch_size
 
     if len(args.mean) == 1:
         args.mean = (args.mean[0], args.mean[0], args.mean[0])
@@ -38,5 +45,5 @@ if __name__ == '__main__':
         args.variance = (args.variance[0], args.variance[0], args.variance[0])
 
     val_list = str(Path(args.dataset_root).parents[0] / 'list_val.txt')
-    top1, top5 = run_val(infer_model, args.dataset_root, val_txt=val_list, use_normal=use_normal, mean=args.mean, variance=args.variance, swap_rb=True)
-    print('{}: top1: {}, top5: {}'.format(name, top1, top5))
+    top1, top5 = run_val(infer_model, args.dataset_root, val_txt=val_list, use_normal=use_normal, mean=args.mean, variance=args.variance, swap_rb=True, batch_size=batch_size, return_pt=return_pt)
+    print('run_val  {}: top1: {}, top5: {}'.format(name, top1, top5))

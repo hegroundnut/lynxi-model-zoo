@@ -81,14 +81,6 @@ if __name__ == '__main__':
 
     model, model_name = load_model(opt.model, opt.dataset, opt.backbone, opt.use_id)
 
-    # save torchscript model
-    save_name = opt.model.replace('pt', 'torchscript')
-    # torchscript模型未保存时保存一次
-    if not Path(save_name).exists():
-        input = torch.ones(1, 3, opt.imgsz[0], opt.imgsz[1])
-        trace = torch.jit.trace(model, input, strict=False)
-        trace.save(save_name)
-
     ### 生成物路径
     model_name = model_name + '_' + opt.dataset
 
@@ -129,4 +121,5 @@ if __name__ == '__main__':
         quant=opt.quant,
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
+        run_batch=opt.batch_size,
     )

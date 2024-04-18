@@ -280,37 +280,54 @@ function check_code() {
     fi
 }
 
-# 默认的 batch_list
-default_batch_list=(1 4)
+# 1. load config
+batch_list=(1 4)
+model_list=("yolov5s_face")
+file_conf="./config/user.conf"
 
-# 1. load config file
-while [[ $# -gt 0 ]]; do
-    if [ "$1" = "-f" ]; then
-        file_conf=$2
-        shift 2
-    elif [ "$1" = "-b" ]; then
-        shift
-        batch_list=()
-        while [[ $1 != -* && ! -z $1 ]]; do
-            batch_list+=($1)
-            shift
-        done
-    else
-        echo "Invalid option: $1"
-        exit 1
-    fi
+function print_help()
+{
+    echo "================================================="
+    echo "$0 -b 1,4,7 -m modelname -f config.conf"
+    echo "-b batch_list(1,2,4)"
+    echo "-m model"
+    echo "-f config.conf"
+    echo "-h print_help"
+    echo "================================================="
+}
+
+while getopts "f:b:hm:" arg    #选项后面的冒号表示该选项需要参数
+do
+    case $arg in
+        b)
+            batch_list_orig=$OPTARG
+            IFS=',' read -ra batch_list <<< "$batch_list_orig"
+            ;;
+        m)
+            model_list_orig=$OPTARG
+            IFS=',' read -ra model_list <<< "$model_list_orig"
+            ;;
+        f)
+            file_conf="$OPTARG"
+            ;;
+        h)
+            print_help
+            exit 0
+            ;;
+        ?)  #当有不认识的选项的时候arg为?
+            echo "unkonw argument"
+            print_help
+            exit 2
+            ;;
+    esac
 done
 
-# 如果 batch_list 数组为空，则使用默认值
-if [ ${#batch_list[@]} -eq 0 ]; then
-    batch_list=("${default_batch_list[@]}")
-fi
 source $file_conf
 
 echo "Batch list: ${batch_list[@]}"
+echo "Model list: ${model_list[@]}"
 
 # 2. check config and evn
-check_model $model_url
 check_dataset $dataset_url
 have_dataset=$?
 
@@ -320,24 +337,42 @@ then
     Error 'yolov5-face code check failed'
 fi
 
-for batch_size in ${batch_list[@]};
+# 存储多个模型信息
+declare -A model_list_dict
+
+model_list_dict["yolov5s_face"]="./weights/yolov5s_face.pt"
+
+for model_name in "${model_list[@]}";
 do
+    Info "start to do ${model_name}"
+    runtime_model_path=${model_list_dict[$model_name]}
 
-    # 3. build model
-    Build_model $runtime_model_path
+    check_model $model_url
 
-    # 4. model compare
-    Run_compare $runtime_model_path
+    for batch_size in ${batch_list[@]};
+    do
 
-    evaluate_path=${runtime_code_path}'/widerface_evaluate/'
-    # 5. model val
-    if [[ ${have_dataset} -ne 0 || ${batch_size} -ne 1 ]]
-    then
-        Warr "NO dataset or batch size != 1, skip model val"
-    else
-        Run_val $runtime_model_path $runtime_dataset_root $evaluate_path
-    fi
+        # 3. build model
+        Build_model $runtime_model_path
 
-    # 5. perf model
-    Run_perf
+        # 4. model compare
+        Run_compare $runtime_model_path
+
+        evaluate_path=${runtime_code_path}'/widerface_evaluate/'
+        if [ -n $TEST_GOLDEN ] && [[ $TEST_GOLDEN -eq 1 ]]
+        then
+            Info "Test Golden mode, skip val"
+        else
+            # 5. model val
+            if [[ ${have_dataset} -ne 0 || ${batch_size} -ne 1 ]]
+            then
+                Warr "NO dataset or batch size != 1, skip model val"
+            else
+                Run_val $runtime_model_path $runtime_dataset_root $evaluate_path
+            fi
+        fi
+
+        # 5. perf model
+        Run_perf
+    done
 done
