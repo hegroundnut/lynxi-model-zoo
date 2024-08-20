@@ -31,13 +31,11 @@ def build_model(
         quant_wscale="max_c",
         **kwargs,
         ):
-
-    version = -1 if "version" not in kwargs.keys() else kwargs["version"]
-    run_batch = 1 if "run_batch" not in kwargs.keys() else kwargs["run_batch"]
     
     inputs_dict = None
     if "inputs_dict" in kwargs.keys():
         inputs_dict = kwargs["inputs_dict"]
+        kwargs.pop("inputs_dict")
     else:
         input_shapes = None
         if len(imgsz) == 2:
@@ -52,6 +50,7 @@ def build_model(
     if "qconf" in kwargs.keys():
         qconf = kwargs["qconf"]
         use_kwargs_qconf = qconf is not None
+        kwargs.pop("qconf")
     if quant and qconf is None:
         dataset = []
         jpgs = []
@@ -87,9 +86,9 @@ def build_model(
     # 步骤b：通过lyn.Builder对算子图进行编译，得到推理引擎（既新模型）
     offline_builder = lyn.Builder(target='apu')
     if quant:
-        offline_builder.build(mod.graph, mod.params, out_path=output_path, build_mode=build_mode, opt_level=opt_level, post_mode=post_mode, qconf=qconf, version=version, run_batch=run_batch)
+        offline_builder.build(mod.graph, mod.params, out_path=output_path, build_mode=build_mode, opt_level=opt_level, post_mode=post_mode, qconf=qconf, **kwargs)
     else:
-        offline_builder.build(mod.graph, mod.params, out_path=output_path, build_mode=build_mode, post_mode=post_mode, opt_level=opt_level, version=version, run_batch=run_batch)
+        offline_builder.build(mod.graph, mod.params, out_path=output_path, build_mode=build_mode, post_mode=post_mode, opt_level=opt_level, **kwargs)
     print("###[lynbuild] model build end! output_path is:", output_path)
     return output_path
 

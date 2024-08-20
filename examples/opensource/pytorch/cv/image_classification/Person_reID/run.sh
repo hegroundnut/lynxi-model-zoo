@@ -169,14 +169,22 @@ function check_model() {
 
 function check_dataset() {
     source_file=$1
-    if [ -f ${runtime_dataset_root%/*}'/query/0001_c1s1_001051_00.jpg' ]
+    if [ -f ${runtime_dataset_root}'/query/0001/0001_c1s1_001051_00.jpg' ]
     then
-        Info 'Market dataset exits'
-        python3 Person_reID_baseline_pytorch/prepare.py --dataset_path ${runtime_dataset_root%/*}
+        Info 'Market dataset exits and prepare done'
         return 0
     else
-        Warr "pls download dataset from ${source_file} and put to ./datasets/ and execute prepare.py"
-        return 1
+        tmp_dataset_root=${runtime_dataset_root%/*}
+        if [ -f ${tmp_dataset_root}'/query/0001_c1s1_001051_00.jpg' ]
+        then
+            Info 'Market dataset exits, start to prepare dataset'
+            python3 Person_reID_baseline_pytorch/prepare.py --dataset_path ${tmp_dataset_root}
+            Info 'prepare dataset done'
+            return 0
+        else
+            Warr "pls download dataset from ${source_file} and put to ./datasets/ and execute prepare.py"
+            return 1
+        fi
     fi
 }
 

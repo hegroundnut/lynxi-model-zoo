@@ -2,7 +2,7 @@
 
 ### 简介
 
-这是来自torchvision实现ResNet-18，ResNet-34，ResNet-50。详情请阅读以下论文：
+这是来自torchvision实现ResNet-18，ResNet-34，ResNet-50，ResNet-101，ResNet-152。详情请阅读以下论文：
 - [Deep Residual Learning for Image Recognition](http://arxiv.org/abs/1512.03385)
 
 ## 1. 环境搭建
@@ -30,6 +30,8 @@ cd ./lynxi-model-zoo/examples/opensource/pytorch/cv/image_classification/resnet/
 mv resnet18-f37072fd.pth resnet18.pth
 mv resnet34-b627a593.pth resnet34.pth
 mv resnet50-0676ba61.pth resnet50.pth
+mv resnet101-63fe2227.pth resnet101.pth
+mv resnet152-394f9c45.pth resnet152.pth
 ```
 
 ``` bash
@@ -58,7 +60,7 @@ bash run.sh -f ./config/user.conf
 ``` bash
 # 非量化编译
 # model表示待编译的pytorch模型
-# arch表示网络结构名称，这里可以是{resnet18, resnet34, resnet50}
+# arch表示网络结构名称，这里可以是{resnet18, resnet34, resnet50, resnet101, resnet152}
 python3 lynxi_model_build.py --model ${model} \
                                 --arch ${arch} \
                                 --mean 123.675 116.28 103.53 \
@@ -69,7 +71,7 @@ python3 lynxi_model_build.py --model ${model} \
 # 量化编译
 # 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
 # model表示待编译的pytorch模型
-# arch表示网络结构名称，这里可以是{resnet18, resnet34, resnet50}
+# arch表示网络结构名称，这里可以是{resnet18, resnet34, resnet50, resnet101, resnet152}
 python3 lynxi_model_build.py --model ${model} \
                                 --arch ${arch} \
                                 --mean 123.675 116.28 103.53 \
@@ -116,6 +118,7 @@ python3 val.py --model ${name} \
 | resnet34     | float32   | 1          | 0.72782  | 0.91118  | Pytorch   |  -   |
 | resnet50     | float32   | 1          | 0.75358  | 0.92516  | Pytorch   |  -   |
 | resnet101    | float32   | 1          | 0.76842  | 0.93436  | Pytorch   |  -   |
+| resnet152    | float32   | 1          | 0.77858  | 0.93834  | Pytorch   |  -   |
 | resnet18     | float16   | 1          | 0.68942  | 0.88756  | lyngor    | 445  |
 | resnet18     | int8      | 1          | 0.68748  | 0.88616  | lyngor    | 1165 |
 | resnet34     | float16   | 1          | 0.72804  | 0.91112  | lyngor    | 224  |
@@ -124,6 +127,8 @@ python3 val.py --model ${name} \
 | resnet50     | int8      | 1          | 0.75186  | 0.9245   | lyngor    | 369  |
 | resnet101    | float16   | 1          | 0.76832  | 0.93436  | lyngor    | 104  |
 | resnet101    | int8      | 1          | 0.76844  | 0.9341   | lyngor    | 199  |
+| resnet152    | float16   | 1          | 0.77854  | 0.93838  | lyngor    | 84   |
+| resnet152    | int8      | 1          | 0.77764  | 0.9378   | lyngor    | 163  |
 
 ## 4. 免责声明
 

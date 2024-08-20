@@ -258,6 +258,7 @@ function check_code() {
 # 1. load config
 batch_list=(1 4)
 model_list=("resnet50_nfc_market")
+file_conf="./config/user.conf"
 
 function print_help()
 {
@@ -270,7 +271,7 @@ function print_help()
     echo "================================================="
 }
 
-while getopts "fb:hm:" arg    #选项后面的冒号表示该选项需要参数
+while getopts "f:b:hm:" arg    #选项后面的冒号表示该选项需要参数
 do
     case $arg in
         b)

@@ -213,7 +213,8 @@ function check_dataset() {
 
 # 1. load config
 batch_list=(1 4)
-model_list=("resnet18" "resnet34" "resnet50")
+model_list=("resnet18" "resnet34" "resnet50"  "resnet101" "resnet152")
+file_conf="./config/user.conf"
 
 function print_help()
 {
@@ -226,7 +227,7 @@ function print_help()
     echo "================================================="
 }
 
-while getopts "fb:hm:" arg    #选项后面的冒号表示该选项需要参数
+while getopts "f:b:hm:" arg    #选项后面的冒号表示该选项需要参数
 do
     case $arg in
         b)
@@ -265,8 +266,8 @@ declare -A model_list_dict
 model_list_dict["resnet18"]="./weights/resnet18.pth"
 model_list_dict["resnet34"]="./weights/resnet34.pth"
 model_list_dict["resnet50"]="./weights/resnet50.pth"
-# model_list_dict["resnet101"]="./weights/resnet101.pth"
-# model_list_dict["resnet152"]="./weights/resnet152.pth"
+model_list_dict["resnet101"]="./weights/resnet101.pth"
+model_list_dict["resnet152"]="./weights/resnet152.pth"
 # model_list_dict["resnext50_32x4d"]="./weights/resnext50_32x4d.pth"
 # model_list_dict["resnext101_32x8d"]="./weights/resnext101_32x8d.pth"
 # model_list_dict["wide_resnet50_2"]="./weights/wide_resnet50_2.pth"
