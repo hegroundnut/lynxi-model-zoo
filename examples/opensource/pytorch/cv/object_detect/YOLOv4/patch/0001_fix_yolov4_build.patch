@@ -1,0 +1,305 @@
+From 188ca1a5d527aef6ddece5baa4b8535bdbf417b8 Mon Sep 17 00:00:00 2001
+From: lynxi <lynxi@lynxi.com>
+Date: Thu, 23 Nov 2023 14:41:29 +0800
+Subject: [PATCH 1/3] fix_build_error
+
+---
+ models/models.py      | 37 +++++++++++++++++++++++--------------
+ utils/datasets.py     |  2 +-
+ utils/general.py      | 13 +++++++++----
+ utils/parse_config.py |  4 +++-
+ 4 files changed, 36 insertions(+), 20 deletions(-)
+
+diff --git a/models/models.py b/models/models.py
+index 8b3bd2c..7b2825f 100644
+--- a/models/models.py
++++ b/models/models.py
+@@ -270,7 +270,7 @@ class YOLOLayer(nn.Module):
+         self.no = nc + 5  # number of outputs (85)
+         self.nx, self.ny, self.ng = 0, 0, 0  # initialize number of x, y gridpoints
+         self.anchor_vec = self.anchors / self.stride
+-        self.anchor_wh = self.anchor_vec.view(1, self.na, 1, 1, 2)
++        self.anchor_wh = self.anchor_vec.view(1, self.na, 1, 2)
+ 
+         if ONNX_EXPORT:
+             self.training = False
+@@ -283,7 +283,7 @@ class YOLOLayer(nn.Module):
+         # build xy offsets
+         if not self.training:
+             yv, xv = torch.meshgrid([torch.arange(self.ny, device=device), torch.arange(self.nx, device=device)])
+-            self.grid = torch.stack((xv, yv), 2).view((1, 1, self.ny, self.nx, 2)).float()
++            self.grid = torch.stack((xv, yv), 2).view((1, 1, self.ny * self.nx, 2)).float()
+ 
+         if self.anchor_vec.device != device:
+             self.anchor_vec = self.anchor_vec.to(device)
+@@ -318,8 +318,8 @@ class YOLOLayer(nn.Module):
+                 self.create_grids((nx, ny), p.device)
+ 
+         # p.view(bs, 255, 13, 13) -- > (bs, 3, 13, 13, 85)  # (bs, anchors, grid, grid, classes + xywh)
+-        p = p.view(bs, self.na, self.no, self.ny, self.nx).permute(0, 1, 3, 4, 2).contiguous()  # prediction
+-
++        #p = p.view(bs, self.na, self.no, self.ny, self.nx).permute(0, 1, 3, 4, 2).contiguous()  # prediction
++        p = p.view(bs , self.na, self.no, self.ny * self.nx).permute(0, 1, 3, 2).contiguous()  # prediction
+         if self.training:
+             return p
+ 
+@@ -338,16 +338,24 @@ class YOLOLayer(nn.Module):
+             return p_cls, xy * ng, wh
+ 
+         else:  # inference
++            # io = p.sigmoid()
++            # io[..., :2] = (io[..., :2] * 2. - 0.5 + self.grid)
++            # io[..., 2:4] = (io[..., 2:4] * 2) ** 2 * self.anchor_wh
++            # io[..., :4] *= self.stride
++            # #io = p.clone()  # inference output
++            # #io[..., :2] = torch.sigmoid(io[..., :2]) + self.grid  # xy
++            # #io[..., 2:4] = torch.exp(io[..., 2:4]) * self.anchor_wh  # wh yolo method
++            # #io[..., :4] *= self.stride
++            # #torch.sigmoid_(io[..., 4:])
++            # return io.view(bs, -1, self.no), p  # view [1, 3, 13, 13, 85] as [1, 507, 85]
++        
+             io = p.sigmoid()
+-            io[..., :2] = (io[..., :2] * 2. - 0.5 + self.grid)
+-            io[..., 2:4] = (io[..., 2:4] * 2) ** 2 * self.anchor_wh
+-            io[..., :4] *= self.stride
+-            #io = p.clone()  # inference output
+-            #io[..., :2] = torch.sigmoid(io[..., :2]) + self.grid  # xy
+-            #io[..., 2:4] = torch.exp(io[..., 2:4]) * self.anchor_wh  # wh yolo method
+-            #io[..., :4] *= self.stride
+-            #torch.sigmoid_(io[..., 4:])
+-            return io.view(bs, -1, self.no), p  # view [1, 3, 13, 13, 85] as [1, 507, 85]
++            # import pdb; pdb.set_trace()
++            xy = (io[..., :2] * 2 - 0.5 + self.grid) * self.stride
++            wh = (io[..., 2:4] * 2) ** 2 * self.anchor_wh * self.stride
++
++            io_cat = torch.cat([xy, wh, io[..., 4:]], dim=-1)
++            return io_cat.view(bs, -1, self.no), p
+ 
+ 
+ class JDELayer(nn.Module):
+@@ -541,7 +549,8 @@ class Darknet(nn.Module):
+                 x[1][..., 0] = img_size[1] - x[1][..., 0]  # flip lr
+                 x[2][..., :4] /= s[1]  # scale
+                 x = torch.cat(x, 1)
+-            return x, p
++            # return x, p
++            return x
+ 
+     def fuse(self):
+         # Fuse Conv2d + BatchNorm2d layers throughout model
+diff --git a/utils/datasets.py b/utils/datasets.py
+index d104af1..6b66894 100644
+--- a/utils/datasets.py
++++ b/utils/datasets.py
+@@ -205,7 +205,7 @@ class LoadImages:  # for inference
+             print('image %g/%g %s: ' % (self.count, self.nf, path), end='')
+ 
+         # Padded resize
+-        img = letterbox(img0, new_shape=self.img_size, auto_size=self.auto_size)[0]
++        img = letterbox(img0, new_shape=self.img_size, auto=False, auto_size=self.auto_size)[0]
+ 
+         # Convert
+         img = img[:, :, ::-1].transpose(2, 0, 1)  # BGR to RGB, to 3x416x416
+diff --git a/utils/general.py b/utils/general.py
+index 0585f28..fa8ea29 100644
+--- a/utils/general.py
++++ b/utils/general.py
+@@ -277,7 +277,7 @@ def wh_iou(wh1, wh2):
+     return inter / (wh1.prod(2) + wh2.prod(2) - inter)  # iou = inter / (area1 + area2 - inter)
+ 
+ 
+-def non_max_suppression(prediction, conf_thres=0.1, iou_thres=0.6, merge=False, classes=None, agnostic=False):
++def non_max_suppression(prediction, conf_thres=0.1, iou_thres=0.6, merge=False, classes=None, agnostic=False, use_x7=False):
+     """Performs Non-Maximum Suppression (NMS) on inference results
+     Returns:
+          detections with shape: nx6 (x1, y1, x2, y2, conf, cls)
+@@ -305,17 +305,22 @@ def non_max_suppression(prediction, conf_thres=0.1, iou_thres=0.6, merge=False,
+             continue
+ 
+         # Compute conf
+-        x[:, 5:] *= x[:, 4:5]  # conf = obj_conf * cls_conf
++        index = 6 if use_x7 else 5
++        x[:, index:] *= x[:, 4:5]  # conf = obj_conf * cls_conf
+ 
+         # Box (center x, center y, width, height) to (x1, y1, x2, y2)
+         box = xywh2xyxy(x[:, :4])
+ 
+         # Detections matrix nx6 (xyxy, conf, cls)
+-        if multi_label:
++        if multi_label and not use_x7:
+             i, j = (x[:, 5:] > conf_thres).nonzero(as_tuple=False).T
+             x = torch.cat((box[i], x[i, j + 5, None], j[:, None].float()), 1)
+         else:  # best class only
+-            conf, j = x[:, 5:].max(1, keepdim=True)
++            if use_x7:
++                conf = x[:, 6:7]
++                j    = x[:, 5:6]
++            else:
++                conf, j = x[:, 5:].max(1, keepdim=True)
+             x = torch.cat((box, conf, j.float()), 1)[conf.view(-1) > conf_thres]
+ 
+         # Filter by class
+diff --git a/utils/parse_config.py b/utils/parse_config.py
+index d6cbfdd..c6216b6 100644
+--- a/utils/parse_config.py
++++ b/utils/parse_config.py
+@@ -41,7 +41,9 @@ def parse_model_cfg(path):
+     supported = ['type', 'batch_normalize', 'filters', 'size', 'stride', 'pad', 'activation', 'layers', 'groups',
+                  'from', 'mask', 'anchors', 'classes', 'num', 'jitter', 'ignore_thresh', 'truth_thresh', 'random',
+                  'stride_x', 'stride_y', 'weights_type', 'weights_normalization', 'scale_x_y', 'beta_nms', 'nms_kind',
+-                 'iou_loss', 'iou_normalizer', 'cls_normalizer', 'iou_thresh', 'atoms', 'na', 'nc']
++                 'iou_loss', 'iou_normalizer', 'cls_normalizer', 'iou_thresh', 'atoms', 'na', 'nc',
++                 'stopbackward',
++                 'objectness_smooth', 'resize', 'obj_normalizer', 'new_coords', 'max_delta']
+ 
+     f = []  # fields
+     for x in mdefs[1:]:
+-- 
+2.17.1
+
+From f1b5eca13c8dd42124b49bfa5a2b40d172af38e4 Mon Sep 17 00:00:00 2001
+From: "lynxi" <lynxi@lynxi.com>
+Date: Wed, 29 Nov 2023 15:32:07 +0800
+Subject: [PATCH 2/3] fix_yolov4_tiny_route
+
+---
+ models/models.py      | 14 +++++++++++---
+ utils/layers.py       |  8 ++++++++
+ utils/parse_config.py |  2 +-
+ 3 files changed, 20 insertions(+), 4 deletions(-)
+
+diff --git a/models/models.py b/models/models.py
+index 7b2825f..1adc4cb 100644
+--- a/models/models.py
++++ b/models/models.py
+@@ -151,9 +151,17 @@ def create_modules(module_defs, img_size, cfg):
+ 
+         elif mdef['type'] == 'route':  # nn.Sequential() placeholder for 'route' layer
+             layers = mdef['layers']
+-            filters = sum([output_filters[l + 1 if l > 0 else l] for l in layers])
++            route_groups = mdef['groups'] if 'groups' in mdef else 1
++            route_group_id = mdef['group_id'] if 'group_id' in mdef else None
++            filters = sum([output_filters[l + 1 if l > 0 else l] for l in layers]) // route_groups
+             routs.extend([i + l if l < 0 else l for l in layers])
+-            modules = FeatureConcat(layers=layers)
++            if route_group_id is None:
++                modules = FeatureConcat(layers=layers)
++            else:
++                if route_group_id == 0:
++                    modules = FeatureConcat_l(layers=layers)
++                elif route_group_id == 1:
++                    modules = FeatureConcat_r(layers=layers)
+ 
+         elif mdef['type'] == 'route2':  # nn.Sequential() placeholder for 'route' layer
+             layers = mdef['layers']
+@@ -515,7 +523,7 @@ class Darknet(nn.Module):
+         for i, module in enumerate(self.module_list):
+             name = module.__class__.__name__
+             #print(name)
+-            if name in ['WeightedFeatureFusion', 'FeatureConcat', 'FeatureConcat2', 'FeatureConcat3', 'FeatureConcat_l', 'ScaleChannel', 'ScaleSpatial']:  # sum, concat
++            if name in ['WeightedFeatureFusion', 'FeatureConcat', 'FeatureConcat2', 'FeatureConcat3', 'FeatureConcat_l', 'FeatureConcat_r', 'ScaleChannel', 'ScaleSpatial']:  # sum, concat
+                 if verbose:
+                     l = [i - 1] + module.layers  # layers
+                     sh = [list(x.shape)] + [list(out[i].shape) for i in module.layers]  # shapes
+diff --git a/utils/layers.py b/utils/layers.py
+index 1d46a18..f014532 100644
+--- a/utils/layers.py
++++ b/utils/layers.py
+@@ -80,6 +80,14 @@ class FeatureConcat_l(nn.Module):
+     def forward(self, x, outputs):
+         return torch.cat([outputs[i][:,:outputs[i].shape[1]//2,:,:] for i in self.layers], 1) if self.multiple else outputs[self.layers[0]][:,:outputs[self.layers[0]].shape[1]//2,:,:]
+ 
++class FeatureConcat_r(nn.Module):
++    def __init__(self, layers):
++        super(FeatureConcat_r, self).__init__()
++        self.layers = layers  # layer indices
++        self.multiple = len(layers) > 1  # multiple layers flag
++
++    def forward(self, x, outputs):
++        return torch.cat([outputs[i][:,outputs[i].shape[1]//2:,:,:] for i in self.layers], 1) if self.multiple else outputs[self.layers[0]][:,outputs[self.layers[0]].shape[1]//2:,:,:]
+ 
+ class WeightedFeatureFusion(nn.Module):  # weighted sum of 2 or more layers https://arxiv.org/abs/1911.09070
+     def __init__(self, layers, weight=False):
+diff --git a/utils/parse_config.py b/utils/parse_config.py
+index c6216b6..db649c1 100644
+--- a/utils/parse_config.py
++++ b/utils/parse_config.py
+@@ -38,7 +38,7 @@ def parse_model_cfg(path):
+                     mdefs[-1][key] = val  # return string
+ 
+     # Check all fields are supported
+-    supported = ['type', 'batch_normalize', 'filters', 'size', 'stride', 'pad', 'activation', 'layers', 'groups',
++    supported = ['type', 'batch_normalize', 'filters', 'size', 'stride', 'pad', 'activation', 'layers', 'groups', 'group_id',
+                  'from', 'mask', 'anchors', 'classes', 'num', 'jitter', 'ignore_thresh', 'truth_thresh', 'random',
+                  'stride_x', 'stride_y', 'weights_type', 'weights_normalization', 'scale_x_y', 'beta_nms', 'nms_kind',
+                  'iou_loss', 'iou_normalizer', 'cls_normalizer', 'iou_thresh', 'atoms', 'na', 'nc',
+-- 
+2.17.1
+
+From 387359bab34c30efc14fbcd5d4d508ba41284cbd Mon Sep 17 00:00:00 2001
+From: "lynxi" <lynxi@lynxi.com>
+Date: Thu, 30 Nov 2023 18:46:33 +0800
+Subject: [PATCH 3/3] fix_yolov4_csp_swish
+
+---
+ models/models.py | 18 ++++++++++++++----
+ 1 file changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/models/models.py b/models/models.py
+index 1adc4cb..17bab4d 100644
+--- a/models/models.py
++++ b/models/models.py
+@@ -195,6 +195,12 @@ def create_modules(module_defs, img_size, cfg):
+             modules.add_module('Reorg', Reorg())
+ 
+         elif mdef['type'] == 'yolo':
++            # for get use_sigmoid
++            use_sigmoid = False
++            last_conv = module_defs[i-1]
++            if last_conv['type'] == 'convolutional' and last_conv['activation'] == 'linear':
++                use_sigmoid = True
++
+             yolo_index += 1
+             stride = [8, 16, 32, 64, 128]  # P3, P4, P5, P6, P7 strides
+             if any(x in cfg for x in ['yolov4-tiny', 'fpn', 'yolov3']):  # P5, P4, P3 strides
+@@ -205,7 +211,8 @@ def create_modules(module_defs, img_size, cfg):
+                                 img_size=img_size,  # (416, 416)
+                                 yolo_index=yolo_index,  # 0, 1, 2...
+                                 layers=layers,  # output layers
+-                                stride=stride[yolo_index])
++                                stride=stride[yolo_index],
++                                use_sigmoid=use_sigmoid)
+ 
+             # Initialize preceding Conv2d() bias (https://arxiv.org/pdf/1708.02002.pdf section 3.3)
+             try:
+@@ -266,12 +273,13 @@ def create_modules(module_defs, img_size, cfg):
+ 
+ 
+ class YOLOLayer(nn.Module):
+-    def __init__(self, anchors, nc, img_size, yolo_index, layers, stride):
++    def __init__(self, anchors, nc, img_size, yolo_index, layers, stride, use_sigmoid=True):
+         super(YOLOLayer, self).__init__()
+         self.anchors = torch.Tensor(anchors)
+         self.index = yolo_index  # index of this layer in layers
+         self.layers = layers  # model output layer indices
+         self.stride = stride  # layer stride
++        self.use_sigmoid = use_sigmoid  # yolov4-csp-swish and yolov4-csp-x-swish donot need to use sigmoid
+         self.nl = len(layers)  # number of output layers (3)
+         self.na = len(anchors)  # number of anchors (3)
+         self.nc = nc  # number of classes (80)
+@@ -356,8 +364,10 @@ class YOLOLayer(nn.Module):
+             # #io[..., :4] *= self.stride
+             # #torch.sigmoid_(io[..., 4:])
+             # return io.view(bs, -1, self.no), p  # view [1, 3, 13, 13, 85] as [1, 507, 85]
+-        
+-            io = p.sigmoid()
++            if self.use_sigmoid:
++                io = p.sigmoid()
++            else:
++                io = p
+             # import pdb; pdb.set_trace()
+             xy = (io[..., :2] * 2 - 0.5 + self.grid) * self.stride
+             wh = (io[..., 2:4] * 2) ** 2 * self.anchor_wh * self.stride
+-- 
+2.17.1
+

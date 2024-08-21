@@ -1,0 +1,58 @@
+From fbfe34f2835abe3dcbd4e9ebe59c52c3b42131af Mon Sep 17 00:00:00 2001
+From: "lynxi" <lynxi@lynxi.com>
+Date: Tue, 23 Apr 2024 15:11:41 +0800
+Subject: [PATCH] add_pretrained_param
+
+---
+ modeling/backbone/__init__.py | 10 +++++-----
+ modeling/deeplab.py           |  4 ++--
+ 2 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/modeling/backbone/__init__.py b/modeling/backbone/__init__.py
+index 5864c11..c432cb2 100644
+--- a/modeling/backbone/__init__.py
++++ b/modeling/backbone/__init__.py
+@@ -1,13 +1,13 @@
+ from modeling.backbone import resnet, xception, drn, mobilenet
+ 
+-def build_backbone(backbone, output_stride, BatchNorm):
++def build_backbone(backbone, output_stride, BatchNorm, pretrained=True):
+     if backbone == 'resnet':
+-        return resnet.ResNet101(output_stride, BatchNorm)
++        return resnet.ResNet101(output_stride, BatchNorm, pretrained=pretrained)
+     elif backbone == 'xception':
+-        return xception.AlignedXception(output_stride, BatchNorm)
++        return xception.AlignedXception(output_stride, BatchNorm, pretrained=pretrained)
+     elif backbone == 'drn':
+-        return drn.drn_d_54(BatchNorm)
++        return drn.drn_d_54(BatchNorm, pretrained=pretrained)
+     elif backbone == 'mobilenet':
+-        return mobilenet.MobileNetV2(output_stride, BatchNorm)
++        return mobilenet.MobileNetV2(output_stride, BatchNorm, pretrained=pretrained)
+     else:
+         raise NotImplementedError
+diff --git a/modeling/deeplab.py b/modeling/deeplab.py
+index 91907f8..f4ab0a4 100644
+--- a/modeling/deeplab.py
++++ b/modeling/deeplab.py
+@@ -8,7 +8,7 @@ from modeling.backbone import build_backbone
+ 
+ class DeepLab(nn.Module):
+     def __init__(self, backbone='resnet', output_stride=16, num_classes=21,
+-                 sync_bn=True, freeze_bn=False):
++                 sync_bn=True, freeze_bn=False, pretrained=True):
+         super(DeepLab, self).__init__()
+         if backbone == 'drn':
+             output_stride = 8
+@@ -18,7 +18,7 @@ class DeepLab(nn.Module):
+         else:
+             BatchNorm = nn.BatchNorm2d
+ 
+-        self.backbone = build_backbone(backbone, output_stride, BatchNorm)
++        self.backbone = build_backbone(backbone, output_stride, BatchNorm, pretrained=pretrained)
+         self.aspp = build_aspp(backbone, output_stride, BatchNorm)
+         self.decoder = build_decoder(num_classes, backbone, BatchNorm)
+ 
+-- 
+2.17.1
+
