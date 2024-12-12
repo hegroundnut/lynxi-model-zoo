@@ -113,7 +113,11 @@ python3 val.py --model name --dataset_root ./datasets/ilsvrc2012/ILSVRC2012_val/
 | ----------- | --------- | ---------- | -------- | -------- | --------- | --- |
 | DenseNet201 | float32   | 1          | 0.7733   | 0.93638  | Caffe     |  -  |
 | DenseNet201 | float16   | 1          | 0.77304  | 0.9365   | lyngor    | 221 |
+<<<<<<< HEAD
 | DenseNet201 | int8      | 1          | 0.77146  | 0.93502  | lyngor    | 244 |
+=======
+| DenseNet201 | int8      | 1          | 0.77146  | 0.93502  | lyngor    | 257 |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

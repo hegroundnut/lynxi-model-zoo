@@ -109,8 +109,13 @@ python3 val.py --model name --dataset_root ./datasets/ilsvrc2012/ILSVRC2012_val/
 | Model        | Precision | BatchSize  | TOP1     | TOP5     | Framework | FPS  |
 | ------------ | --------- | ---------- | -------- | -------- | --------- | ---  |
 | ResNet-50    | float32   | 1          | 0.75172  | 0.92248  | Caffe     |  -   |
+<<<<<<< HEAD
 | ResNet-50    | float16   | 1          | 0.75158  | 0.92248  | lyngor    | 203  |
 | ResNet-50    | int8      | 1          | 0.75032  | 0.92188  | lyngor    | 485  |
+=======
+| ResNet-50    | float16   | 1          | 0.75158  | 0.92248  | lyngor    | 211  |
+| ResNet-50    | int8      | 1          | 0.75032  | 0.92188  | lyngor    | 514  |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

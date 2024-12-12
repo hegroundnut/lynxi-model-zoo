@@ -109,8 +109,13 @@ python3 val.py --model ${name} \
 | Model             | Precision | BatchSize  | TOP1     | Framework | FPS  |
 | ----------------- | --------- | ---------- | -------- | --------- | ---- |
 | vehicle_attribute | float32   | 1          | 0.90569  | pytorch   |  -   |
+<<<<<<< HEAD
 | vehicle_attribute | float16   | 1          | 0.90638  | lyngor    | 1314 |
 | vehicle_attribute | int8      | 1          | 0.70584  | lyngor    | 1367 |
+=======
+| vehicle_attribute | float16   | 1          | 0.90638  | lyngor    | 1986 |
+| vehicle_attribute | int8      | 1          | 0.70584  | lyngor    | 1736 |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

@@ -117,8 +117,13 @@ python3 lynxi_val.py --weights ${name} \
 | yolov5s-seg | float32   | 1          | 0.317     | Pytorch     |  -   |
 | yolov5n-seg | float16   | 1          | 0.234     | lyngor      | 115  |
 | yolov5n-seg | int8      | 1          | 0.173     | lyngor      | 60   |
+<<<<<<< HEAD
 | yolov5s-seg | float16   | 1          | 0.318     | lyngor      | 62   |
 | yolov5s-seg | int8      | 1          | 0.286     | lyngor      | 36   |
+=======
+| yolov5s-seg | float16   | 1          | 0.318     | lyngor      | 99   |
+| yolov5s-seg | int8      | 1          | 0.286     | lyngor      | 91   |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

@@ -122,8 +122,13 @@ python3 val.py --checkpoint ${name} \
 | Model                                                 | Precision | BatchSize  |  AP body  | AP foot  | Framework | FPS  |
 | ----------------------------------------------------  | --------- | ---------- | --------- | -------- | --------- | ---  |
 | halpe26_fast_res50_256x192                            | float32   | 1          |   0.744   |  0.8015  |   ONNX    |      |
+<<<<<<< HEAD
 | halpe26_fast_res50_256x192_b1_h256_w192               | float16   | 1          |   0.744   |  0.8012  |  lyngor   | 104  |
 | halpe26_fast_res50_256x192_b1_h256_w192_quant         | int8      | 1          |   0.738   |  0.7908  |  lyngor   | 177  |
+=======
+| halpe26_fast_res50_256x192_b1_h256_w192               | float16   | 1          |   0.744   |  0.8012  |  lyngor   | 112  |
+| halpe26_fast_res50_256x192_b1_h256_w192_quant         | int8      | 1          |   0.738   |  0.7908  |  lyngor   | 181  |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

@@ -42,7 +42,11 @@ def build_model(
             input_shapes = [1, 3, imgsz[0], imgsz[1]]
         else:
             input_shapes = [1, 3, imgsz[0], imgsz[0]]
+<<<<<<< HEAD
         inputs_dict = {input_nodes[0]:input_shapes}
+=======
+        inputs_dict = {input_nodes[0] : [input_shapes, "float32"]}
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
     ### 量化校准相关
     ### 检查文件夹里是否有图片, 生成校验数据集
     qconf=None
@@ -62,7 +66,11 @@ def build_model(
         import cv2
         for fname in jpgs:
             image = cv2.imread(fname)
+<<<<<<< HEAD
             resize_image = cv2.resize(image, (input_shapes[2],input_shapes[3]))
+=======
+            resize_image = cv2.resize(image, (input_shapes[3],input_shapes[2]))
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
             color_image = cv2.cvtColor(resize_image, cv2.COLOR_BGR2RGB)
             tempdata = np.expand_dims(color_image, axis=0).astype(input_type)
             dataset.append({input_nodes[0]:tempdata})

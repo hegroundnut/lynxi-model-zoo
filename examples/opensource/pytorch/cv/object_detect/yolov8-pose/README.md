@@ -119,7 +119,11 @@ python3 lynxi_val.py --weights ${name} \
 | yolov8n-pose | float32   | 1          | 0.501     | Pytorch     |  -   |
 | yolov8s-pose | float32   | 1          | 0.599     | Pytorch     |  -   |
 | yolov8n-pose | float16   | 1          | 0.501     | lyngor      | 113  |
+<<<<<<< HEAD
 | yolov8s-pose | float16   | 1          | 0.599     | lyngor      | 61   |
+=======
+| yolov8s-pose | float16   | 1          | 0.599     | lyngor      | 101  |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

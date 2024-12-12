@@ -124,8 +124,13 @@ python3 val.py --model ${name} \
 | Model                    | Precision | BatchSize  | dice_coeff | Framework | FPS  |
 | ------------------------ | --------- | ---------- | ---------  | --------- | ---  |
 | unet_carvana_scale0.5    | float32   | 1          | 0.8791     | Pytorch   |  -   |
+<<<<<<< HEAD
 | unet_carvana_scale0.5    | float16   | 1          | 0.8789     | lyngor    | 115  |
 | unet_carvana_scale0.5    | int8      | 1          | 0.8704     | lyngor    | 95   |
+=======
+| unet_carvana_scale0.5    | float16   | 1          | 0.8789     | lyngor    | 136  |
+| unet_carvana_scale0.5    | int8      | 1          | 0.8704     | lyngor    | 191  |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

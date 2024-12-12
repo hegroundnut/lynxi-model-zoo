@@ -147,6 +147,7 @@ python3 evaluation.py --dataset ./datasets/coco/ \
 | yolov4-320_tensorflow_b1_h320_w320_quant              | int8      | 1          | 0.573 | lyngor    |  59 |
 | yolov4-320_tensorflow_b1_h320_w320_x7                 | float16   | 1          | 0.576 | lyngor    |  37 |
 | yolov4-320_tensorflow_b1_h320_w320_x7_quant           | int8      | 1          | 0.563 | lyngor    |  49 |
+<<<<<<< HEAD
 | yolov4-416_tensorflow_b1_h416_w416                    | float16   | 1          | 0.666 | lyngor    |  12 |
 | yolov4-416_tensorflow_b1_h416_w416_quant              | int8      | 1          | 0.656 | lyngor    |  15 |
 | yolov4-416_tensorflow_b1_h416_w416_x7                 | float16   | 1          | 0.658 | lyngor    |  12 |
@@ -157,6 +158,18 @@ python3 evaluation.py --dataset ./datasets/coco/ \
 | yolov4-512_tensorflow_b1_h512_w512_x7_quant           | int8      | 1          | 0.694 | lyngor    |  6  |
 | yolov4-608_tensorflow_b1_h608_w608                    | float16   | 1          | 0.736 | lyngor    |  5  |
 | yolov4-608_tensorflow_b1_h608_w608_quant              | int8      | 1          | 0.725 | lyngor    |  6  |
+=======
+| yolov4-416_tensorflow_b1_h416_w416                    | float16   | 1          | 0.666 | lyngor    |  21 |
+| yolov4-416_tensorflow_b1_h416_w416_quant              | int8      | 1          | 0.656 | lyngor    |  25 |
+| yolov4-416_tensorflow_b1_h416_w416_x7                 | float16   | 1          | 0.658 | lyngor    |  12 |
+| yolov4-416_tensorflow_b1_h416_w416_x7_quant           | int8      | 1          | 0.648 | lyngor    |  16 |
+| yolov4-512_tensorflow_b1_h512_w512                    | float16   | 1          | 0.712 | lyngor    |  13  |
+| yolov4-512_tensorflow_b1_h512_w512_quant              | int8      | 1          | 0.701 | lyngor    |  17  |
+| yolov4-512_tensorflow_b1_h512_w512_x7                 | float16   | 1          | 0.705 | lyngor    |  5  |
+| yolov4-512_tensorflow_b1_h512_w512_x7_quant           | int8      | 1          | 0.694 | lyngor    |  6  |
+| yolov4-608_tensorflow_b1_h608_w608                    | float16   | 1          | 0.736 | lyngor    |  8  |
+| yolov4-608_tensorflow_b1_h608_w608_quant              | int8      | 1          | 0.725 | lyngor    |  11  |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 | yolov4-608_tensorflow_b1_h608_w608_x7                 | float16   | 1          | 0.732 | lyngor    |  5  |
 | yolov4-608_tensorflow_b1_h608_w608_x7_quant           | int8      | 1          | 0.719 | lyngor    |  6  |
 | yolov4-640_tensorflow_b1_h640_w640                    | float16   | 1          | 0.739 | lyngor    |  4  |

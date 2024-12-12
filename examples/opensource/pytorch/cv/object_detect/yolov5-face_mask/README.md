@@ -110,8 +110,13 @@ python3 lynxi_val.py --data ./face_mask_val.yaml \
 | Model        | Precision | BatchSize  | map50 | Framework | FPS  |
 | ------------ | --------- | ---------- | ----  | --------- | ---  |
 | face_mask    | float32   | 1          | 0.942 | Pytorch   |  -   |
+<<<<<<< HEAD
 | face_mask    | float16   | 1          | 0.942 | lyngor    | 164  |
 | face_mask    | int8      | 1          | 0.939 | lyngor    | 184  |
+=======
+| face_mask    | float16   | 1          | 0.942 | lyngor    | 181  |
+| face_mask    | int8      | 1          | 0.939 | lyngor    | 196  |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

@@ -5,18 +5,18 @@
 # 环境准备
 
 该工程需要依赖[北京灵汐科技](https://lynxi.com/)软硬件，编译转换需要Lyngor，测试需要SDK和硬件，请提前联系[销售/售前](sales@lynxi.com)获取并安装。模型在转换过程中需要安装对应的python库环境，因此强烈推荐安装virtualenv（或者conda），在python虚拟环境中进行验证。
-- [x] python3.6.5
+- [x] python36 python38 python310
 - [ ] virtualenv
 - [x] lyngor
 - [x] lynsdk
 - [x] lyndriver
 
 当前发布版本使用匹配软件版本如下：
-- LynSDK&LynDriver V1.17.1
-- Lyngor V1.17.0
+- LynSDK&LynDriver V1.20.3
+- Lyngor V1.19.2
 
 ``` shell
-git clone https://gitee.com/Lynxi/lynxi-model-zoo.git
+git clone http://git.lynxi.com:8929/application/lynxi-model-zoo.git
 cd lynxi-model-zoo
 
 # 创建并激活虚拟环境

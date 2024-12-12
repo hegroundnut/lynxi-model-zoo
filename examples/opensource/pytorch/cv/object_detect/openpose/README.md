@@ -123,11 +123,19 @@ python3 val.py --model ${name} \
 | Model           | shape    | Precision | BatchSize  | map50  | Framework | FPS  |
 | --------------- | -------- | --------- | ---------- | ------ | --------- | ---  |
 | openpose_body   | 368x184  | float32   | 1          | 0.503  | Pytorch   |  -   |
+<<<<<<< HEAD
 | openpose_body   | 368x184  | float16   | 1          | 0.503  | lyngor    | 54   |
 | openpose_body   | 368x184  | int8      | 1          | 0.277  | lyngor    | 109  |
 | openpose_hand   | 368x184  | float32   | 1          | --     | Pytorch   |  -   |   
 | openpose_hand   | 368x184  | float16   | 1          | --     | lyngor    | 76   |   
 | openpose_hand   | 368x184  | int8      | 1          | --     | lyngor    | 152  |    
+=======
+| openpose_body   | 368x184  | float16   | 1          | 0.503  | lyngor    | 63   |
+| openpose_body   | 368x184  | int8      | 1          | 0.277  | lyngor    | 109  |
+| openpose_hand   | 368x184  | float32   | 1          | --     | Pytorch   |  -   |   
+| openpose_hand   | 368x184  | float16   | 1          | --     | lyngor    | 87   |   
+| openpose_hand   | 368x184  | int8      | 1          | --     | lyngor    | 158  |    
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

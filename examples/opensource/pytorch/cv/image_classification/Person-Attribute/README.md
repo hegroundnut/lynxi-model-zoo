@@ -115,8 +115,13 @@ python3 evaluation.py --data-path $runtime_dataset \
 | Model                  | Precision | BatchSize  | acc    | Framework  | FPS  |
 | -------------------    | --------- | ---------- | ------ | ---------- | ---  |
 | resnet50_nfc_market    | float32   | 1          | 0.9359 | Pytorch    |  -   |
+<<<<<<< HEAD
 | resnet50_nfc_market    | float16   | 1          | 0.9359 | lyngor     |  88  |
 | resnet50_nfc_market    | int8      | 1          | 0.9344 | lyngor     | 161  |
+=======
+| resnet50_nfc_market    | float16   | 1          | 0.9359 | lyngor     |  94  |
+| resnet50_nfc_market    | int8      | 1          | 0.9344 | lyngor     | 179  |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

@@ -116,8 +116,13 @@ python3 val.py --model ${name} \
 | ----------------- | --------- | ---------- | ---------- | --------- | ---  |
 | RepVGG-A0         | float32   | 1          | 0.74/0.91  | Pytorch   |  -   |
 | RepVGGplus-L2pse  | float32   | 1          | 0.83/0.97  | Pytorch   |  -   |
+<<<<<<< HEAD
 | repvgg_A0         | float16   | 1          | 0.74/0.91  | lyngor    | 678  |
 | repvgg_A0         | int8      | 1          | 0.52/0.73  | lyngor    | 872  |
+=======
+| repvgg_A0         | float16   | 1          | 0.74/0.91  | lyngor    | 975  |
+| repvgg_A0         | int8      | 1          | 0.52/0.73  | lyngor    |1841  |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 | repvggplus_L2pse  | float16   | 1          | 0.81/0.97  | lyngor    | 34   |
 | repvggplus_L2pse  | int8      | 1          | 0.47/0.59  | lyngor    | 62   |
 

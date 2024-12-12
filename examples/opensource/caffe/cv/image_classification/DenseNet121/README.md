@@ -112,8 +112,13 @@ python3 val.py --model name --dataset_root ./datasets/ilsvrc2012/ILSVRC2012_val/
 | Model       | Precision | BatchSize  | TOP1     | TOP5     | Framework | FPS |
 | ----------- | --------- | ---------- | -------- | -------- | --------- | --- |
 | DenseNet121 | float32   | 1          | 0.74964  | 0.922    | Caffe     |  -  |
+<<<<<<< HEAD
 | DenseNet121 | float16   | 1          | 0.74958  | 0.92218  | lyngor    | 483 |
 | DenseNet121 | int8      | 1          | 0.74724  | 0.92156  | lyngor    | 546 |
+=======
+| DenseNet121 | float16   | 1          | 0.74958  | 0.92218  | lyngor    | 494 |
+| DenseNet121 | int8      | 1          | 0.74724  | 0.92156  | lyngor    | 590 |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

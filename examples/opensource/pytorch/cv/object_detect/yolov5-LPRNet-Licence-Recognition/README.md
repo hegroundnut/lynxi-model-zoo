@@ -21,7 +21,11 @@
 # 切换到patch指定提交
 git checkout b615918e5880fc79df526844f4ba7db415e46c31
 # 合入patch修改
+<<<<<<< HEAD
 git am ../patch/0001-yolov5_plate_fix_detect_datasets.patch --ignore-whitespace
+=======
+git am ../patch/0001-update_torch_version.patch --ignore-whitespace
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 # 如果运行失败请查看错误log，咨询相关开发人员
 # 安装相关依赖
 pip3 install -r requirements.txt
@@ -117,8 +121,13 @@ python3 test_plate.py --data ./YOLOv5-LPRNet-Licence-Recognition/data/plate_dete
 | Model           | Precision | BatchSize  | map50 | Framework | FPS  |
 | --------------- | --------- | ---------- | ----  | --------- | ---  |
 | yolov5_plate    | float32   | 1          | 0.970 | Pytorch   |  -   |
+<<<<<<< HEAD
 | yolov5_plate    | float16   | 1          | 0.970 | lyngor    | 339  |
 | yolov5_plate    | int8      | 1          | 0.966 | lyngor    | 426  |
+=======
+| yolov5_plate    | float16   | 1          | 0.970 | lyngor    | 373  |
+| yolov5_plate    | int8      | 1          | 0.966 | lyngor    | 460  |
+>>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 
