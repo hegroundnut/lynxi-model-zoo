@@ -1,0 +1,119 @@
+From 778cfe020facb05bab102d14657b09cc8c66aca9 Mon Sep 17 00:00:00 2001
+From: "lynxi" <lynxi@lynxi.com>
+Date: Fri, 26 Jan 2024 15:02:12 +0800
+Subject: [PATCH] updata_yolov8_version
+
+---
+ ultralytics/cfg/datasets/coco.yaml    |  2 +-
+ ultralytics/data/utils.py             |  3 ++-
+ ultralytics/hub/auth.py               | 10 +++++-----
+ ultralytics/models/yolo/detect/val.py |  3 ++-
+ ultralytics/nn/modules/head.py        |  3 +++
+ ultralytics/utils/checks.py           |  8 +++++++-
+ 6 files changed, 20 insertions(+), 9 deletions(-)
+
+diff --git a/ultralytics/cfg/datasets/coco.yaml b/ultralytics/cfg/datasets/coco.yaml
+index d0297f76..f3a5dbf7 100644
+--- a/ultralytics/cfg/datasets/coco.yaml
++++ b/ultralytics/cfg/datasets/coco.yaml
+@@ -8,7 +8,7 @@
+ #     └── coco  ← downloads here (20.1 GB)
+ 
+ # Train/val/test sets as 1) dir: path/to/imgs, 2) file: path/to/imgs.txt, or 3) list: [path/to/imgs1, path/to/imgs2, ..]
+-path: ../datasets/coco # dataset root dir
++path: ./datasets/coco # dataset root dir
+ train: train2017.txt # train images (relative to 'path') 118287 images
+ val: val2017.txt # val images (relative to 'path') 5000 images
+ test: test-dev2017.txt # 20288 of 40670 images, submit to https://competitions.codalab.org/competitions/20794
+diff --git a/ultralytics/data/utils.py b/ultralytics/data/utils.py
+index 9214f8ce..60d88ce9 100644
+--- a/ultralytics/data/utils.py
++++ b/ultralytics/data/utils.py
+@@ -299,7 +299,8 @@ def check_det_dataset(dataset, autodownload=True):
+     # Resolve paths
+     path = Path(extract_dir or data.get("path") or Path(data.get("yaml_file", "")).parent)  # dataset root
+     if not path.is_absolute():
+-        path = (DATASETS_DIR / path).resolve()
++        # path = (DATASETS_DIR / path).resolve()
++        path = (Path(os.getcwd()) / path).resolve()
+ 
+     # Set paths
+     data["path"] = path  # download scripts
+diff --git a/ultralytics/hub/auth.py b/ultralytics/hub/auth.py
+index 17bb4986..ed3ebdd5 100644
+--- a/ultralytics/hub/auth.py
++++ b/ultralytics/hub/auth.py
+@@ -90,11 +90,11 @@ class Auth:
+             bool: True if authentication is successful, False otherwise.
+         """
+         try:
+-            if header := self.get_auth_header():
+-                r = requests.post(f"{HUB_API_ROOT}/v1/auth", headers=header)
+-                if not r.json().get("success", False):
+-                    raise ConnectionError("Unable to authenticate.")
+-                return True
++            header = self.get_auth_header()
++            r = requests.post(f"{HUB_API_ROOT}/v1/auth", headers=header)
++            if not r.json().get("success", False):
++                raise ConnectionError("Unable to authenticate.")
++            return True
+             raise ConnectionError("User has not authenticated locally.")
+         except ConnectionError:
+             self.id_token = self.api_key = False  # reset invalid
+diff --git a/ultralytics/models/yolo/detect/val.py b/ultralytics/models/yolo/detect/val.py
+index 33d1610f..a83c7acb 100644
+--- a/ultralytics/models/yolo/detect/val.py
++++ b/ultralytics/models/yolo/detect/val.py
+@@ -65,7 +65,8 @@ class DetectionValidator(BaseValidator):
+     def init_metrics(self, model):
+         """Initialize evaluation metrics for YOLO."""
+         val = self.data.get(self.args.split, "")  # validation path
+-        self.is_coco = isinstance(val, str) and "coco" in val and val.endswith(f"{os.sep}val2017.txt")  # is COCO
++        # self.is_coco = isinstance(val, str) and "coco" in val and val.endswith(f"{os.sep}val2017.txt")  # is COCO
++        self.is_coco = isinstance(val, str) and "coco" in val and f"{os.sep}val2017" in val  # is COCO
+         self.class_map = converter.coco80_to_coco91_class() if self.is_coco else list(range(1000))
+         self.args.save_json |= self.is_coco and not self.training  # run on final val if training COCO
+         self.names = model.names
+diff --git a/ultralytics/nn/modules/head.py b/ultralytics/nn/modules/head.py
+index 33c724b5..b4e3097b 100644
+--- a/ultralytics/nn/modules/head.py
++++ b/ultralytics/nn/modules/head.py
+@@ -24,6 +24,7 @@ class Detect(nn.Module):
+     shape = None
+     anchors = torch.empty(0)  # init
+     strides = torch.empty(0)  # init
++    lynxi_compile = False
+ 
+     def __init__(self, nc=80, ch=()):
+         """Initializes the YOLOv8 detection layer with specified number of classes and channels."""
+@@ -71,6 +72,8 @@ class Detect(nn.Module):
+             dbox = dist2bbox(self.dfl(box) * norm, self.anchors.unsqueeze(0) * norm[:, :2], xywh=True, dim=1)
+ 
+         y = torch.cat((dbox, cls.sigmoid()), 1)
++        if self.lynxi_compile:
++            return y
+         return y if self.export else (y, x)
+ 
+     def bias_init(self):
+diff --git a/ultralytics/utils/checks.py b/ultralytics/utils/checks.py
+index ea4f757d..d054a448 100644
+--- a/ultralytics/utils/checks.py
++++ b/ultralytics/utils/checks.py
+@@ -11,7 +11,13 @@ import shutil
+ import subprocess
+ import sys
+ import time
+-from importlib import metadata
++# from importlib import metadata
++
++python_version = sys.version_info
++if python_version >= (3, 8):
++    from importlib import metadata
++else:
++    import importlib_metadata as metadata
+ from pathlib import Path
+ from typing import Optional
+ 
+-- 
+2.17.1
+

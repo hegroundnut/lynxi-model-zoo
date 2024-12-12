@@ -1,0 +1,25 @@
+From 8c2d6c8bc4eccccba6c782d39037803eab00ce29 Mon Sep 17 00:00:00 2001
+From: "lynxi" <lynxi@lynxi.com>
+Date: Mon, 3 Apr 2023 18:20:19 +0800
+Subject: [PATCH] repvgg_fix_SEBlock_kernel_size
+
+---
+ se_block.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/se_block.py b/se_block.py
+index e23911e..5f0ba28 100644
+--- a/se_block.py
++++ b/se_block.py
+@@ -13,7 +13,7 @@ class SEBlock(nn.Module):
+         self.input_channels = input_channels
+ 
+     def forward(self, inputs):
+-        x = F.avg_pool2d(inputs, kernel_size=inputs.size(3))
++        x = F.avg_pool2d(inputs, kernel_size=int(inputs.size(3)))
+         x = self.down(x)
+         x = F.relu(x)
+         x = self.up(x)
+-- 
+2.17.1
+

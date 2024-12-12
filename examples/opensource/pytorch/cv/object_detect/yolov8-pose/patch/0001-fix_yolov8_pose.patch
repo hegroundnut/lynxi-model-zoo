@@ -1,0 +1,144 @@
+From a7504afc72a7c429707471c12a9f67d8bc8a9208 Mon Sep 17 00:00:00 2001
+From: lynxi <lynxi@lynxi.com>
+Date: Thu, 15 Jun 2023 11:12:33 +0800
+Subject: [PATCH 1/2] yolov8pose_fix_pose_and_coco_path
+
+---
+ ultralytics/datasets/coco-pose.yaml |  2 +-
+ ultralytics/nn/modules/head.py      |  6 ++++--
+ ultralytics/yolo/data/base.py       | 14 +++++++++++---
+ ultralytics/yolo/data/dataset.py    |  6 +++++-
+ ultralytics/yolo/data/utils.py      |  3 ++-
+ 5 files changed, 23 insertions(+), 8 deletions(-)
+
+diff --git a/ultralytics/datasets/coco-pose.yaml b/ultralytics/datasets/coco-pose.yaml
+index 82a2f15..df735a1 100644
+--- a/ultralytics/datasets/coco-pose.yaml
++++ b/ultralytics/datasets/coco-pose.yaml
+@@ -8,7 +8,7 @@
+ 
+ 
+ # Train/val/test sets as 1) dir: path/to/imgs, 2) file: path/to/imgs.txt, or 3) list: [path/to/imgs1, path/to/imgs2, ..]
+-path: ../datasets/coco-pose  # dataset root dir
++path: ./datasets/coco-pose  # dataset root dir
+ train: train2017.txt  # train images (relative to 'path') 118287 images
+ val: val2017.txt  # val images (relative to 'path') 5000 images
+ test: test-dev2017.txt  # 20288 of 40670 images, submit to https://competitions.codalab.org/competitions/20794
+diff --git a/ultralytics/nn/modules/head.py b/ultralytics/nn/modules/head.py
+index f7105bf..398553e 100644
+--- a/ultralytics/nn/modules/head.py
++++ b/ultralytics/nn/modules/head.py
+@@ -99,7 +99,7 @@ class Segment(Detect):
+ 
+ class Pose(Detect):
+     """YOLOv8 Pose head for keypoints models."""
+-
++    lynxi_compile = False
+     def __init__(self, nc=80, kpt_shape=(17, 3), ch=()):
+         """Initialize YOLO network with default parameters and Convolutional Layers."""
+         super().__init__(nc, ch)
+@@ -118,12 +118,14 @@ class Pose(Detect):
+         if self.training:
+             return x, kpt
+         pred_kpt = self.kpts_decode(bs, kpt)
++        if self.lynxi_compile:
++            return torch.cat([x[0], pred_kpt], 1)
+         return torch.cat([x, pred_kpt], 1) if self.export else (torch.cat([x[0], pred_kpt], 1), (x[1], kpt))
+ 
+     def kpts_decode(self, bs, kpts):
+         """Decodes keypoints."""
+         ndim = self.kpt_shape[1]
+-        if self.export:  # required for TFLite export to avoid 'PLACEHOLDER_FOR_GREATER_OP_CODES' bug
++        if self.export or self.lynxi_compile:  # required for TFLite export to avoid 'PLACEHOLDER_FOR_GREATER_OP_CODES' bug
+             y = kpts.view(bs, *self.kpt_shape, -1)
+             a = (y[:, :, :2] * 2.0 + (self.anchors - 0.5)) * self.strides
+             if ndim == 3:
+diff --git a/ultralytics/yolo/data/base.py b/ultralytics/yolo/data/base.py
+index d2e9793..ce4db46 100644
+--- a/ultralytics/yolo/data/base.py
++++ b/ultralytics/yolo/data/base.py
+@@ -151,11 +151,19 @@ class BaseDataset(Dataset):
+                 if im is None:
+                     raise FileNotFoundError(f'Image Not Found {f}')
+             h0, w0 = im.shape[:2]  # orig hw
+-            r = self.imgsz / max(h0, w0)  # ratio
++            # r = self.imgsz / max(h0, w0)  # ratio
++            if isinstance(self.imgsz, list) or isinstance(self.imgsz, tuple):
++                r = min(self.imgsz[0] / h0, self.imgsz[1] / w0)  # ratio
++            else:
++                r = self.imgsz / max(h0, w0)  # ratio
+             if r != 1:  # if sizes are not equal
+                 interp = cv2.INTER_LINEAR if (self.augment or r > 1) else cv2.INTER_AREA
+-                im = cv2.resize(im, (min(math.ceil(w0 * r), self.imgsz), min(math.ceil(h0 * r), self.imgsz)),
+-                                interpolation=interp)
++                if isinstance(self.imgsz, list) or isinstance(self.imgsz, tuple):
++                    im = cv2.resize(im, (min(math.ceil(w0 * r), self.imgsz[1]), min(math.ceil(h0 * r), self.imgsz[0])),
++                                    interpolation=interp)
++                else:
++                    im = cv2.resize(im, (min(math.ceil(w0 * r), self.imgsz), min(math.ceil(h0 * r), self.imgsz)),
++                                    interpolation=interp)
+ 
+             # Add to buffer if training with augmentations
+             if self.augment:
+diff --git a/ultralytics/yolo/data/dataset.py b/ultralytics/yolo/data/dataset.py
+index b1e7856..2f4bfa4 100644
+--- a/ultralytics/yolo/data/dataset.py
++++ b/ultralytics/yolo/data/dataset.py
+@@ -149,7 +149,11 @@ class YOLODataset(BaseDataset):
+             hyp.mixup = hyp.mixup if self.augment and not self.rect else 0.0
+             transforms = v8_transforms(self, self.imgsz, hyp)
+         else:
+-            transforms = Compose([LetterBox(new_shape=(self.imgsz, self.imgsz), scaleup=False)])
++            # transforms = Compose([LetterBox(new_shape=(self.imgsz, self.imgsz), scaleup=False)])
++            if isinstance(self.imgsz, list) or isinstance(self.imgsz, tuple):
++                transforms = Compose([LetterBox(new_shape=(self.imgsz[0], self.imgsz[1]), scaleup=False)])
++            else:
++                transforms = Compose([LetterBox(new_shape=(self.imgsz, self.imgsz), scaleup=False)])
+         transforms.append(
+             Format(bbox_format='xywh',
+                    normalize=True,
+diff --git a/ultralytics/yolo/data/utils.py b/ultralytics/yolo/data/utils.py
+index a3338fe..146ad48 100644
+--- a/ultralytics/yolo/data/utils.py
++++ b/ultralytics/yolo/data/utils.py
+@@ -225,7 +225,8 @@ def check_det_dataset(dataset, autodownload=True):
+     path = Path(extract_dir or data.get('path') or Path(data.get('yaml_file', '')).parent)  # dataset root
+ 
+     if not path.is_absolute():
+-        path = (DATASETS_DIR / path).resolve()
++        # path = (DATASETS_DIR / path).resolve()
++        path = (Path(os.getcwd()) / path).resolve()
+         data['path'] = path  # download scripts
+     for k in 'train', 'val', 'test':
+         if data.get(k):  # prepend path
+-- 
+2.17.1
+
+From bcd1aaaeac1982dd2da234ad3edfd543ce539379 Mon Sep 17 00:00:00 2001
+From: "lynxi" <lynxi@lynxi.com>
+Date: Fri, 19 Jan 2024 17:41:03 +0800
+Subject: [PATCH 2/2] fix_warmup
+
+---
+ ultralytics/yolo/engine/validator.py | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/ultralytics/yolo/engine/validator.py b/ultralytics/yolo/engine/validator.py
+index f84c8d0..9c81839 100644
+--- a/ultralytics/yolo/engine/validator.py
++++ b/ultralytics/yolo/engine/validator.py
+@@ -137,7 +137,10 @@ class BaseValidator:
+             self.dataloader = self.dataloader or self.get_dataloader(self.data.get(self.args.split), self.args.batch)
+ 
+             model.eval()
+-            model.warmup(imgsz=(1 if pt else self.args.batch, 3, imgsz, imgsz))  # warmup
++            if isinstance(imgsz, list):
++                model.warmup(imgsz=(1 if pt else self.args.batch, 3, imgsz[0], imgsz[1]))  # warmup
++            else:
++                 model.warmup(imgsz=(1 if pt else self.args.batch, 3, imgsz, imgsz))  # warmup
+ 
+         dt = Profile(), Profile(), Profile(), Profile()
+         n_batches = len(self.dataloader)
+-- 
+2.17.1
+
