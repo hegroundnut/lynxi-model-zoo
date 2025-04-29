@@ -85,13 +85,8 @@ python3 val.py --model ${name} \
 | Model        | Precision | BatchSize  | TOP1     | TOP5     | Framework | FPS |
 | ------------ | --------- | ---------- | -------- | -------- | --------- | --- |
 | Inception_v1 | float32   | 1          | 0.70142  | 0.89782  | pytorch   |  -  |
-<<<<<<< HEAD
-| Inception_v1 | float16   | 1          | 0.70138  | 0.89782  | lyngor    | 628 |
-| Inception_v1 | int8      | 1          | 0.7002   | 0.89784  | lyngor    | 792 |
-=======
 | Inception_v1 | float16   | 1          | 0.70138  | 0.89782  | lyngor    | 924 |
 | Inception_v1 | int8      | 1          | 0.7002   | 0.89784  | lyngor    | 1171 |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 
