@@ -113,11 +113,7 @@ python3 val_market_1501.py --data $runtime_dataset/Market-1501 \
 | Model                     | Precision | BatchSize  | map    | Framework  | FPS   |
 | ----------------------    | --------- | ---------- | ------ | ---------- | ---   |
 | osnet_x0_25_market1501    | float32   | 1          | 0.749  | Pytorch    |  -    |
-<<<<<<< HEAD
-| osnet_x0_25_market1501    | float16   | 1          | 0.74   | lyngor     |  445  |
-=======
 | osnet_x0_25_market1501    | float16   | 1          | 0.74   | lyngor     | 992   |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 | osnet_x0_25_market1501    | float16   | 4          | 0.74   | lyngor     | 1478  |
 | osnet_x0_25_market1501    | float16   | 8          | 0.74   | lyngor     | 1488  |
 

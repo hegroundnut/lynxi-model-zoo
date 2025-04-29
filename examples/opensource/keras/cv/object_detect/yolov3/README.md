@@ -95,12 +95,8 @@ python3 lyncompare.py --darknet-model ${model} \
 
 | Model        | shape | Precision | Framework | b1 FPS  |
 | ------------ | ----- | --------- | --------- | ------- |
-| yolov3       |  416  | float32   | Keras     |  -      |   
-<<<<<<< HEAD
-| yolov3       |  416  | float16   | lyngor    |  61.8   |  
-=======
+| yolov3       |  416  | float32   | Keras     |  -      |  
 | yolov3       |  416  | float16   | lyngor    |  67.3   |  
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 | yolov3       |  416  | int8      | lyngor    |  107.5  |   
 
 

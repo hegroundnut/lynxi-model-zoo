@@ -112,13 +112,8 @@ python3 val.py --model name --dataset_root ./datasets/ilsvrc2012/ILSVRC2012_val/
 | Model        | Precision | BatchSize  | TOP1     | TOP5     | Framework | FPS |
 | ------------ | --------- | ---------- | -------- | -------- | --------- | --- |
 | Inception-v2 | float32   | 1          | 0.6552   | 0.86126  | Caffe     |  -  |
-<<<<<<< HEAD
-| Inception-v2 | float16   | 1          | 0.65508  | 0.86134  | lyngor    | 443 |
-| Inception-v2 | int8      | 1          | 0.6542   | 0.86136  | lyngor    | 739 |
-=======
 | Inception-v2 | float16   | 1          | 0.65508  | 0.86134  | lyngor    | 497 |
 | Inception-v2 | int8      | 1          | 0.6542   | 0.86136  | lyngor    | 955 |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

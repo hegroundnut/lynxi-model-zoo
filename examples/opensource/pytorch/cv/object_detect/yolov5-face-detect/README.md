@@ -119,13 +119,8 @@ python3 evaluation.py -p $save_folder_name
 | Model           | Precision | BatchSize  | map50 | Framework | FPS  |
 | --------------- | --------- | ---------- | ----  | --------- | ---  |
 | yolov5s_face    | float32   | 1          | 0.943 | Pytorch   |  -   |
-<<<<<<< HEAD
-| yolov5s_face    | float16   | 1          | 0.942 | lyngor    | 140  |
-| yolov5s_face    | int8      | 1          | 0.939 | lyngor    | 151  |
-=======
 | yolov5s_face    | float16   | 1          | 0.942 | lyngor    | 157  |
 | yolov5s_face    | int8      | 1          | 0.939 | lyngor    | 168  |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

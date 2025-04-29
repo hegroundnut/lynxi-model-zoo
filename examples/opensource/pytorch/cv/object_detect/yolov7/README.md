@@ -133,21 +133,12 @@ python3 val.py --data ./yolov7/data/coco.yaml \
 | yolov7-tiny_b1_h320_w320_c3_iuint8_ofloat16_0000_quant | float32   | 1          | 0.440 | Pytorch   | 573  | 
 | yolov7-tiny_b1_h416_w416_c3_iuint8_ofloat16_0000       | float32   | 1          | 0.499 | Pytorch   | 345  | 
 | yolov7-tiny_b1_h416_w416_c3_iuint8_ofloat16_0000_quant | float32   | 1          | 0.492 | Pytorch   | 428  | 
-<<<<<<< HEAD
-| yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.695 | lyngor    | 14   |
-| yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.673 | lyngor    | 19   |
-| yolov7x_b1_h640_w640_c3_iuint8_ofloat16_0000           | float16   | 1          | 0.709 | lyngor    |  8   |
-| yolov7x_b1_h640_w640_c3_iuint8_ofloat16_0000_quant     | int8      | 1          | 0.685 | lyngor    | 11   |
-| yolov7-w6_b1_h1280_w1280_c3_iuint8_ofloat16_0000       | float16   | 1          | 0.720 | lyngor    | 2.9  | 
-| yolov7-w6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant | int8      | 1          | 0.690 | lyngor    | 3.9  | 
-=======
 | yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.695 | lyngor    | 25   |
 | yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.673 | lyngor    | 22   |
 | yolov7x_b1_h640_w640_c3_iuint8_ofloat16_0000           | float16   | 1          | 0.709 | lyngor    | 15   |
 | yolov7x_b1_h640_w640_c3_iuint8_ofloat16_0000_quant     | int8      | 1          | 0.685 | lyngor    | 17   |
 | yolov7-w6_b1_h1280_w1280_c3_iuint8_ofloat16_0000       | float16   | 1          | 0.720 | lyngor    | 4.0  | 
 | yolov7-w6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant | int8      | 1          | 0.690 | lyngor    | 4.2  | 
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 | yolov7-e6_b1_h1280_w1280_c3_iuint8_ofloat16_0000       | float16   | 1          | 0.733 | lyngor    | 1.4  | 
 | yolov7-e6_b1_h1280_w1280_c3_iuint8_ofloat16_0000_quant | int8      | 1          | 0.703 | lyngor    | 1.8  | 
 | yolov7-d6_b1_h1280_w1280_c3_iuint8_ofloat16_0000       | float16   | 1          | 0.736 | lyngor    | 1.2  | 

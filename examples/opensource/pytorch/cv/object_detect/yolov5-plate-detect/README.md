@@ -119,13 +119,8 @@ python3 test_plate.py --data ./Chinese_license_plate_detection_recognition/data/
 | Model           | Precision | BatchSize  | map50 | Framework | FPS  |
 | --------------- | --------- | ---------- | ----  | --------- | ---  |
 | yolov5_plate    | float32   | 1          | 0.980 | Pytorch   |  -   |
-<<<<<<< HEAD
-| yolov5_plate    | float16   | 1          | 0.980 | lyngor    | 126  |
-| yolov5_plate    | int8      | 1          | 0.951 | lyngor    | 121  |
-=======
 | yolov5_plate    | float16   | 1          | 0.980 | lyngor    | 171  |
 | yolov5_plate    | int8      | 1          | 0.951 | lyngor    | 168  |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

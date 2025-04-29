@@ -142,17 +142,6 @@ python3 evaluation.py --data ./PyTorch_YOLOv4/data/coco.yaml \
 | yolov4-csp-swish                                | float32   | 1          | 0.686 | ONNX      |  -  |
 | yolov4-csp-x-swish                              | float32   | 1          | 0.699 | ONNX      |  -  |
 | yolov4-320_onnx_b1_h320_w320                    | float16   | 1          | 0.492 | lyngor    |  44 |
-<<<<<<< HEAD
-| yolov4-320_onnx_b1_h320_w320_quant              | int8      | 1          | 0.528 | lyngor    |  61 |
-| yolov4-416_onnx_b1_h416_w416                    | float16   | 1          | 0.571 | lyngor    |  17 |
-| yolov4-416_onnx_b1_h416_w416_quant              | int8      | 1          | 0.601 | lyngor    |  21 |
-| yolov4-512_onnx_b1_h512_w512                    | float16   | 1          | 0.618 | lyngor    |  7  |
-| yolov4-512_onnx_b1_h512_w512_quant              | int8      | 1          | 0.642 | lyngor    |  8  |
-| yolov4-608_onnx_b1_h608_w608                    | float16   | 1          | 0.640 | lyngor    |  7  |
-| yolov4-608_onnx_b1_h608_w608_quant              | int8      | 1          | 0.668 | lyngor    |  9  |
-| yolov4-640_onnx_b1_h640_w640                    | float16   | 1          | 0.649 | lyngor    |  6  |
-| yolov4-640_onnx_b1_h640_w640_quant              | int8      | 1          | 0.679 | lyngor    |  8  |
-=======
 | yolov4-320_onnx_b1_h320_w320_quant              | int8      | 1          | 0.528 | lyngor    |  65 |
 | yolov4-416_onnx_b1_h416_w416                    | float16   | 1          | 0.571 | lyngor    |  29 |
 | yolov4-416_onnx_b1_h416_w416_quant              | int8      | 1          | 0.601 | lyngor    |  31 |
@@ -162,22 +151,14 @@ python3 evaluation.py --data ./PyTorch_YOLOv4/data/coco.yaml \
 | yolov4-608_onnx_b1_h608_w608_quant              | int8      | 1          | 0.668 | lyngor    |  14  |
 | yolov4-640_onnx_b1_h640_w640                    | float16   | 1          | 0.649 | lyngor    |  9  |
 | yolov4-640_onnx_b1_h640_w640_quant              | int8      | 1          | 0.679 | lyngor    |  11  |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 | yolov4-tiny_onnx_b1_h416_w416                   | float16   | 1          | 0.345 | lyngor    | 355 |
 | yolov4-tiny_onnx_b1_h416_w416_quant             | int8      | 1          | 0.336 | lyngor    | 457 |
 | yolov4-csp_onnx_b1_h640_w640                    | float16   | 1          | 0.686 | lyngor    |  14 |
 | yolov4-csp_onnx_b1_h640_w640_quant              | int8      | 1          | 0.669 | lyngor    |  19 |
-<<<<<<< HEAD
-| yolov4-csp-swish_onnx_b1_h640_w640              | float16   | 1          | 0.674 | lyngor    |  7  |
-| yolov4-csp-swish_onnx_b1_h640_w640_quant        | int8      | 1          | 0.641 | lyngor    |  9  |
-| yolov4-csp-x-swish_onnx_b1_h640_w640            | float16   | 1          | 0.699 | lyngor    |  8  |
-| yolov4-csp-x-swish_onnx_b1_h640_w640_quant      | int8      | 1          | 0.685 | lyngor    |  11 |
-=======
 | yolov4-csp-swish_onnx_b1_h640_w640              | float16   | 1          | 0.674 | lyngor    |  22  |
 | yolov4-csp-swish_onnx_b1_h640_w640_quant        | int8      | 1          | 0.641 | lyngor    |  25  |
 | yolov4-csp-x-swish_onnx_b1_h640_w640            | float16   | 1          | 0.699 | lyngor    |  13  |
 | yolov4-csp-x-swish_onnx_b1_h640_w640_quant      | int8      | 1          | 0.685 | lyngor    |  16 |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 
 ## 4. 免责声明

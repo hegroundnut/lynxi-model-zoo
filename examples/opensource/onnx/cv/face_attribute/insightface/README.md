@@ -62,11 +62,7 @@ python3 lyncompare.py --onnx-model ${onnx_model} \
 | Model        | Precision | BatchSize  | mse_loos | Framework  | FPS  |
 | ---------    | --------- | ---------- | -------- | ---------- | ---  |
 | genderage    | float32   | 1          | -        | Pytorch    |  -   |
-<<<<<<< HEAD
-| genderage    | float16   | 1          | 4.75e-9  | lyngor     | 4871 |
-=======
 | genderage    | float16   | 1          | 4.75e-9  | lyngor     | 5241 |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 | genderage    | int8      | 1          | -        | lyngor     | -    |
 
 ## 4. 免责声明

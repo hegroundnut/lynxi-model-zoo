@@ -107,13 +107,8 @@ python3 val.py --test_img_dirs ./datasets/test/ \
 | Model                                                                  | Precision | BatchSize  | Accuracy | Framework | FPS   |
 | -------------------------------------------------------------------    | --------- | ---------- | -------  | --------- | ----  |
 | SegmenationFree-Inception.caffemodel                                   | float32   | 1          | 0.748    | Caffe     | ----  |
-<<<<<<< HEAD
-| SegmenationFree-Inception_b1_h40_w160_c3_iuint8_ofloat16_0000          | float16   | 1          | 0.752    | lyngor    | 4160  |
-| SegmenationFree-Inception_b1_h40_w160_c3_iuint8_ofloat16_0000_quant    | int8      | 1          | 0.741    | lyngor    | 4550  |
-=======
 | SegmenationFree-Inception_b1_h40_w160_c3_iuint8_ofloat16_0000          | float16   | 1          | 0.752    | lyngor    | 3453  |
 | SegmenationFree-Inception_b1_h40_w160_c3_iuint8_ofloat16_0000_quant    | int8      | 1          | 0.741    | lyngor    | 3277  |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

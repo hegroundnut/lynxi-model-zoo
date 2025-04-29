@@ -113,17 +113,10 @@ python3 val.py --model ${name} \
 | -------------------------------------- | --------- | ---------- | -------- | -------- | --------- | ---  |
 | shufflenetv2_x0.5                      | float32   | 1          | 0.60552  | 0.81746  | Pytorch   |  -   |
 | shufflenetv2_x1                        | float32   | 1          | 0.69362  | 0.88316  | Pytorch   |  -   |
-<<<<<<< HEAD
-| shufflenetv2_x0.5_b1_h224_w224         | float16   | 1          | 0.60552  | 0.81752  | lyngor    | 855  |
-| shufflenetv2_x0.5_b1_h224_w224_quant   | int8      | 1          | 0.54886  | 0.77256  | lyngor    | 855  |
-| shufflenetv2_x1_b1_h224_w224           | float16   | 1          | 0.6938   | 0.88342  | lyngor    | 462  |
-| shufflenetv2_x1_b1_h224_w224_quant     | int8      | 1          | 0.61278  | 0.8322   | lyngor    | 441  |
-=======
 | shufflenetv2_x0.5_b1_h224_w224         | float16   | 1          | 0.60552  | 0.81752  | lyngor    | 954  |
 | shufflenetv2_x0.5_b1_h224_w224_quant   | int8      | 1          | 0.54886  | 0.77256  | lyngor    | 868  |
 | shufflenetv2_x1_b1_h224_w224           | float16   | 1          | 0.6938   | 0.88342  | lyngor    | 510  |
 | shufflenetv2_x1_b1_h224_w224_quant     | int8      | 1          | 0.61278  | 0.8322   | lyngor    | 510  |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 
 ## 4. 免责声明

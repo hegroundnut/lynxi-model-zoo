@@ -122,19 +122,11 @@ python3 lynxi_val.py --weights ${name} \
 | deeplab-mobilenet | float32   | 1          | 0.7080    | Pytorch     |  -   |
 | deeplab-resnet    | float32   | 1          | 0.7843    | Pytorch     |  -   |
 | deeplab-drn       | float16   | 1          | 0.7882    | lyngor      |  3   |
-<<<<<<< HEAD
-| deeplab-drn       | int8      | 1          | 0.4904    | lyngor      |  4   |
-| deeplab-mobilenet | float16   | 1          | 0.7089    | lyngor      | 24   |
-| deeplab-mobilenet | int8      | 1          | 0.6676    | lyngor      | 37   |
-| deeplab-resnet    | float16   | 1          | 0.7841    | lyngor      |  7   |
-| deeplab-resnet    | int8      | 1          | 0.7828    | lyngor      | 12   |
-=======
 | deeplab-drn       | int8      | 1          | 0.4904    | lyngor      |  6   |
 | deeplab-mobilenet | float16   | 1          | 0.7089    | lyngor      | 30   |
 | deeplab-mobilenet | int8      | 1          | 0.6676    | lyngor      | 37   |
 | deeplab-resnet    | float16   | 1          | 0.7841    | lyngor      | 11   |
 | deeplab-resnet    | int8      | 1          | 0.7828    | lyngor      | 18   |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

@@ -91,11 +91,7 @@ python3 val.py --model ${name} \
 | Model                              | Precision | BatchSize  | mIoU     | Framework | FPS  |
 | ---------------------------------- | --------- | ---------- | -------- | --------- | ---  |
 | fusionmodel_final                  | float32   | 1          | 0.7787   | Pytorch   |  -   |
-<<<<<<< HEAD
-| fusionmodel_final_b1_h480_w640     | float16   | 1          | 0.7787   | lyngor    |  2   |
-=======
 | fusionmodel_final_b1_h480_w640     | float16   | 1          | 0.7787   | lyngor    |3.4   |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 
 ## 4. 免责声明

@@ -3,11 +3,6 @@ import argparse
 from pathlib import Path
 import lyngor
 import sys
-<<<<<<< HEAD
-lyngor.bert_to_cpu = True
-lyngor.op_graph_batch_limit = 28
-from transformers import BertModel 
-=======
 # lyngor.bert_to_cpu = True
 lyngor.use_batch_add = True
 lyngor.op_graph_batch_limit = 28
@@ -19,7 +14,7 @@ import pkg_resources
 if sys.version_info >= (3, 10) and pkg_resources.get_distribution("transformers").version > "4.37.0":
     print("[Error]: transformers version greater than 4.37.0 not support for Bert Model, pls use transformers v4.37.0")
     sys.exit(1)
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
+
 
 FILE = Path(__file__).resolve()
 PYTHON_COMMON_ROOT = FILE.parents[5] / 'python'
@@ -27,8 +22,6 @@ if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
 from lynxi_model_compile import build_model
-<<<<<<< HEAD
-=======
 import pass_function
 
 singlegraph_after = [
@@ -69,8 +62,6 @@ custom_opt_bert = {
                 'singlegraph_before': singlegraph_before,
             }
 
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
-
 
 def parse_opt():
     parser = argparse.ArgumentParser()
@@ -86,16 +77,10 @@ def parse_opt():
     opt = parser.parse_args()
     return opt
 
-<<<<<<< HEAD
-=======
-
 def check_lyngor_version(version, build_version):
     cur_ver = '.'.join(lyngor.version.split('.')[:2])  # 1.1*
     cur_build = lyngor.build_version.replace('-', '')[:8]  # 202407241043 or 2024-07-24-10-43-22
     return cur_ver >= version and cur_build >= build_version
-
-
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 if __name__ == '__main__':
     opt = parse_opt()
     print(opt)
@@ -111,26 +96,15 @@ if __name__ == '__main__':
     out_path = save_root + f"/{model_name}_{opt.target}_b{opt.batch_size}_sl{opt.max_seq_length}_c3_i{opt.input_type}_o{opt.output_type}_0000"
     if opt.output_path is None:
         opt.output_path = out_path
-<<<<<<< HEAD
-    
-=======
 
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
     input_shape = [opt.batch_size, opt.max_seq_length]
     input_dict = {'input_ids': [input_shape, 'long'],
                   'attention_mask': [input_shape, 'long'],
                   'token_type_ids': [input_shape, 'long']}
-<<<<<<< HEAD
-    
-=======
 
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
     model = BertModel.from_pretrained(opt.model)
     model.config.return_dict = False
     model.eval()
-
-<<<<<<< HEAD
-=======
     post_mode = 0
     version = 0
     core_slice = True
@@ -138,8 +112,6 @@ if __name__ == '__main__':
         post_mode = 47
         version = 1
         core_slice = False
-
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
     build_model(
         model,
         model_type='Pytorch',
@@ -154,20 +126,13 @@ if __name__ == '__main__':
         transpose_axis=[()],
         out_transpose_axis=[()],
         opt_level=3,
-<<<<<<< HEAD
-        post_mode=0,
-=======
         post_mode=post_mode,
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
+
         output_path=opt.output_path,
         quant=opt.quant,
         inputs_dict=input_dict,
         run_batch=1,
-<<<<<<< HEAD
-        version=0,
-=======
         version=version,
         core_slice=core_slice,
         custom_opt=custom_opt_bert,
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
     )

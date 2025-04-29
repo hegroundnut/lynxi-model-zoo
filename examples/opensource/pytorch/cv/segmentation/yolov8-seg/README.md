@@ -116,11 +116,7 @@ python3 lynxi_val.py --weights ${name} \
 | yolov8n-seg | float32   | 1          | 0.306     | Pytorch     |  -  |
 | yolov8s-seg | float32   | 1          | 0.372     | Pytorch     |  -  |
 | yolov8n-seg | float16   | 1          | 0.305     | lyngor      | 79  |
-<<<<<<< HEAD
-| yolov8s-seg | float16   | 1          | 0.371     | lyngor      | 34  |
-=======
 | yolov8s-seg | float16   | 1          | 0.371     | lyngor      | 69  |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

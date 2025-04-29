@@ -120,17 +120,10 @@ python3 val.py --model ${name} \
 | ------------  | --------- | ---------- | ------ | ----------- | ---  |
 | yolov2_608    | float32   | 1          | 0.5415 | caffe       |  -   |
 | yolov2_416    | float32   | 1          | 0.4759 | caffe       |  -   |
-<<<<<<< HEAD
-| yolov2_608    | float16   | 1          | 0.5415 | lyngor      |  69  |
-| yolov2_608    | int8      | 1          | 0.5309 | lyngor      | 114  |
-| yolov2_416    | float16   | 1          | 0.476  | lyngor      |  82  |
-| yolov2_416    | int8      | 1          | 0.4662 | lyngor      | 141  |
-=======
 | yolov2_608    | float16   | 1          | 0.5415 | lyngor      |  80  |
 | yolov2_608    | int8      | 1          | 0.5309 | lyngor      | 114  |
 | yolov2_416    | float16   | 1          | 0.476  | lyngor      |  91  |
 | yolov2_416    | int8      | 1          | 0.4662 | lyngor      | 155  |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

@@ -110,13 +110,8 @@ python3 lynxi_val.py --data ./fire_smoke_val.yaml \
 | Model        | Precision | BatchSize  | map50 | Framework | FPS  |
 | ------------ | --------- | ---------- | ----  | --------- | ---  |
 | firesmoke    | float32   | 1          | 0.197 | Pytorch   |  -   |
-<<<<<<< HEAD
-| firesmoke    | float16   | 1          | 0.197 | lyngor    | 285  |
-| firesmoke    | int8      | 1          | 0.192 | lyngor    | 364  |
-=======
 | firesmoke    | float16   | 1          | 0.197 | lyngor    | 334  |
 | firesmoke    | int8      | 1          | 0.192 | lyngor    | 397  |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

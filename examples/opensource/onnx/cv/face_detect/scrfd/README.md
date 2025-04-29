@@ -136,13 +136,8 @@ python3 evaluation.py -p $save_folder_name
 | Model           | Precision | BatchSize  | Input shape    | Easy   | Medium  | Hard   | Framework | FPS  |
 | --------------- | --------- | ---------- | ------------   | -----  | ------  | -----  | --------- | ---  |
 | scrfd_500m      | float32   | 1          | [3, 640, 640]  | 0.9073 | 0.8814  | 0.6886 |    ONNX   |  -   |
-<<<<<<< HEAD
-| scrfd_500m      | float16   | 1          | [3, 640, 640]  | 0.9073 | 0.8815  | 0.6886 |   lyngor  |  504 |
-| scrfd_500m      | int8      | 1          | [3, 640, 640]  | 0.8878 | 0.8649  | 0.6648 |   lyngor  |  500 |
-=======
 | scrfd_500m      | float16   | 1          | [3, 640, 640]  | 0.9073 | 0.8815  | 0.6886 |   lyngor  |  551 |
 | scrfd_500m      | int8      | 1          | [3, 640, 640]  | 0.8878 | 0.8649  | 0.6648 |   lyngor  |  584 |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 | scrfd_500m      | float16   | 1          | [3, 800, 1280] | 0.9057 | 0.8912  | 0.8242 |   lyngor  |  106 |
 | scrfd_500m      | int8      | 1          | [3, 800, 1280] | 0.8552 | 0.861   | 0.7946 |   lyngor  |  183 |
 

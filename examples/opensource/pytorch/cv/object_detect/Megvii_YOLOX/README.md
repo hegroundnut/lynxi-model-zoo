@@ -123,45 +123,25 @@ python3 lynxi_val.py -n ${model_name} \
 | Model           | Precision | BatchSize  | mAP50  | Framework   | FPS  |
 | ------------    | --------- | ---------- | ------ | ----------- | ---  |
 | yolox-s         | float32   | 1          | 0.593  | Pytorch     |  -   |
-<<<<<<< HEAD
-| yolox-s         | float16   | 1          | 0.593  | lyngor      | 116  |
-| yolox-s         | int8      | 1          | 0.577  | lyngor      | 129  |
-| yolox-l         | float32   | 1          | 0.680  | Pytorch     | ---  |
-| yolox-l         | float16   | 1          | 0.680  | lyngor      | 21   |
-| yolox-l         | int8      | 1          | 0.669  | lyngor      | 31   |
-=======
 | yolox-s         | float16   | 1          | 0.593  | lyngor      | 124  |
 | yolox-s         | int8      | 1          | 0.577  | lyngor      | 135  |
 | yolox-l         | float32   | 1          | 0.680  | Pytorch     | ---  |
 | yolox-l         | float16   | 1          | 0.680  | lyngor      | 31   |
 | yolox-l         | int8      | 1          | 0.669  | lyngor      | 41   |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 | yolox-m         | float32   | 1          | 0.656  | Pytorch     |  -   |
 | yolox-m         | float16   | 1          | 0.656  | lyngor      | 57   |
 | yolox-m         | int8      | 1          | 0.643  | lyngor      | 72   |
 | yolox-x         | float32   | 1          | 0.692  | Pytorch     |  -   |
-<<<<<<< HEAD
-| yolox-x         | float16   | 1          | 0.692  | lyngor      | 13   |
-| yolox-x         | int8      | 1          | 0.683  | lyngor      | 18   |
-=======
 | yolox-x         | float16   | 1          | 0.692  | lyngor      | 16   |
 | yolox-x         | int8      | 1          | 0.683  | lyngor      | 23   |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 | yolox-darknet   | float32   | 1          | 0.670  | Pytorch     |  -   |
 | yolox-darknet   | float16   | 1          | 0.670  | lyngor      | 16   |
 | yolox-darknet   | int8      | 1          | 0.659  | lyngor      | 27   |
 | yolox-nano      | float32   | 1          | 0.414  | Pytorch     |  -   |
-<<<<<<< HEAD
-| yolox-nano      | float16   | 1          | 0.414  | lyngor      | 238  |
-| yolox-nano      | int8      | 1          | 0.391  | lyngor      | 235  |
-| yolox-tiny      | float32   | 1          | 0.503  | Pytorch     |  -   |
-| yolox-tiny      | float16   | 1          | 0.503  | lyngor      | 205  |
-=======
 | yolox-nano      | float16   | 1          | 0.414  | lyngor      | 252  |
 | yolox-nano      | int8      | 1          | 0.391  | lyngor      | 247  |
 | yolox-tiny      | float32   | 1          | 0.503  | Pytorch     |  -   |
 | yolox-tiny      | float16   | 1          | 0.503  | lyngor      | 218  |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 | yolox-tiny      | int8      | 1          | 0.494  | lyngor      | 220  |
                                                                                                                                                                        
 ## 4. 免责声明

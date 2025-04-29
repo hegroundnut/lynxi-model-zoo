@@ -124,13 +124,8 @@ python3 evaluation.py -p $save_folder_name
 | Model           | Precision | BatchSize  | Input shape    | Easy   | Medium  | Hard   | Framework | FPS  |
 | --------------- | --------- | ---------- | ------------   | -----  | ------  | -----  | --------- | ---  |
 | centerface      | float32   | 1          | [3, 640, 640]  | 0.9237 | 0.8934  | 0.5910 |    ONNX   |  -   |
-<<<<<<< HEAD
-| centerface      | float16   | 1          | [3, 640, 640]  | 0.9236 | 0.8935  | 0.5910 |   lyngor  |  103 |
-| centerface      | int8      | 1          | [3, 640, 640]  | 0.9173 | 0.8851  | 0.5935 |   lyngor  |  119 |
-=======
 | centerface      | float16   | 1          | [3, 640, 640]  | 0.9236 | 0.8935  | 0.5910 |   lyngor  |  172 |
 | centerface      | int8      | 1          | [3, 640, 640]  | 0.9173 | 0.8851  | 0.5935 |   lyngor  |  199 |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

@@ -116,13 +116,8 @@ python3 val.py --model name --dataset_root ./datasets/ilsvrc2012/ILSVRC2012_val/
 | Model        | Precision | BatchSize  | TOP1     | TOP5     | Framework | FPS  |
 | ------------ | --------- | ---------- | -------- | -------- | --------- | ---  |
 | MobileNet-v1 | float32   | 1          | 0.70792  | 0.8986   | Caffe     |  -   |
-<<<<<<< HEAD
-| MobileNet-v1 | float16   | 1          | 0.70798  | 0.89864  | lyngor    | 1374 |
-| MobileNet-v1 | int8      | 1          | 0.69926  | 0.89386  | lyngor    | 1602 |
-=======
 | MobileNet-v1 | float16   | 1          | 0.70798  | 0.89864  | lyngor    | 1446 |
 | MobileNet-v1 | int8      | 1          | 0.69926  | 0.89386  | lyngor    | 1792 |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

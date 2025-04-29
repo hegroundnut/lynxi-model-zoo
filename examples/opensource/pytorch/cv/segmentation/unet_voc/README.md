@@ -119,17 +119,10 @@ python3 evaluation.py --model ${name} \
 | -------------------- | --------- | ---------- | ---------  | --------- | ---  | ------------- |
 | unet_vgg_voc         | float32   | 1          | 0.9046     | Pytorch   |  -   | [1,3,512,512] |
 | unet_resnet50_voc    | float32   | 1          | 0.9279     | Pytorch   |  -   | [1,3,512,512] |
-<<<<<<< HEAD
-| unet_vgg_voc         | float16   | 1          | 0.9046     | lyngor    | 2.2  | [1,3,512,512] |
-| unet_vgg_voc         | int8      | 1          | 0.9043     | lyngor    | 2.99 | [1,3,512,512] |
-| unet_resnet50_voc    | float16   | 1          | 0.9279     | lyngor    | 1.35 | [1,3,512,512] |
-| unet_resnet50_voc    | int8      | 1          | 0.9268     | lyngor    | 2.86 | [1,3,512,512] |
-=======
 | unet_vgg_voc         | float16   | 1          | 0.9046     | lyngor    | 4.7  | [1,3,512,512] |
 | unet_vgg_voc         | int8      | 1          | 0.9043     | lyngor    | 5.6  | [1,3,512,512] |
 | unet_resnet50_voc    | float16   | 1          | 0.9279     | lyngor    | 12.4 | [1,3,512,512] |
 | unet_resnet50_voc    | int8      | 1          | 0.9268     | lyngor    | 7.7 | [1,3,512,512] |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

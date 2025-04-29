@@ -116,11 +116,7 @@ python3 val.py --model name --dataset_root ./datasets/ilsvrc2012/ILSVRC2012_val/
 | ------------ | --------- | ---------- | -------- | -------- | --------- | --- |
 | Inception-v4 | float32   | 1          | 0.79938  | 0.9493   | Caffe     |  -  |
 | Inception-v4 | float16   | 1          | 0.7993   | 0.94928  | lyngor    | 101 |
-<<<<<<< HEAD
-| Inception-v4 | int8      | 1          | 0.79938  | 0.949    | lyngor    | 174 |
-=======
 | Inception-v4 | int8      | 1          | 0.79938  | 0.949    | lyngor    | 190 |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 

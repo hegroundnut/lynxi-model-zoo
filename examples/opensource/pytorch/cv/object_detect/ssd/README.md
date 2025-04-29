@@ -22,11 +22,7 @@
 # 切换到patch指定提交
 git checkout 5b0b77faa955c1917b0c710d770739ba8fbff9b7
 # 合入patch修改
-<<<<<<< HEAD
-git am ../patch/0001-ssd-patch-v3.patch --ignore-whitespace
-=======
 git am ../patch/0001-ssd-patch-v4.patch --ignore-whitespace
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 # 如果运行失败请查看错误log，咨询相关开发人员
 ```
 
@@ -65,22 +61,14 @@ bash run.sh -f ./config/user.conf
 # ${model_path}指代2.2中根据model_url下载模型存放位置
 # 编译非量化模式
 python3 lynxi_model_build.py --model ${model} \
-<<<<<<< HEAD
-                             --mean 104 117 123 
-=======
                              --mean 104 117 123
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 # 编译量化模式
 # 当量化图片未准备或未放置在指定文件夹时，将不编译量化模型
 python3 lynxi_model_build.py --model ${model_path} \
                              --quant \
                              --quant_images ${quant_images_path} \
-<<<<<<< HEAD
-                             --mean 104 117 123 
-=======
                              --mean 104 117 123
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 ```
 
 编译完成之后生成物存放在`./runtime/Lyngor_vx.x.x_xxxxx`目录
@@ -91,15 +79,9 @@ python3 lynxi_model_build.py --model ${model_path} \
 # ${model}为编译生成物
 # ${name}为pytorch模型
 
-<<<<<<< HEAD
-python3 model_compare.py --torchmodel $torch_model \ 
-                         --model $name \
-                         --mean 104 117 123 
-=======
 python3 model_compare.py --torchmodel $torch_model \
                          --model $name \
                          --mean 104 117 123
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 ```
 ### 2.6 VOC数据集精度验证
 
@@ -129,13 +111,8 @@ python3 lynxi_val.py --model ${name} \
 | Model  | Precision | BatchSize  |   mAP   | Framework | FPS  |
 | ------ | --------- | ---------- | ------  |  -------- | ---  |
 |  ssd   | float32   | 1          |  0.676  |  Pytorch  | ---  |
-<<<<<<< HEAD
-|  ssd   | float16   | 1          |  0.634  |  lyngor   | 60   |
-|  ssd   | int8      | 1          |  0.634  |  lyngor   | 133  |
-=======
 |  ssd   | float16   | 1          |  0.634  |  lyngor   | 104   |
 |  ssd   | int8      | 1          |  0.634  |  lyngor   | 191  |
->>>>>>> b9e9f87049e5207ccb7392d7230606fdbf3debcd
 
 ## 4. 免责声明
 
