@@ -6,18 +6,22 @@ PROJECT_ROOT=${PWD}/../../../../../../
 # Log functions
 function Error() {
     msg=${*:1}
-    echo -e "\e[31m[ERROR] ${msg} \e[0m"
+    timestamp=$(date +"%Y-%m-%d %H:%M:%S")
+    echo -e "\e[31m[ERROR] ${timestamp} ${msg} \e[0m"
 }
 
 function Info() {
     msg=${*:1}
-    echo -e "\e[32m[INFO] ${msg} \e[0m"
+    timestamp=$(date +"%Y-%m-%d %H:%M:%S")
+    echo -e "\e[32m[INFO]${timestamp} ${msg} \e[0m"
 }
 
 function Warr() {
     msg=${*:1}
-    echo -e "\e[33m[Warrning] ${msg} \e[0m"
+    timestamp=$(date +"%Y-%m-%d %H:%M:%S")
+    echo -e "\e[33m[Warrning] ${timestamp} ${msg} \e[0m"
 }
+
 
 # compile model
 function Build_model() {
@@ -25,7 +29,7 @@ function Build_model() {
     prototxt_path=$2
     msg="start do model: ${model} without quant: "
     Info $msg
-    python3 ${PROJECT_ROOT}/python/lynxi_model_compile.py \
+    python3 lynxi_model_build.py \
             --model ${prototxt_path} \
             --weight ${model} \
             --batch_size ${batch_size}  \

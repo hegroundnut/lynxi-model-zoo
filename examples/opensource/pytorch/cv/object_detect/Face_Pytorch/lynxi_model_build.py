@@ -89,8 +89,8 @@ if __name__ == '__main__':
         dataset = []
         for data in agedb_loader:
             for i in range(len(data)):
-                data[i] = data[i].to('cpu')
-                dataset.append({"input":data[i].numpy().astype("float16")})
+                tmp_data = data[i].permute(0,2,3,1).detach().to('cpu').numpy().astype(opt.input_type)
+                dataset.append({"input":tmp_data})
                 if len(dataset) >= 5:
                     break
             if len(dataset) >= 5:

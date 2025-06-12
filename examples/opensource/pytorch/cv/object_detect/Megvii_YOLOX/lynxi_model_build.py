@@ -19,6 +19,7 @@ if str(PYTHON_COMMON_ROOT) not in sys.path:
 from lynxi_model_compile import build_model
 
 import lyngor as lyn
+import pass_function
 
 from yolox.exp import get_exp
 
@@ -44,7 +45,9 @@ def parse_opt():
     parser.add_argument('--quant', action='store_true', help='INT8 quantization')
     parser.add_argument('--quant_images', type=str, default='../../../../../../dataset/ilsvrc2012/image/', help='quant images dir')
     parser.add_argument('--quant_wscale', type=str, default='max_c', help='quant wscale. "power2" : 取比最大值大的2^n作为scale ; "max" : 取最大值作为scale; "max_c" : 逐通道取最大值作为scale')
-    
+    parser.add_argument('--lut_opt', type=int, default=0, help='lut_opt level')
+    parser.add_argument('--pattern_json_path', type=str, default="", help='pattern_json_path')
+
     opt = parser.parse_args()
 
     return opt
@@ -73,6 +76,25 @@ if __name__ == '__main__':
         opt.output_path = out_path
 
     print(opt.output_path)
+
+    #优化编译参数设置
+    custom_opt = {'singlegraph_before': [pass_function.SliceAddSliceRewrite(), pass_function.SliceToSpacetodepth()]}
+    optimize_dic = {
+        'yolox_s': {'lut_opt': 0 ,'fit_opt':lyn.Act.SILU_FAST, 'pattern':'./pattern_json'},      #178fps
+        'yolox_l': {'lut_opt': 0 ,'fit_opt':lyn.Act.SILU_FAST, 'pattern':'./pattern_json'},      #46fps
+        'yolox_m': {'lut_opt': 0 ,'fit_opt':6, 'pattern':'./pattern_json'},                      #84fps
+        'yolox_x': {'lut_opt': 1 ,'fit_opt':-1, 'pattern':'./pattern_json'},                     #24fps
+        'yolox_tiny': {'lut_opt': 0 ,'fit_opt':lyn.Act.SILU_FAST, 'pattern':'./pattern_json'},   #314fps
+        'yolox_nano': {'lut_opt': 0 ,'fit_opt':lyn.Act.SILU_FAST, 'pattern':'./pattern_json'},   #418fps
+        'yolox_darknet': {'lut_opt': 0 ,'fit_opt':-1, 'pattern':'./pattern_json'},               #47fps
+        }
+    if model_name in optimize_dic:
+        lut_opt = optimize_dic[model_name]['lut_opt']
+        lyn.apu_fit_activation = optimize_dic[model_name]['fit_opt']
+        pattern_json_path = optimize_dic[model_name]['pattern']
+    else :
+        lut_opt = opt.lut_opt
+        pattern_json_path = opt.pattern_json_path
 
     # Load model
     exp = get_exp(None, opt.yolox_model_name)
@@ -105,4 +127,7 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        lut_opt = lut_opt,
+        custom_opt = custom_opt,
+        pattern_json_path = pattern_json_path
     )

@@ -22,6 +22,8 @@ from layers import *
 from ssd import build_ssd
 # os.environ['DMLC_LOG_DEBUG']='1'
 
+import pass_function
+
 def parse_opt():
     parser = argparse.ArgumentParser()
     parser.add_argument('--model', type=str, default='', help='model.pt path(s)')
@@ -75,6 +77,7 @@ if __name__ == '__main__':
 
     opt.model = model
 
+    custom_opt = [pass_function.HkConvSplit()]
     build_model(
         opt.model,
         model_type=opt.model_type,
@@ -94,4 +97,5 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        custom_opt=custom_opt,
     )

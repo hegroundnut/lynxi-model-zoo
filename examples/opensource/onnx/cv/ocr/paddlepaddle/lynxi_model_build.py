@@ -17,6 +17,9 @@ if str(PYTHON_COMMON_ROOT) not in sys.path:
 from lynxi_model_compile import build_model
 # os.environ['DMLC_LOG_DEBUG']='1'
 
+import lyngor as lyn
+import pass_function
+
 def parse_opt():
     parser = argparse.ArgumentParser()
     parser.add_argument('--model', type=str, default='', help='model name')
@@ -35,6 +38,8 @@ def parse_opt():
     parser.add_argument('--quant', action='store_true', help='INT8 quantization')
     parser.add_argument('--quant_images', type=str, default='../../../../../../dataset/ilsvrc2012/image/', help='quant images dir')
     parser.add_argument('--quant_wscale', type=str, default='max_c', help='quant wscale. "power2" : 取比最大值大的2^n作为scale ; "max" : 取最大值作为scale; "max_c" : 逐通道取最大值作为scale')
+    parser.add_argument('--mincutsize', type=int, default=0, help='mincutsize')
+    parser.add_argument('--auto_slice_threshold', type=int, default=None, help='mincutsize')
     opt = parser.parse_args()
 
     return opt
@@ -54,6 +59,22 @@ if __name__ == '__main__':
     if opt.output_path is None:
         opt.output_path = out_path
 
+    #优化编译参数设置
+    custom_opt = {'singlegraph_before': [pass_function.OptOCR_det(),]}
+    optimize_dic = {
+        'paddleOCRv3_det': {'mincutsize': 5, 'auto_slice_threshold': 5000000},
+        }
+    if model_name in optimize_dic:
+        if opt.imgsz[0] == 224 and opt.imgsz[1] == 224:
+            lyn.auto_slice_threshold = None
+            mincutsize = 0
+        else:
+            lyn.auto_slice_threshold = optimize_dic[model_name]['auto_slice_threshold']
+            mincutsize = optimize_dic[model_name]['mincutsize']
+    else :
+        lyn.auto_slice_threshold = opt.auto_slice_threshold
+        mincutsize = opt.mincutsize
+
     build_model(
         opt.model,
         model_type=opt.model_type,
@@ -72,4 +93,6 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        custom_opt = custom_opt,
+        mincutsize = mincutsize,
     )

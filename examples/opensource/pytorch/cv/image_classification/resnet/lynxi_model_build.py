@@ -55,6 +55,7 @@ def parse_opt():
     parser.add_argument('--opt_level', type=int, default=3, help='optimization level')
     parser.add_argument('--arch', type=str, default='resnet50', help='model arch')
     parser.add_argument('--post_mode', type=int, default=0, help='set yolov5 post model type')
+    parser.add_argument('--core_mem_mode', type=str, default='auto', help='图切分策略')
     parser.add_argument('--quant', action='store_true', help='INT8 quantization')
     parser.add_argument('--quant_images', type=str, default='../../../../../../dataset/ilsvrc2012/image/', help='quant images dir')
     parser.add_argument('--quant_wscale', type=str, default='max_c', help='quant wscale. "power2" : 取比最大值大的2^n作为scale ; "max" : 取最大值作为scale; "max_c" : 逐通道取最大值作为scale')
@@ -83,6 +84,47 @@ if __name__ == '__main__':
         opt.output_path = out_path
 
     print(opt.output_path)
+    inputs_dict=None
+    qconf=None
+    num_cores=0
+
+    # 单batch非量化采用24核模式
+    if opt.batch_size==1 and opt.quant==False:
+        opt.core_mem_mode='unifycache'
+        opt.post_mode=700
+        
+    elif opt.batch_size in [8, 16]:
+        lyn.op_graph_batch_limit = opt.batch_size       # 卷积op图batch维支持上线，高于此数值则切batch维
+        lyn.auto_slice_threshold = 3000000      # 自动切分算子上限
+        if opt.arch in ['resnet50', 'resnet101']:
+            num_cores=28        # 此两种模型适合28batch
+        
+        # 采用-b实现多batch，底层可能更改实际支持batch数，此处选择直接在输入形状强制实现目标batch
+        input_shapes = [opt.batch_size, 3, opt.imgsz[0], opt.imgsz[1]]
+        inputs_dict = {opt.input_nodes[0]:input_shapes}
+        
+        dataset = []
+        jpgs = []
+        imag_batch = []
+        for root, dirs, files in os.walk(opt.quant_images):
+            for f in files:
+                jpgs.append(os.path.join(root,f))
+                
+        if opt.quant:
+            import cv2
+            import numpy as np
+            for fname in jpgs:
+                image = cv2.imread(fname)
+                resize_image = cv2.resize(image, (opt.imgsz[0],opt.imgsz[1]))
+                color_image = cv2.cvtColor(resize_image, cv2.COLOR_BGR2RGB)
+                imag_batch.append(color_image.astype(opt.input_type))
+                if len(imag_batch) == opt.batch_size:
+                    tempdata = np.stack(imag_batch, axis=0)
+                    dataset.append({opt.input_nodes[0]:tempdata})
+                    tempdata=[]
+            ### 生成qconf参数
+            qconf = lyn.qconf(dataset, wscale=opt.quant_wscale)
+        opt.batch_size=1
 
     # Load model
     model = resnet_softmax(opt.model, opt.arch)
@@ -109,4 +151,8 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        core_mem_mode=opt.core_mem_mode,
+        inputs_dict=inputs_dict,
+        qconf=qconf,
+        num_cores=num_cores,
     )

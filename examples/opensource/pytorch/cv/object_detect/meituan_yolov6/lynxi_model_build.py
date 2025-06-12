@@ -56,7 +56,7 @@ def parse_opt():
 def load_model(modelpath):
 
     model = load_checkpoint(modelpath, map_location=torch.device('cpu'))
-    # model.export = True
+    model.export = True
 
     # switch to deploy
     from yolov6.layers.common import RepVGGBlock
@@ -66,9 +66,9 @@ def load_model(modelpath):
         elif isinstance(layer, torch.nn.Upsample) and not hasattr(layer, 'recompute_scale_factor'):
             layer.recompute_scale_factor = None  # torch 1.11.0 compatibility
 
-    for k, m in model.named_modules():
-        if isinstance(m, (NormDetect, LiteDetect)):
-            m.export = False
+    # for k, m in model.named_modules():
+    #     if isinstance(m, (NormDetect, LiteDetect)):
+    #         m.export = False
 
     model.eval()
 

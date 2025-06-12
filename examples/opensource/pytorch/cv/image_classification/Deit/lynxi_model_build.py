@@ -18,6 +18,7 @@ if str(PYTHON_COMMON_ROOT) not in sys.path:
 from lynxi_model_compile import build_model
 
 import lyngor as lyn
+import pass_function
 
 def parse_opt():
     parser = argparse.ArgumentParser()
@@ -66,6 +67,7 @@ if __name__ == '__main__':
         opt.output_path = out_path
 
     print(opt.output_path)
+    custom_opt = [pass_function.BertReduceOperation(),]
 
     # Load model
     model = eval(opt.arch)()
@@ -93,4 +95,5 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        custom_opt=custom_opt,
     )

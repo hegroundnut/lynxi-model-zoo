@@ -6,18 +6,22 @@ PROJECT_ROOT=${SAMPLE_ROOT}'/../../../../../../'
 # Log function
 function Error() {
     msg=${*:1}
-    echo -e "\e[31m[ERROR] ${msg} \e[0m"
+    timestamp=$(date +"%Y-%m-%d %H:%M:%S")
+    echo -e "\e[31m[ERROR] ${timestamp} ${msg} \e[0m"
 }
 
 function Info() {
     msg=${*:1}
-    echo -e "\e[32m[INFO] ${msg} \e[0m"
+    timestamp=$(date +"%Y-%m-%d %H:%M:%S")
+    echo -e "\e[32m[INFO]${timestamp} ${msg} \e[0m"
 }
 
 function Warr() {
     msg=${*:1}
-    echo -e "\e[33m[Warrning] ${msg} \e[0m"
+    timestamp=$(date +"%Y-%m-%d %H:%M:%S")
+    echo -e "\e[33m[Warrning] ${timestamp} ${msg} \e[0m"
 }
+
 
 # compile model
 function Build_model() {

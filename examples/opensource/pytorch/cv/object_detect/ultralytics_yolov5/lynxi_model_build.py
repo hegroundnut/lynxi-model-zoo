@@ -19,8 +19,9 @@ if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
 from lynxi_model_compile import build_model
-
+import pass_function
 import lyngor as lyn
+from pass_function import yolov5s6change, yolov5x6
 
 def parse_opt():
     parser = argparse.ArgumentParser()
@@ -41,8 +42,13 @@ def parse_opt():
     parser.add_argument('--opt_level', type=int, default=4, help='optimization level')
     parser.add_argument('--post_mode', type=int, default=0, help='set yolov5 post model type')
     parser.add_argument('--quant', action='store_true', help='INT8 quantization')
-    parser.add_argument('--quant_images', type=str, default='../../../../../../dataset/ilsvrc2012/image/', help='quant images dir')
-    parser.add_argument('--quant_wscale', type=str, default='max_c', help='quant wscale. "power2" : 取比最大值大的2^n作为scale ; "max" : 取最大值作为scale; "max_c" : 逐通道取最大值作为scale')
+    parser.add_argument('--quant_images', type=str, default='/home/xiarenhuan/lynxi-model-zoo/dataset/coco/images/val2017', help='quant images dir')
+    parser.add_argument('--quant_wscale', type=str, default='percentile_c', help='quant wscale. "power2" : 取比最大值大的2^n作为scale ; "max" : 取最大值作为scale; "max_c" : 逐通道取最大值作为scale')
+    parser.add_argument('--lut_opt', type=int, default=0, help='lut_opt level')
+    parser.add_argument('--mincutsize', type=int, default=0, help='mincutsize')
+    parser.add_argument('--pattern_json_path', type=str, default='', help='pattern_json_path')
+
+
     opt = parser.parse_args()
 
     return opt
@@ -72,6 +78,27 @@ if __name__ == '__main__':
 
     print(opt.output_path)
 
+    # custom_opt = [pass_function.OptYolov5()]
+    optimize_dic = {
+        'yolov5n': {'lut_opt': 1 , 'mincutsize':0},
+        'yolov5s': {'lut_opt': 1 , 'mincutsize':0},
+        'yolov5m': {'lut_opt': 1 , 'mincutsize':0},
+        'yolov5l': {'lut_opt': 1 , 'mincutsize':10},
+        'yolov5x': {'lut_opt': 1 , 'mincutsize':5},
+        'yolov5n6': {'lut_opt': 1 , 'mincutsize':18},
+        'yolov5s6': {'lut_opt': 1 , 'mincutsize':18},
+        'yolov5m6': {'lut_opt': 1 , 'mincutsize':18},
+        'yolov5l6': {'lut_opt': 1 , 'mincutsize':10},
+        'yolov5x6': {'lut_opt': 1 , 'mincutsize':0},
+        }
+    if model_name in optimize_dic:
+        lut_opt = optimize_dic[model_name]['lut_opt']
+        mincutsize = optimize_dic[model_name]['mincutsize']
+        pattern_json_path = str(FILE.parents[0]) + '/yolov5_pattern_json_fp16'
+    else :
+        lut_opt = opt.lut_opt
+        mincutsize = opt.mincutsize
+        pattern_json_path = opt.pattern_json_path
     # Load model
     model = DetectMultiBackend(opt.model, fuse=False)
 
@@ -101,4 +128,8 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        custom_opt = {'singlegraph_before': [yolov5x6()], 'singlegraph_after':[yolov5s6change(), lyn.relay.transform.ConvResizeExchange()]},
+        mincutsize = mincutsize,
+        lut_opt = lut_opt,
+        pattern_json_path = pattern_json_path
     )

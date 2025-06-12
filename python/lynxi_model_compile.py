@@ -7,6 +7,16 @@ from pathlib import Path
 
 os.environ["DMLC_LOG_DEBUG"] = "0" # DEBUG日志标志 0关 1开
 
+# 解决部分模型因为不同版本torch导致api不兼容问题
+def remove_upsample_api(model_type, model):
+    import torch
+    if model_type.lower() == "pytorch" and isinstance(model, torch.nn.Module):
+        for m in model.modules():
+            if type(m) is torch.nn.Upsample and not hasattr(m, "recompute_scale_factor"):
+                print("remove recompute_scale_factor done")
+                m.recompute_scale_factor = None  # torch 1.11.0 compatility
+    return model
+
 # 定义模型编译函数
 def build_model(
         model,
@@ -36,7 +46,7 @@ def build_model(
     if "inputs_dict" in kwargs.keys():
         inputs_dict = kwargs["inputs_dict"]
         kwargs.pop("inputs_dict")
-    else:
+    if inputs_dict is None:
         input_shapes = None
         if len(imgsz) == 2:
             input_shapes = [1, 3, imgsz[0], imgsz[1]]
@@ -59,6 +69,8 @@ def build_model(
                 jpgs.append(os.path.join(root,f))
         # print("jpgs:", jpgs)
 
+        # 仅对于单输入有效
+        input_shapes = inputs_dict[input_nodes[0]][0]
         import cv2
         for fname in jpgs:
             image = cv2.imread(fname)
@@ -68,6 +80,8 @@ def build_model(
             dataset.append({input_nodes[0]:tempdata})
         ### 生成qconf参数
         qconf = lyn.qconf(dataset, wscale=quant_wscale)
+
+    remove_upsample_api(model_type=model_type, model=model)
 
     # 步骤a：使用lyn.DLModel将模型转换为算子图
     mod = lyn.DLModel()

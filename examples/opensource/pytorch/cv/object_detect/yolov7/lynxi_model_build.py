@@ -24,6 +24,7 @@ if str(PYTHON_COMMON_ROOT) not in sys.path:
 from lynxi_model_compile import build_model
 
 import lyngor as lyn
+import pass_function
 
 def parse_opt():
     parser = argparse.ArgumentParser()
@@ -46,6 +47,9 @@ def parse_opt():
     parser.add_argument('--quant', action='store_true', help='INT8 quantization')
     parser.add_argument('--quant_images', type=str, default='../../../../../../dataset/ilsvrc2012/image/', help='quant images dir')
     parser.add_argument('--quant_wscale', type=str, default='max_c', help='quant wscale. "power2" : 取比最大值大的2^n作为scale ; "max" : 取最大值作为scale; "max_c" : 逐通道取最大值作为scale')
+    parser.add_argument('--lut_opt', type=int, default=0, help='lut_opt level')
+    parser.add_argument('--mincutsize', type=int, default=0, help='mincutsize')
+    parser.add_argument('--pattern_json_path', type=str, default='', help='pattern_json_path')
     opt = parser.parse_args()
 
     return opt
@@ -74,6 +78,28 @@ if __name__ == '__main__':
         opt.output_path = out_path
 
     print(opt.output_path)
+
+    custom_opt={'splitgraph_before':[pass_function.SliceAddSliceRewrite(), pass_function.SliceToSpacetodepth()],
+#                'singlegraph_before':[pass_function.YoloSplit(), pass_function.FoldConstant(),],
+                    'singlegraph_after': [pass_function.OptYolov7()]}
+    optimize_dic = {
+        'yolov7-tiny': {'lut_opt': 0 , 'mincutsize':0},
+        'yolov7': {'lut_opt': 1 , 'mincutsize':0},
+        'yolov7x': {'lut_opt': 1 , 'mincutsize':0},
+        'yolov7-w6': {'lut_opt': 1 , 'mincutsize':0},
+        'yolov7-e6': {'lut_opt': 1 , 'mincutsize':0},
+        'yolov7-d6': {'lut_opt': 1 , 'mincutsize':3},
+        'yolov7-e6e': {'lut_opt': 1 , 'mincutsize':0},
+        }
+
+    if model_name in optimize_dic:
+        lut_opt = optimize_dic[model_name]['lut_opt']
+        mincutsize = optimize_dic[model_name]['mincutsize']
+        pattern_json_path = str(FILE.parents[0]) + '/pattern_json'
+    else :
+        lut_opt = opt.lut_opt
+        mincutsize = opt.mincutsize
+        pattern_json_path = opt.pattern_json_path
 
     # Load model
     model = attempt_load(opt.model, map_location=torch.device('cpu'))
@@ -105,4 +131,8 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        custom_opt = custom_opt,
+        mincutsize = mincutsize,
+        lut_opt = lut_opt,
+        pattern_json_path = pattern_json_path
     )

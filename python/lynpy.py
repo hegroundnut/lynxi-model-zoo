@@ -365,6 +365,8 @@ class Model(object):
         self.input_size = 0
         self.output_size = 0
         self.batch_size = 0
+        self.run_batch = 1
+        self.n_sclice = 1
         self.__model_desc = None
 
         self.context, ret = sdk.lyn_create_context(self.dev_id)
@@ -400,13 +402,17 @@ class Model(object):
         assert ret == 0
 
         self.__model_desc, ret = sdk.lyn_model_get_desc(self.model)
-        self.batch_size = self.__model_desc.inputTensorAttrArray[0].batchSize
+        self.run_batch = self.__model_desc.inputTensorAttrArray[0].batchSize
+        hight_dim = self.__model_desc.inputTensorAttrArray[0].dims[0]
+        self.n_sclice, ret = sdk.lyn_model_get_batch_base(self.model)
+
+        self.batch_size = hight_dim * self.run_batch
 
         self.input_size, ret = sdk.lyn_model_get_input_data_total_len(self.model)
         self.output_size, ret = sdk.lyn_model_get_output_data_total_len(self.model)
 
-        self.input_size *= self.batch_size
-        self.output_size *= self.batch_size
+        self.input_size *= self.run_batch
+        self.output_size *= self.run_batch
 
     def unload(self):
         '''unload model'''
@@ -418,7 +424,7 @@ class Model(object):
     def infer(self, input: Tensor, output: Tensor=None) -> Tensor:
         '''do infering, can set output tensor or create automatic'''
         assert self.model != None
-        assert input.data_size == self.input_size, 'required {}, input {}'.format(self.data_size, input.data_size)
+        assert input.data_size == self.input_size, 'required {}, input {}'.format(self.input_size, input.data_size)
 
         self.__input = input
         if output is not None:
@@ -430,7 +436,7 @@ class Model(object):
         sdk.lyn_set_current_context(self.context)
         assert 0 == sdk.lyn_execute_model_async(self.stream, self.model,
                                             self.__input.devptr, self.__output.devptr,
-                                            self.batch_size)
+                                            self.run_batch)
 
         if self.sync == True:
             assert 0 == sdk.lyn_synchronize_stream(self.stream)
@@ -471,8 +477,8 @@ class Model(object):
                 batch_list = [self.output_tensor()]
             else:
                 split_size = []
-                for i in range(self.batch_size):
-                    split_size.append(self.__model_desc.outputDataLen)
+                for i in range(self.run_batch // self.n_sclice):
+                    split_size.append(self.__model_desc.outputDataLen * self.n_sclice)
                 batch_list = self.output_tensor().split(split_size)
 
             shape_list = []
@@ -481,11 +487,12 @@ class Model(object):
             tensor_num = self.__model_desc.outputTensorAttrArrayNum
             for i in range(tensor_num):
                 shape, ret = sdk.lyn_model_get_output_tensor_dims_by_index(self.model, i)
+                new_shape = (shape[0] * self.n_sclice, *shape[1:]) if len(shape) > 1 else (shape[0] * self.n_sclice, )
                 dtype = self.__model_desc.outputTensorAttrArray[i].dtype
                 size = self.__model_desc.outputTensorAttrArray[i].dataLen
-                shape_list.append(shape)
+                shape_list.append(new_shape)
                 dtype_list.append(SDK_DTYPE[dtype])
-                tensor_size.append(size)
+                tensor_size.append(size * self.n_sclice)
 
             for batch in batch_list:
                 tensor_list = batch.split(tensor_size)
@@ -515,8 +522,8 @@ class Model(object):
                 batch_list = [self.input_tensor()]
             else:
                 split_size = []
-                for i in range(self.batch_size):
-                    split_size.append(self.__model_desc.inputDataLen)
+                for i in range(self.run_batch // self.n_sclice):
+                    split_size.append(self.__model_desc.inputDataLen * self.n_sclice)
                 batch_list = self.input_tensor().split(split_size)
 
             shape_list = []

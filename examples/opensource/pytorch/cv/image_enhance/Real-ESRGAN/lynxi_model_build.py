@@ -14,11 +14,46 @@ PYTHON_COMMON_ROOT = FILE.parents[6] / 'python'
 if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
-from basicsr.archs.rrdbnet_arch import RRDBNet
+try:
+    from basicsr.archs.rrdbnet_arch import RRDBNet
+except Exception as e:
+    if isinstance(e, ModuleNotFoundError) and not "functional_tensor" in str(e):
+        raise e
+    import site
+    import re
+    pkg_root = site.getsitepackages()[0]
+    basicsr_pkg_file = os.path.join(pkg_root, 'basicsr', 'data', 'degradations.py')
+    if os.path.exists(basicsr_pkg_file):
+        # 读取文件内容
+        with open(basicsr_pkg_file, 'r') as file:
+            file_content = file.read()
+
+        # 使用正则表达式进行替换
+        new_content = re.sub(
+            r'from torchvision\.transforms\.functional_tensor import rgb_to_grayscale',
+            '# from torchvision.transforms.functional_tensor import rgb_to_grayscale\\nfrom torchvision.transforms.functional import rgb_to_grayscale',
+            file_content
+        )
+
+        try:
+            # 将新内容写回文件
+            with open(basicsr_pkg_file, 'w') as file:
+                file.write(new_content)
+        except:
+            raise f"I have no right to modify the file, please modify by yourself like that:\n \
+                File: {basicsr_pkg_file}\n \
+                modify: line:8\n \
+                    from torchvision.transforms.functional_tensor import rgb_to_grayscale\n \
+                    change to:\n \
+                    from torchvision.transforms.functional import rgb_to_grayscale"
+        from basicsr.archs.rrdbnet_arch import RRDBNet
+    else:
+        raise FileNotFoundError(f'basicsr does not install, please check your python site packages')
 
 from lynxi_model_compile import build_model
 
 import lyngor as lyn
+import pass_function
 
 def parse_opt():
     parser = argparse.ArgumentParser()
@@ -63,6 +98,11 @@ if __name__ == '__main__':
         opt.output_path = out_path
 
     print(opt.output_path)
+    custom_opt = {
+        'singlegraph_after': [
+            pass_function.YoloSplit(),
+            pass_function.YoloSplit_add(),],
+    }
 
     # Load model
     model = RRDBNet(num_in_ch=3, num_out_ch=3, num_feat=64, num_block=6, num_grow_ch=32, scale=4)
@@ -90,4 +130,5 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        custom_opt=custom_opt,
     )

@@ -23,6 +23,7 @@ if str(PYTHON_COMMON_ROOT) not in sys.path:
 from lynxi_model_compile import build_model
 
 import lyngor as lyn
+import pass_function
 
 def parse_opt():
     parser = argparse.ArgumentParser()
@@ -95,8 +96,15 @@ if __name__ == '__main__':
     if opt.output_path is None:
         opt.output_path = out_path
 
-    print(opt.output_path)
+    #优化编译参数设置
+    optimize_dic = {
+         'yolor-w6': {'fit_opt':lyn.Act.SILU_FAST},      #7.8fps
+        }
+    if model_name in optimize_dic:
+        lyn.apu_fit_activation = optimize_dic[model_name]['fit_opt']
 
+    print(opt.output_path)
+    custom_opt = {'singlegraph_before': [pass_function.SliceAddSliceRewrite(), pass_function.SliceToSpacetodepth()]}
     build_model(
         opt.model,
         model_type=opt.model_type,
@@ -118,4 +126,5 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        custom_opt=custom_opt,
     )

@@ -12,8 +12,8 @@
 - [x] lyndriver
 
 当前发布版本使用匹配软件版本如下：
-- LynSDK&LynDriver V1.20.3
-- Lyngor V1.19.2
+- LynSDK&LynDriver V1.23.0
+- Lyngor V1.21.1
 
 ``` shell
 git clone https://gitee.com/Lynxi/lynxi-model-zoo.git

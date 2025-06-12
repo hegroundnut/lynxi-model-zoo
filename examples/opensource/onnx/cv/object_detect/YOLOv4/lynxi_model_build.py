@@ -24,6 +24,7 @@ if str(PYTHON_COMMON_ROOT) not in sys.path:
 from lynxi_model_compile import build_model
 
 import lyngor as lyn
+from pass_function import yolov6t_concat_conv, YoloSplit, InceptionV4DelTransform
 os.environ["DMLC_LOG_DEBUG"] = "0" # DEBUG日志标志 0关 1开
 
 def parse_opt():

@@ -21,6 +21,7 @@ if str(PYTHON_COMMON_ROOT) not in sys.path:
 from lynxi_model_compile import build_model
 
 import lyngor as lyn
+from pass_function import SliceToSpacetodepthTransform, QuantizeGeneric, YoloSplit,SliceAddSliceRewrite,SliceToSpacetodepth
 
 def parse_opt():
     parser = argparse.ArgumentParser()
@@ -98,4 +99,9 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        # custom_opt=[
+        #             SliceToSpacetodepthTransform(),
+        #             QuantizeGeneric(),
+        #             ]
+        custom_opt = {'singlegraph_before':[YoloSplit(),SliceAddSliceRewrite(),SliceToSpacetodepth()]}
     )

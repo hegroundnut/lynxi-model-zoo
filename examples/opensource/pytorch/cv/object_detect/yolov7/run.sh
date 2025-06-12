@@ -6,18 +6,22 @@ PROJECT_ROOT=${SAMPLE_ROOT}'/../../../../../../'
 # Log functions
 function Error() {
     msg=${*:1}
-    echo -e "\e[31m[ERROR] ${msg} \e[0m"
+    timestamp=$(date +"%Y-%m-%d %H:%M:%S")
+    echo -e "\e[31m[ERROR] ${timestamp} ${msg} \e[0m"
 }
 
 function Info() {
     msg=${*:1}
-    echo -e "\e[32m[INFO] ${msg} \e[0m"
+    timestamp=$(date +"%Y-%m-%d %H:%M:%S")
+    echo -e "\e[32m[INFO]${timestamp} ${msg} \e[0m"
 }
 
 function Warr() {
     msg=${*:1}
-    echo -e "\e[33m[Warrning] ${msg} \e[0m"
+    timestamp=$(date +"%Y-%m-%d %H:%M:%S")
+    echo -e "\e[33m[Warrning] ${timestamp} ${msg} \e[0m"
 }
+
 
 # compile model
 function Build_model() {
@@ -93,7 +97,18 @@ function Run_compare() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path} | grep "${net_name}_b${batch_size}")
+    if [[ $net_name == *"yolov7-tiny"* ]]; then
+        # 使用 '-' 作为分隔符分割字符串
+        IFS='-' read -r model_base model_type model_size <<< "$model_name"
+
+        model_names=$(ls ${model_path} | grep "yolov7-tiny_b${batch_size}_h${model_size}")
+    else
+        if [[ $net_name == "yolov7-e6e_6" ]]; then
+            model_names=$(ls ${model_path} | grep "yolov7-e6e_b${batch_size}")
+        else
+            model_names=$(ls ${model_path} | grep "${net_name}_b${batch_size}")
+        fi
+    fi
 
     for name in ${model_names}
     do
@@ -143,7 +158,18 @@ function Run_val() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path} | grep "${net_name}_b${batch_size}")
+    if [[ $net_name == *"yolov7-tiny"* ]]; then
+        # 使用 '-' 作为分隔符分割字符串
+        IFS='-' read -r model_base model_type model_size <<< "$model_name"
+
+        model_names=$(ls ${model_path} | grep "yolov7-tiny_b${batch_size}_h${model_size}")
+    else
+        if [[ $net_name == "yolov7-e6e_6" ]]; then
+            model_names=$(ls ${model_path} | grep "yolov7-e6e_b${batch_size}")
+        else
+            model_names=$(ls ${model_path} | grep "${net_name}_b${batch_size}")
+        fi
+    fi
 
     for name in ${model_names}
     do
@@ -178,7 +204,18 @@ function Run_perf() {
     # 自动获取当前lyngor版本编译生成物
     model_path='./runtime/'$(python3 -c "import lyngor; print(f'Lyngor_{lyngor.version}_{lyngor.build_version}')" |xargs bash -c 'ls ./runtime | grep ${0}')
 
-    model_names=$(ls ${model_path} | grep "${net_name}_b${batch_size}")
+    if [[ $net_name == *"yolov7-tiny"* ]]; then
+        # 使用 '-' 作为分隔符分割字符串
+        IFS='-' read -r model_base model_type model_size <<< "$model_name"
+
+        model_names=$(ls ${model_path} | grep "yolov7-tiny_b${batch_size}_h${model_size}")
+    else
+        if [[ $net_name == "yolov7-e6e_6" ]]; then
+            model_names=$(ls ${model_path} | grep "yolov7-e6e_b${batch_size}")
+        else
+            model_names=$(ls ${model_path} | grep "${net_name}_b${batch_size}")
+        fi
+    fi
 
     for name in ${model_names}
     do
@@ -339,7 +376,7 @@ declare -A model_list_dict
 model_list_dict["yolov7"]="./weights/yolov7.pt"
 model_list_dict["yolov7x"]="./weights/yolov7x.pt"
 model_list_dict["yolov7-tiny-320"]="./weights/yolov7-tiny.pt"
-# model_list_dict["yolov7-tiny-416_"]="./weights/yolov7-tiny.pt"
+model_list_dict["yolov7-tiny-416"]="./weights/yolov7-tiny.pt"
 model_list_dict["yolov7-w6"]="./weights/yolov7-w6.pt"
 model_list_dict["yolov7-e6"]="./weights/yolov7-e6.pt"
 model_list_dict["yolov7-d6"]="./weights/yolov7-d6.pt"
@@ -353,12 +390,12 @@ do
     Info "start to do ${model_name}"
     runtime_model_path=${model_list_dict[$model_name]}
 
-    if [[ $model_name == *"6" ]]; then
+    if [[ $model_name =~ yolov7-(e6e_6|e6|w6)$ ]]; then
         model_shape=1280
         x7_mode=1
     elif [[ $model_name =~ yolov7-tiny-320$ ]]; then
         model_shape=320
-    elif [[ $model_name =~ yolov7-tiny-416_$ ]]; then
+    elif [[ $model_name =~ yolov7-tiny-416$ ]]; then
         model_shape=416
     else
         model_shape=640

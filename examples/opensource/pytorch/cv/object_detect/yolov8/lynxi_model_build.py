@@ -22,6 +22,7 @@ if str(PYTHON_COMMON_ROOT) not in sys.path:
 from lynxi_model_compile import build_model
 
 import lyngor as lyn
+import pass_function
 
 def parse_opt():
     parser = argparse.ArgumentParser()
@@ -43,6 +44,8 @@ def parse_opt():
     parser.add_argument('--quant', action='store_true', help='INT8 quantization')
     parser.add_argument('--quant_images', type=str, default='../../../../../../dataset/ilsvrc2012/image/', help='quant images dir')
     parser.add_argument('--quant_wscale', type=str, default='max_c', help='quant wscale. "power2" : 取比最大值大的2^n作为scale ; "max" : 取最大值作为scale; "max_c" : 逐通道取最大值作为scale')
+    parser.add_argument('--lut_opt', type=int, default=0, help='lut_opt level')
+    parser.add_argument('--mincutsize', type=int, default=0, help='mincutsize')
     opt = parser.parse_args()
 
     return opt
@@ -68,6 +71,22 @@ if __name__ == '__main__':
         opt.output_path = out_path
 
     print(opt.output_path)
+
+    #优化编译参数设置
+    custom_opt = [pass_function.Yolov8()]
+    optimize_dic = {
+        'yolov8n': {'lut_opt': 1 , 'mincutsize':10},
+        'yolov8s': {'lut_opt': 1 , 'mincutsize':10},
+        'yolov8m': {'lut_opt': 1 , 'mincutsize':0},
+        'yolov8l': {'lut_opt': 1 , 'mincutsize':20},
+        'yolov8x': {'lut_opt': 1 , 'mincutsize':20},
+        }
+    if model_name in optimize_dic:
+        lut_opt = optimize_dic[model_name]['lut_opt']
+        mincutsize = optimize_dic[model_name]['mincutsize']
+    else :
+        lut_opt = opt.lut_opt
+        mincutsize = opt.mincutsize
 
     # Load model
     model = AutoBackend(opt.model, fuse=False)
@@ -97,4 +116,7 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        custom_opt=custom_opt,
+        lut_opt = lut_opt,
+        mincutsize = mincutsize,
     )

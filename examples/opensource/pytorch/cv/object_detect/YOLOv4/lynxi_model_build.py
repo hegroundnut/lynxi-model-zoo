@@ -19,8 +19,10 @@ if str(PYTHON_COMMON_ROOT) not in sys.path:
     sys.path.append(str(PYTHON_COMMON_ROOT))  # add PYTHON_COMMON_ROOT to PATH
 
 from lynxi_model_compile import build_model
+import pass_function
 
 import lyngor as lyn
+
 os.environ["DMLC_LOG_DEBUG"] = "0" # DEBUG日志标志 0关 1开
 
 def parse_opt():
@@ -49,7 +51,6 @@ def parse_opt():
 
     return opt
 
-
 def load_model(cfg, imgsz, modelpath):
 
     device = torch.device('cpu')
@@ -73,6 +74,29 @@ if __name__ == '__main__':
     model_name = Path(opt.model).stem
 
     cfg = f'./PyTorch_YOLOv4/cfg/{model_name}.cfg' if model_name == 'yolov4' else opt.model.replace('.weights', '.cfg')
+    
+    optimize_dic = {
+            'yolov4-512':{'core_mem_mode':'bank', 'num_cores':25, 'post_mode':500, 'lut_opt':0},
+            'yolov4-csp':{'core_mem_mode':'bank', 'num_cores':25, 'post_mode':500, 'lut_opt':0},
+            'yolov4-csp-swish':{'core_mem_mode':'bank', 'num_cores':25, 'post_mode':500, 'lut_opt':2},
+            'yolov4-csp-x-swish':{'core_mem_mode':'bank', 'num_cores':25, 'post_mode':500, 'lut_opt':0},
+    }
+    model_name = opt.arch
+    if model_name in optimize_dic:
+        core_mem_mode = optimize_dic[model_name]['core_mem_mode']
+        num_cores = optimize_dic[model_name]['num_cores']
+        post_mode = optimize_dic[model_name]['post_mode']
+        lut_opt = optimize_dic[model_name]['lut_opt']
+    else:
+        core_mem_mode = 'auto'
+        num_cores = 0
+        post_mode = opt.post_mode
+        lut_opt = 0
+    custom_opt = None
+    optimize_pass = ['yolov4-512']
+    if model_name in optimize_pass:
+        custom_opt = [pass_function.OptYolov4()]    
+    
 
     print(cfg)
     model = load_model(cfg, (opt.imgsz[1], opt.imgsz[0]), opt.model)
@@ -82,7 +106,7 @@ if __name__ == '__main__':
     save_name = opt.model.replace('.weights', '.pt')
     torch.save(model, save_name)
 
-    opt.model = save_name
+    opt.model = model
 
     ### 生成物路径
     save_root = f"runtime/Lyngor_{lyn.version}_{lyn.build_version}"
@@ -117,10 +141,15 @@ if __name__ == '__main__':
         out_transpose_axis=opt.out_transpose_axis,
         build_mode=opt.build_mode,
         opt_level=opt.opt_level,
-        post_mode=opt.post_mode,
+        post_mode=post_mode,
         output_path=opt.output_path,
         quant=opt.quant,
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        core_mem_mode=core_mem_mode,
+        num_cores=num_cores,
+        lut_opt=lut_opt,
+        custom_opt=custom_opt,
+        
     )
