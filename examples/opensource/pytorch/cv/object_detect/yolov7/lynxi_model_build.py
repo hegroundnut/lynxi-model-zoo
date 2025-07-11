@@ -105,7 +105,7 @@ if __name__ == '__main__':
     model = attempt_load(opt.model, map_location=torch.device('cpu'))
     # model.model[-1].export = True
     model.model[-1].lynxi_compile = True
-    
+
     model.eval()
 
     opt.model = model

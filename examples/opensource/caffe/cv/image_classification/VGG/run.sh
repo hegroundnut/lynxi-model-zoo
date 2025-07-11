@@ -53,7 +53,7 @@ function Build_model() {
         if [ $count -gt 0 ]; then
             msg="start do model: ${model} with quant"
             Info $msg
-            python3 ${PROJECT_ROOT}/python/lynxi_model_compile.py \
+            python3 lynxi_model_build.py \
                 --model ${prototxt_path} \
                 --weight ${model} \
                 --batch_size ${batch_size}  \

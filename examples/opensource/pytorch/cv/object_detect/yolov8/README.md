@@ -117,15 +117,15 @@ python3 lynxi_val.py --data coco.yaml \
 | yolov8m               | float32   | 1          | 0.671  | Pytorch   |  -   |
 | yolov8l               | float32   | 1          | 0.696  | Pytorch   |  -   |
 | yolov8x               | float32   | 1          | 0.707  | Pytorch   |  -   |
-| yolov8n_b1_h640_w640  | float16   | 1          | 0.525  | lyngor    |  127 |
+| yolov8n_b1_h640_w640  | float16   | 1          | 0.52   | lyngor    |  262 |
 | yolov8n_b1_h640_w640  | int8      | 1          | 0.497  | lyngor    |  125 |
-| yolov8s_b1_h640_w640  | float16   | 1          | 0.617  | lyngor    |  70  |
+| yolov8s_b1_h640_w640  | float16   | 1          | 0.612  | lyngor    |  153 |
 | yolov8s_b1_h640_w640  | int8      | 1          | 0.585  | lyngor    |  74  |
-| yolov8m_b1_h640_w640  | float16   | 1          | 0.670  | lyngor    |  27  |
+| yolov8m_b1_h640_w640  | float16   | 1          | 0.666  | lyngor    |  80  |
 | yolov8m_b1_h640_w640  | int8      | 1          | 0.646  | lyngor    |  34  |
-| yolov8l_b1_h640_w640  | float16   | 1          | 0.696  | lyngor    |  10  |
+| yolov8l_b1_h640_w640  | float16   | 1          | 0.692  | lyngor    |  40  |
 | yolov8l_b1_h640_w640  | int8      | 1          | 0.668  | lyngor    |  16  |
-| yolov8x_b1_h640_w640  | float16   | 1          | 0.706  | lyngor    |   6  |
+| yolov8x_b1_h640_w640  | float16   | 1          | 0.702  | lyngor    |  23  |
 | yolov8x_b1_h640_w640  | int8      | 1          | 0.690  | lyngor    |   8  |
 
 ## 4. 免责声明

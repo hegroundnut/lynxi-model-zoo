@@ -216,28 +216,28 @@ function check_code() {
 
         # check commit
         commit_msg=$(git log -1 --pretty=%B);
-        if [ "$commit_msg" == 'yolov5_plate_fix_detect_datasets' ]
+        if [ "$commit_msg" == 'update torch version' ]
         then
             Info 'yolov5-plate code done'
         else
             git checkout b615918e5880fc79df526844f4ba7db415e46c31
             # 修改代码
             # 查询patch状态
-            git apply --stat  ../patch/0001-yolov5_plate_fix_detect_datasets.patch
+            git apply --stat  ../patch/0001-update_torch_version.patch
             if [ $? -ne 0 ];
             then
                 echo "[ERROE] patch error, pls check commitid"
                 exit 1
             fi
             # 检查patch是否能正常合入（无提示则正常）
-            git apply --check ../patch/0001-yolov5_plate_fix_detect_datasets.patch
+            git apply --check ../patch/0001-update_torch_version.patch
             if [ $? -ne 0 ];
             then
                 echo "[ERROE] patch error, pls check patch"
                 exit 1
             fi
             # 打入patch
-            git am ../patch/0001-yolov5_plate_fix_detect_datasets.patch
+            git am ../patch/0001-update_torch_version.patch --ignore-whitespace
 
             if [ $? -ne 0 ];
             then

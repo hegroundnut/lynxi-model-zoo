@@ -129,10 +129,10 @@ python3 val.py --data ./yolov7/data/coco.yaml \
 | yolov7-e6                                              | float32   | 1          | 0.733 | Pytorch   |  -   | 
 | yolov7-d6                                              | float32   | 1          | 0.736 | Pytorch   |  -   | 
 | yolov7-e6e                                             | float32   | 1          | 0.739 | Pytorch   |  -   | 
-| yolov7-tiny_b1_h320_w320_c3_iuint8_ofloat16_0000       | float32   | 1          | 0.446 | Pytorch   | 440  | 
-| yolov7-tiny_b1_h320_w320_c3_iuint8_ofloat16_0000_quant | float32   | 1          | 0.440 | Pytorch   | 573  | 
-| yolov7-tiny_b1_h416_w416_c3_iuint8_ofloat16_0000       | float32   | 1          | 0.499 | Pytorch   | 345  | 
-| yolov7-tiny_b1_h416_w416_c3_iuint8_ofloat16_0000_quant | float32   | 1          | 0.492 | Pytorch   | 428  | 
+| yolov7-tiny_b1_h320_w320_c3_iuint8_ofloat16_0000       | float16   | 1          | 0.446 | Pytorch   | 440  | 
+| yolov7-tiny_b1_h320_w320_c3_iuint8_ofloat16_0000_quant | int8      | 1          | 0.440 | Pytorch   | 573  | 
+| yolov7-tiny_b1_h416_w416_c3_iuint8_ofloat16_0000       | float16   | 1          | 0.499 | Pytorch   | 345  | 
+| yolov7-tiny_b1_h416_w416_c3_iuint8_ofloat16_0000_quant | int8      | 1          | 0.492 | Pytorch   | 428  | 
 | yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000            | float16   | 1          | 0.695 | lyngor    | 25   |
 | yolov7_b1_h640_w640_c3_iuint8_ofloat16_0000_quant      | int8      | 1          | 0.673 | lyngor    | 22   |
 | yolov7x_b1_h640_w640_c3_iuint8_ofloat16_0000           | float16   | 1          | 0.709 | lyngor    | 15   |

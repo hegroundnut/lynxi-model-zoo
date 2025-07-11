@@ -137,4 +137,5 @@ if __name__ == '__main__':
         quant_images=opt.quant_images,
         quant_wscale=opt.quant_wscale,
         run_batch=opt.batch_size,
+        custom_opt={'singlegraph_before':[yolov6t_concat_conv()], 'singlegraph_after':[YoloSplit(), lyn.relay.transform.FoldConstant(), InceptionV4DelTransform()]}
     )

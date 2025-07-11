@@ -55,7 +55,7 @@ function Build_model() {
                                          --batch_size ${batch_size} \
                                          --quant \
                                          --quant_images ${quant_images_path} \
-                                         --mean 104 117 123 
+                                         --mean 104 117 123
 
             if [ $? -ne 0 ]
             then
@@ -123,7 +123,7 @@ function Run_val() {
     then
         model_list=()
         msg="skip framework val"
-        Info $msg 
+        Info $msg
     else
         model_list=($torch_model)
     fi
@@ -145,7 +145,7 @@ function Run_val() {
         Info $msg
         python3 lynxi_val.py --model ${name} \
                              --cuda False \
-                             --voc_root ${runtime_dataset_root} 
+                             --voc_root ${runtime_dataset_root}
 
         if [ $? -ne 0 ]
         then
@@ -218,28 +218,28 @@ function check_code() {
 
         # check commit
         commit_msg=$(git log -1 --pretty=%B);
-        if [ "$commit_msg" == 'ssd patch v3' ]
+        if [ "$commit_msg" == 'ssd patch v4' ]
         then
             Info 'ssd code done'
         else
             git checkout 5b0b77faa955c1917b0c710d770739ba8fbff9b7
             # 修改代码
             # 查询patch状态
-            git apply --stat  ../patch/0001-ssd-patch-v3.patch
+            git apply --stat  ../patch/0001-ssd-patch-v4.patch
             if [ $? -ne 0 ];
             then
                 echo "[ERROE] patch error, pls check commitid"
                 exit 1
             fi
             # 检查patch是否能正常合入（无提示则正常）
-            git apply --check ../patch/0001-ssd-patch-v3.patch
+            git apply --check ../patch/0001-ssd-patch-v4.patch --ignore-whitespace
             if [ $? -ne 0 ];
             then
                 echo "[ERROE] patch error, pls check patch"
                 exit 1
             fi
             # 打入patch
-            git am ../patch/0001-ssd-patch-v3.patch
+            git am ../patch/0001-ssd-patch-v4.patch --ignore-whitespace
 
             if [ $? -ne 0 ];
             then
@@ -247,7 +247,7 @@ function check_code() {
                 exit 1
             fi
         fi
-        
+
         cd ..
     else
         Warr "pls download ssd code from ${source_file} and retry"

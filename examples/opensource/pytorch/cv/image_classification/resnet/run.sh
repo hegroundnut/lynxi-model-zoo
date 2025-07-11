@@ -215,7 +215,7 @@ function check_dataset() {
 }
 
 # 1. load config
-batch_list=(1 4)
+batch_list=(1 4 8 16)
 model_list=("resnet18" "resnet34" "resnet50"  "resnet101" "resnet152")
 file_conf="./config/user.conf"
 

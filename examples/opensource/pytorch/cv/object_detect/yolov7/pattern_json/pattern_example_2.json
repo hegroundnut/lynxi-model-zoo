@@ -1,0 +1,316 @@
+{
+    "graph": {
+        "nodes": [
+            {
+                "name": "VcCastNode0",
+                "type": "eAPU_PRIM_VC_CAST"
+            },
+            {
+                "name": "VcMcConv0",
+                "type": "eAPU_PRIM_MC_CONV"
+            },
+            {
+                "name": "const_VcMcConv0_0",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "VcMcConv1",
+                "type": "eAPU_PRIM_MC_CONV"
+            },
+            {
+                "name": "const_VcMcConv1_0",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "const_VcMcConv1_1",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "VcLutNode0",
+                "type": "eAPU_PRIM_VC_LUT"
+            },
+            {
+                "name": "const_VcLut0",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "VcMcConv2",
+                "type": "eAPU_PRIM_MC_CONV"
+            },
+            {
+                "name": "const_VcMcConv2_0",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "const_VcMcConv2_1",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "VcLutNode1",
+                "type": "eAPU_PRIM_VC_LUT"
+            },
+            {
+                "name": "const_VcLut1",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "VcMcConv3",
+                "type": "eAPU_PRIM_MC_CONV"
+            },
+            {
+                "name": "const_VcMcConv3_0",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "const_VcMcConv3_1",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "VcLutNode2",
+                "type": "eAPU_PRIM_VC_LUT"
+            },
+            {
+                "name": "const_VcLut2",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "VcPoolNode0",
+                "type": "eAPU_PRIM_VC_POOL"
+            },
+            {
+                "name": "VcMcConv4",
+                "type": "eAPU_PRIM_MC_CONV"
+            },
+            {
+                "name": "const_VcMcConv4_0",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "const_VcMcConv4_1",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "VcLutNode3",
+                "type": "eAPU_PRIM_VC_LUT"
+            },
+            {
+                "name": "const_VcLut3",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "VconcatNode0",
+                "type": "eAPU_PRIM_VCONCAT"
+
+            }
+        ],
+        "edges": [
+            {
+                "src": "VcCastNode0",
+                "dst": "VcMcConv0",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_VcMcConv0_0",
+                "dst": "VcMcConv0",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "VcMcConv0",
+                "dst": "VcMcConv1",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_VcMcConv1_0",
+                "dst": "VcMcConv1",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "const_VcMcConv1_1",
+                "dst": "VcMcConv1",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 2
+                }
+            },
+            {
+                "src": "VcMcConv1",
+                "dst": "VcLutNode0",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_VcLut0",
+                "dst": "VcLutNode0",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "VcLutNode0",
+                "dst": "VcMcConv2",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_VcMcConv2_0",
+                "dst": "VcMcConv2",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "const_VcMcConv2_1",
+                "dst": "VcMcConv2",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 2
+                }
+            },
+            {
+                "src": "VcMcConv2",
+                "dst": "VcLutNode1",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_VcLut1",
+                "dst": "VcLutNode1",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "VcLutNode1",
+                "dst": "VcMcConv3",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_VcMcConv3_0",
+                "dst": "VcMcConv3",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "const_VcMcConv3_1",
+                "dst": "VcMcConv3",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 2
+                }
+            },
+            {
+                "src": "VcMcConv3",
+                "dst": "VcLutNode2",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_VcLut2",
+                "dst": "VcLutNode2",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "VcLutNode0",
+                "dst": "VcPoolNode0",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "VcPoolNode0",
+                "dst": "VcMcConv4",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_VcMcConv4_0",
+                "dst": "VcMcConv4",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "const_VcMcConv4_1",
+                "dst": "VcMcConv4",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 2
+                }
+            },
+            {
+                "src": "VcMcConv4",
+                "dst": "VcLutNode3",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_VcLut3",
+                "dst": "VcLutNode3",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "VcLutNode2",
+                "dst": "VconcatNode0",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "VcLutNode3",
+                "dst": "VconcatNode0",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            }
+        ]
+    },
+    "instance": {
+        "name": "pattern_example_2",
+        "level": 0
+    },
+    "debug": {
+        "graph_to_svg": true
+    }
+}

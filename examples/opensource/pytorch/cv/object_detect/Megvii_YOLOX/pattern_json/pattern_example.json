@@ -1,0 +1,167 @@
+{
+    "graph": {
+        "nodes": [
+            {
+                "name": "vccast",
+                "type": "eAPU_PRIM_VC_CAST"
+            },
+            {
+                "name": "mcconv0",
+                "type": "eAPU_PRIM_MC_CONV"
+            },
+            {
+                "name": "mcconv1",
+                "type": "eAPU_PRIM_MC_CONV"
+            },
+            {
+                "name": "vclut1",
+                "type": "eAPU_PRIM_VC_LUT"
+            },
+            {
+                "name": "mcconv2",
+                "type": "eAPU_PRIM_MC_CONV"
+            },
+            {
+                "name": "vclut2",
+                "type": "eAPU_PRIM_VC_LUT"
+            },
+
+
+            {
+                "name": "const_conv01",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "const_conv11",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "const_conv12",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "const_vclut1",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "const_conv21",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "const_conv22",
+                "type": "eAPU_PRIM_CONST"
+            },
+            {
+                "name": "const_vclut2",
+                "type": "eAPU_PRIM_CONST"
+            }
+
+        ],
+        "edges": [
+            {
+                "src": "vccast",
+                "dst": "mcconv0",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_conv01",
+                "dst": "mcconv0",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "mcconv0",
+                "dst": "mcconv1",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_conv11",
+                "dst": "mcconv1",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "const_conv12",
+                "dst": "mcconv1",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 2
+                }
+            },
+            {
+                "src": "mcconv1",
+                "dst": "vclut1",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_vclut1",
+                "dst": "vclut1",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "vclut1",
+                "dst": "mcconv2",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_conv21",
+                "dst": "mcconv2",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            },
+            {
+                "src": "const_conv22",
+                "dst": "mcconv2",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 2
+                }
+            },
+            {
+                "src": "mcconv2",
+                "dst": "vclut2",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 0
+                }
+            },
+            {
+                "src": "const_vclut2",
+                "dst": "vclut2",
+                "data": {
+                    "s_id": 0,
+                    "d_id": 1
+                }
+            }
+
+        ]
+    },
+    "instance": {
+        "name": "pattern_example",
+        "level": 0
+    },
+    "debug": {
+        "graph_to_svg": true
+    }
+}

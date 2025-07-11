@@ -65,14 +65,14 @@ def read_from_image(input_path, resize_size=256, crop_size=224, name='input.bin'
     return img
 
 def get_input(input='', name='input_uint8.bin', layout='NHWC', inputshape=[1, 224, 224, 3], is_rgb=False):
-    # ÅĞ¶ÏÊäÈë¶ş½øÖÆÎÄ¼şÊÇ·ñ´æÔÚ£¬¶ÁÈ¡ÊÇ·ñÕı³£
+    # åˆ¤æ–­è¾“å…¥äºŒè¿›åˆ¶æ–‡ä»¶æ˜¯å¦å­˜åœ¨ï¼Œè¯»å–æ˜¯å¦æ­£å¸¸
     if Path(name).exists():
         try:
             tmp_input = np.fromfile(name, dtype=np.uint8)
             tmp_input = tmp_input.reshape(inputshape)
             return tmp_input
         except:
-            # ¶ÁÈ¡ÎÄ¼şÊ§°Ü£¬×ª¶øÊ¹ÓÃÍ¼Æ¬ÊäÈë
+            # è¯»å–æ–‡ä»¶å¤±è´¥ï¼Œè½¬è€Œä½¿ç”¨å›¾ç‰‡è¾“å…¥
             tmp_input = read_from_image(input, name=name)
 
     else:
@@ -83,7 +83,7 @@ def get_input(input='', name='input_uint8.bin', layout='NHWC', inputshape=[1, 22
         tmp_input = tmp_input[:, :, ::-1]   # BGR2RGB
     batch_input = tmp_input[None, ...].repeat(inputshape[0], axis=0)
     Path(name).parent.mkdir(parents=True, exist_ok=True)
-    # ´æ´¢ÒÑ´¦ÀíºÃµÄÊäÈë
+    # å­˜å‚¨å·²å¤„ç†å¥½çš„è¾“å…¥
     batch_input.tofile(name)
     return batch_input
 
@@ -93,7 +93,7 @@ def model_compare_image(lynxi_model, framework_model, input='', mean=[0.0], vari
     framework_output_file = 'output_framework.bin'
     golden_input = get_input(input, str(name / apu_input_file), inputshape=inputshape, is_rgb=True)
 
-    # ÅĞ¶Ï¿ò¼ÜÊä³öÎÄ¼şÊÇ·ñ´æÔÚ£¬Èç¹û´æÔÚÔòÖ±½ÓÊ¹ÓÃ£¬²»´æÔÚÊ±ÀûÓÃÊäÈëÔÙ´ÎÍÆÀíÉú³É
+    # åˆ¤æ–­æ¡†æ¶è¾“å‡ºæ–‡ä»¶æ˜¯å¦å­˜åœ¨ï¼Œå¦‚æœå­˜åœ¨åˆ™ç›´æ¥ä½¿ç”¨ï¼Œä¸å­˜åœ¨æ—¶åˆ©ç”¨è¾“å…¥å†æ¬¡æ¨ç†ç”Ÿæˆ
     if (name / framework_output_file).exists():
         framework_out = np.fromfile(str(name / framework_output_file), dtype=np.float32)
     else:
@@ -105,7 +105,7 @@ def model_compare_image(lynxi_model, framework_model, input='', mean=[0.0], vari
         framework_out = framework_model(input_framework)[0]
         framework_out.tofile(str(name / framework_output_file))
 
-    # ÍÆÀíĞÂ±àÒëÉú³ÉÎïµÃµ½Êä³ö
+    # æ¨ç†æ–°ç¼–è¯‘ç”Ÿæˆç‰©å¾—åˆ°è¾“å‡º
     lynxi_out = lynxi_model(golden_input)[0]
     lynxi_out.tofile(str(name / apu_output_file))
     mse_diff = mse_loss(torch.from_numpy(lynxi_out).to(torch.float32).flatten(), torch.from_numpy(framework_out.flatten())).item()
@@ -127,7 +127,7 @@ if __name__ == "__main__":
     model_name = str(Path(args.model).parents[0].stem)
     build_version = str(Path(args.model).parents[1]).split('/')[-1]
 
-    # ÓÃÓÚ¶Ô±È²âÊÔµ¥ÕÅÊµ¼ÊÍ¼Æ¬Ê±±àÒëÉú³ÉÎïºÍÔ­Ê¼¿ò¼ÜÊä³ö²îÒì
+    # ç”¨äºå¯¹æ¯”æµ‹è¯•å•å¼ å®é™…å›¾ç‰‡æ—¶ç¼–è¯‘ç”Ÿæˆç‰©å’ŒåŸå§‹æ¡†æ¶è¾“å‡ºå·®å¼‚
     if TEST_GOLDEN is not None and TEST_GOLDEN.isdigit() and TEST_GOLDEN == '1':
         arch = Path(args.prototxt).stem
         is_quant = 'quant' in model_name
@@ -135,7 +135,7 @@ if __name__ == "__main__":
         save_path = generator_save_name(arch, inputshape=inputshape)
         mse_diff = model_compare_image(lynxi_model, framework_model, args.input, mean=args.mean, variance=args.variance, name=save_path, build_version=build_version, inputshape=inputshape, is_quant=is_quant)
 
-    # ÓÃÓÚ¶Ô±È²âÊÔËæ»úÊıÊäÈëÊ±±àÒëÉú³ÉÎïºÍÔ­Ê¼¿ò¼ÜÊä³ö²îÒì
+    # ç”¨äºå¯¹æ¯”æµ‹è¯•éšæœºæ•°è¾“å…¥æ—¶ç¼–è¯‘ç”Ÿæˆç‰©å’ŒåŸå§‹æ¡†æ¶è¾“å‡ºå·®å¼‚
     else:
         mse_diff = model_compare(lynxi_model, framework_model, num_loop=100, mean=args.mean, variance=args.variance)
     

@@ -1,15 +1,37 @@
-From b0a02c5f5a3c4a4baae7b8a3be3ef7465f197350 Mon Sep 17 00:00:00 2001
-From: "lynxi" <lynxi@lynxi.com>
+From a0fc7dceea001c2443e947fa830c588d09b412e2 Mon Sep 17 00:00:00 2001
+From: lynxi <lynxi@lynxi.com>
 Date: Mon, 13 Mar 2023 17:44:43 +0800
-Subject: [PATCH 1/2] yolov5_fix_5dims_permute
+Subject: [PATCH] yolov5_fix_5dims_permute
 
 ---
- models/yolo.py   | 53 ++++++++++++++++++++++-----
+ models/common.py | 10 ++---
+ models/yolo.py   | 56 +++++++++++++++++++++++-----
  utils/general.py | 95 ++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 138 insertions(+), 10 deletions(-)
+ 3 files changed, 146 insertions(+), 15 deletions(-)
 
+diff --git a/models/common.py b/models/common.py
+index 8b5ec1c..41819d6 100644
+--- a/models/common.py
++++ b/models/common.py
+@@ -227,11 +227,11 @@ class SPPF(nn.Module):
+ 
+     def forward(self, x):
+         x = self.cv1(x)
+-        with warnings.catch_warnings():
+-            warnings.simplefilter('ignore')  # suppress torch 1.9.0 max_pool2d() warning
+-            y1 = self.m(x)
+-            y2 = self.m(y1)
+-            return self.cv2(torch.cat((x, y1, y2, self.m(y2)), 1))
++        # with warnings.catch_warnings():
++        #     warnings.simplefilter('ignore')  # suppress torch 1.9.0 max_pool2d() warning
++        y1 = self.m(x)
++        y2 = self.m(y1)
++        return self.cv2(torch.cat((x, y1, y2, self.m(y2)), 1))
+ 
+ 
+ class Focus(nn.Module):
 diff --git a/models/yolo.py b/models/yolo.py
-index ed21c06..27fad44 100644
+index ed21c06..bfafa68 100644
 --- a/models/yolo.py
 +++ b/models/yolo.py
 @@ -40,6 +40,7 @@ class Detect(nn.Module):
@@ -20,7 +42,7 @@ index ed21c06..27fad44 100644
  
      def __init__(self, nc=80, anchors=(), ch=(), inplace=True):  # detection layer
          super().__init__()
-@@ -58,25 +59,47 @@ class Detect(nn.Module):
+@@ -58,25 +59,50 @@ class Detect(nn.Module):
          for i in range(self.nl):
              x[i] = self.m[i](x[i])  # conv
              bs, _, ny, nx = x[i].shape  # x(bs,255,20,20) to x(bs,3,20,20,85)
@@ -57,8 +79,7 @@ index ed21c06..27fad44 100644
 +                if not self.training:  # inference
 +                    if self.dynamic or self.grid[i].shape[2:4] != x[i].shape[2:4]:
 +                        self.grid[i], self.anchor_grid[i] = self._make_grid(nx, ny, i)
- 
--        return x if self.training else (torch.cat(z, 1),) if self.export else (torch.cat(z, 1), x)
++
 +                    if isinstance(self, Segment):  # (boxes + masks)
 +                        xy, wh, conf, mask = x[i].split((2, 2, self.nc + 1, self.no - self.nc - 5), 4)
 +                        xy = (xy.sigmoid() * 2 + self.grid[i]) * self.stride[i]  # xy
@@ -71,14 +92,18 @@ index ed21c06..27fad44 100644
 +                        y = torch.cat((xy, wh, conf), 4)
 +                    z.append(y.view(bs, self.na * nx * ny, self.no))
 +
-+        if self.lynxi_compile:
++        if self.lynxi_compile and self.nl == 3:
 +            return z[0], z[1], z[2]
 +
++        if self.lynxi_compile and self.nl == 4:
++            return z[0], z[1], z[2], z[3]
+ 
+-        return x if self.training else (torch.cat(z, 1),) if self.export else (torch.cat(z, 1), x)
 +        return x if self.training else (torch.cat(z, 1),) if self.export or self.lynxi_compile else (torch.cat(z, 1), x)
  
      def _make_grid(self, nx=20, ny=20, i=0, torch_1_10=check_version(torch.__version__, '1.10.0')):
          d = self.anchors[i].device
-@@ -88,6 +111,16 @@ class Detect(nn.Module):
+@@ -88,6 +114,16 @@ class Detect(nn.Module):
          anchor_grid = (self.anchors[i] * self.stride[i]).view((1, self.na, 1, 1, 2)).expand(shape)
          return grid, anchor_grid
  
@@ -201,36 +226,6 @@ index c5b7389..2db6aff 100644
  def strip_optimizer(f='best.pt', s=''):  # from utils.general import *; strip_optimizer()
      # Strip optimizer from 'f' to finalize training, optionally save as 's'
      x = torch.load(f, map_location=torch.device('cpu'))
--- 
-2.17.1
-
-From 7d7efbd748b0a8f18fa8e5e53e45c513c1afc629 Mon Sep 17 00:00:00 2001
-From: "lynxi" <lynxi@lynxi.com>
-Date: Mon, 28 Aug 2023 15:15:01 +0800
-Subject: [PATCH 2/2] add_yolov5s_out
-
----
- models/yolo.py | 5 ++++-
- 1 file changed, 4 insertions(+), 1 deletion(-)
-
-diff --git a/models/yolo.py b/models/yolo.py
-index 27fad44..bfafa68 100644
---- a/models/yolo.py
-+++ b/models/yolo.py
-@@ -96,9 +96,12 @@ class Detect(nn.Module):
-                         y = torch.cat((xy, wh, conf), 4)
-                     z.append(y.view(bs, self.na * nx * ny, self.no))
- 
--        if self.lynxi_compile:
-+        if self.lynxi_compile and self.nl == 3:
-             return z[0], z[1], z[2]
- 
-+        if self.lynxi_compile and self.nl == 4:
-+            return z[0], z[1], z[2], z[3]
-+
-         return x if self.training else (torch.cat(z, 1),) if self.export or self.lynxi_compile else (torch.cat(z, 1), x)
- 
-     def _make_grid(self, nx=20, ny=20, i=0, torch_1_10=check_version(torch.__version__, '1.10.0')):
 -- 
 2.17.1
 
