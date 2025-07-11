@@ -1,0 +1,187 @@
+From 4fb21961ab991b332103b790136771b945800c21 Mon Sep 17 00:00:00 2001
+From: lynxi <lynxi@lynxi.com>
+Date: Fri, 12 May 2023 17:17:21 +0800
+Subject: [PATCH 1/2] yolov5_plate_fix_detect_datasets
+
+---
+ data/plate_detect.yaml |  8 ++++++++
+ models/yolo.py         | 39 +++++++++++++++++++++++++++++++++++++++
+ utils/datasets.py      | 21 +++++++++++++++------
+ 3 files changed, 62 insertions(+), 6 deletions(-)
+ create mode 100644 data/plate_detect.yaml
+
+diff --git a/data/plate_detect.yaml b/data/plate_detect.yaml
+new file mode 100644
+index 0000000..088bb34
+--- /dev/null
++++ b/data/plate_detect.yaml
+@@ -0,0 +1,8 @@
++path: ./datasets/val_detect
++train: ./datasets/val_detect
++val: ./datasets/val_detect/blue
++test: ./datasets/val_detect/blue
++
++nc: 1
++names: ['licence']
++
+diff --git a/models/yolo.py b/models/yolo.py
+index 739c91a..8ee6f23 100644
+--- a/models/yolo.py
++++ b/models/yolo.py
+@@ -4,6 +4,7 @@ from models.experimental import *
+ 
+ 
+ class Detect(nn.Module):
++    lynxi_compile = False
+     def __init__(self, nc=80, anchors=()):  # detection layer
+         super(Detect, self).__init__()
+         self.stride = None  # strides computed during build
+@@ -21,6 +22,31 @@ class Detect(nn.Module):
+         # x = x.copy()  # for profiling
+         z = []  # demo rec_result
+         self.training |= self.export
++
++        if self.lynxi_compile:
++            for i in range(self.nl):
++                bs, _, ny, nx = x[i].shape  # x(bs,255,20,20) to x(bs,3,20,20,85)
++                # x[i] = x[i].view(bs, self.na, self.no, ny, nx).permute(0, 1, 3, 4, 2).contiguous()
++                x[i] = x[i].permute(0, 2, 3, 1)
++                x[i] = x[i].view(bs, ny*nx, self.na, self.no).contiguous() #(bs, 20*20, 3, 85)
++
++                if not self.training:  # demo
++                    # if self.grid[i].shape[2:4] != x[i].shape[2:4]:
++                    #     self.grid[i] = self._make_grid(nx, ny).to(x[i].device)
++                    self_grid, self_anchor_grid = self._make_grid_new(nx, ny, i)
++
++                    # y = x[i].sigmoid()
++                    # y[..., 0:2] = (y[..., 0:2] * 2. - 0.5 + self.grid[i].to(x[i])) * self.stride[i]  # xy
++                    # y[..., 2:4] = (y[..., 2:4] * 2) ** 2 * self.anchor_grid[i]  # wh
++                    # z.append(y.view(bs, -1, self.no))
++
++                    xy = (x[i][..., 0:2].sigmoid() * 2. - 0.5 + self_grid.to(x[i])) * self.stride[i]
++                    wh = (x[i][..., 2:4].sigmoid() * 2) ** 2 * self_anchor_grid
++                    y = torch.cat((xy, wh, x[i][..., 4:].sigmoid()), -1)
++
++                    z.append(y.permute(0, 2, 1, 3).reshape(bs, -1, self.no))
++            return torch.cat(z, 1)
++
+         for i in range(self.nl):
+             bs, _, ny, nx = x[i].shape  # x(bs,255,20,20) to x(bs,3,20,20,85)
+             x[i] = x[i].view(bs, self.na, self.no, ny, nx).permute(0, 1, 3, 4, 2).contiguous()
+@@ -41,6 +67,19 @@ class Detect(nn.Module):
+         yv, xv = torch.meshgrid([torch.arange(ny), torch.arange(nx)])
+         return torch.stack((xv, yv), 2).view((1, 1, ny, nx, 2)).float()
+ 
++    def _make_grid_new(self,nx=20, ny=20,i=0):
++        d = self.anchors[i].device
++        if '1.10.0' in torch.__version__: # torch>=1.10.0 meshgrid workaround for torch>=0.7 compatibility
++            yv, xv = torch.meshgrid([torch.arange(ny).to(d), torch.arange(nx).to(d)], indexing='ij')
++        else:
++            yv, xv = torch.meshgrid([torch.arange(ny).to(d), torch.arange(nx).to(d)])
++        # grid = torch.stack((xv, yv), 2).expand((1, self.na, ny, nx, 2)).float()
++        # anchor_grid = (self.anchors[i].clone() * self.stride[i]).view((1, self.na, 1, 1, 2)).expand((1, self.na, ny, nx, 2)).float()
++        shape = 1, ny * nx, self.na, 2  # grid shape
++        grid = torch.stack((xv, yv), 2).view((-1, 1, 2)).expand(shape)
++        anchor_grid = (self.anchors[i] * self.stride[i]).view((1, 1, self.na, 2)).expand(shape)
++        return grid, anchor_grid
++
+ 
+ class Model(nn.Module):
+     def __init__(self, model_cfg='yolov5s.yaml', ch=3, nc=None):  # model, input channels, number of classes
+diff --git a/utils/datasets.py b/utils/datasets.py
+index 2005eea..0f48c09 100644
+--- a/utils/datasets.py
++++ b/utils/datasets.py
+@@ -277,7 +277,7 @@ class LoadStreams:  # multiple IP or RTSP cameras
+ 
+ 
+ class LoadImagesAndLabels(Dataset):  # for training/testing
+-    def __init__(self, path, img_size=640, batch_size=16, augment=False, hyp=None, rect=False, image_weights=False,
++    def __init__(self, path, img_size=[640, 640], batch_size=16, augment=False, hyp=None, rect=False, image_weights=False,
+                  cache_images=False, single_cls=False, stride=32, pad=0.0):
+         try:
+             path = str(Path(path))  # os-agnostic
+@@ -287,7 +287,7 @@ class LoadImagesAndLabels(Dataset):  # for training/testing
+                     f = f.read().splitlines()
+                     f = [x.replace('./', parent) if x.startswith('./') else x for x in f]  # local to global path
+             elif os.path.isdir(path):  # folder
+-                f = glob.iglob(path + os.sep + '*.*')
++                f = glob.iglob(path + os.sep + '**' + os.sep + '*.*', recursive=True)
+             else:
+                 raise Exception('%s does not exist' % path)
+             self.img_files = [x.replace('/', os.sep) for x in f if os.path.splitext(x)[-1].lower() in img_formats]
+@@ -307,7 +307,10 @@ class LoadImagesAndLabels(Dataset):  # for training/testing
+         self.image_weights = image_weights
+         self.rect = False if image_weights else rect
+         self.mosaic = self.augment and not self.rect  # load 4 images at a time into a mosaic (only during training)
+-        self.mosaic_border = [-img_size // 2, -img_size // 2]
++        if isinstance(img_size, list) or isinstance(img_size, tuple):
++            self.mosaic_border = [-img_size[0] // 2, -img_size[1] // 2]
++        else:
++            self.mosaic_border = [-img_size // 2, -img_size // 2]
+         self.stride = stride
+ 
+         # Define labels
+@@ -372,7 +375,7 @@ class LoadImagesAndLabels(Dataset):  # for training/testing
+             else:
+                 try:
+                     with open(file, 'r') as f:
+-                        l = np.array([x.split() for x in f.read().splitlines()], dtype=np.float32)
++                        l = np.array([x.split()[0:5] for x in f.read().splitlines()], dtype=np.float32)
+                 except:
+                     nm += 1  # print('missing labels for image %s' % self.img_files[i])  # file missing
+                     continue
+@@ -473,7 +476,10 @@ class LoadImagesAndLabels(Dataset):  # for training/testing
+             img, (h0, w0), (h, w) = load_image(self, index)
+ 
+             # Letterbox
+-            shape = self.batch_shapes[self.batch[index]] if self.rect else self.img_size  # final letterboxed shape
++            if isinstance(self.img_size, list) or isinstance(self.img_size, tuple):
++                shape = self.img_size
++            else:
++                shape = self.batch_shapes[self.batch[index]] if self.rect else self.img_size  # final letterboxed shape
+             img, ratio, pad = letterbox(img, shape, auto=False, scaleup=self.augment)
+             shapes = (h0, w0), ((h / h0, w / w0), pad)  # for COCO mAP rescaling
+ 
+@@ -554,7 +560,10 @@ def load_image(self, index):
+         img = cv2.imread(path)  # BGR
+         assert img is not None, 'Image Not Found ' + path
+         h0, w0 = img.shape[:2]  # orig hw
+-        r = self.img_size / max(h0, w0)  # resize image to img_size
++        if isinstance(self.img_size, list) or isinstance(self.img_size, tuple):
++            r = max(self.img_size) / max(h0, w0)
++        else:
++            r = self.img_size / max(h0, w0)  # resize image to img_size
+         if r != 1:  # always resize down, only resize up if training with augmentation
+             interp = cv2.INTER_AREA if r < 1 and not self.augment else cv2.INTER_LINEAR
+             img = cv2.resize(img, (int(w0 * r), int(h0 * r)), interpolation=interp)
+-- 
+2.17.1
+
+From c30c0d417ec386cdca85f15fca5617fcdad7c0c8 Mon Sep 17 00:00:00 2001
+From: "lynxi" <lynxi@lynxi.com>
+Date: Fri, 29 Nov 2024 09:54:39 +0800
+Subject: [PATCH 2/2] update torch version
+
+---
+ models/experimental.py | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/models/experimental.py b/models/experimental.py
+index 9b091b0..3ba24d8 100644
+--- a/models/experimental.py
++++ b/models/experimental.py
+@@ -132,6 +132,10 @@ def attempt_load(weights, map_location=None):
+         google_utils.attempt_download(w)
+         model.append(torch.load(w, map_location=map_location)['model'].float().fuse().eval())  # load FP32 model
+ 
++    for m in model.modules():
++        if type(m) is nn.Upsample and not hasattr(m, "recompute_scale_factor"):
++            m.recompute_scale_factor = None  # torch 1.11.0 compatility
++
+     if len(model) == 1:
+         return model[-1]  # return model
+     else:
+-- 
+2.17.1
+

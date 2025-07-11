@@ -20,7 +20,41 @@ CODE_ROOT = FILE.parent / 'Real-ESRGAN'
 if str(CODE_ROOT) not in sys.path:
     sys.path.append(str(CODE_ROOT))  # add CODE_ROOT to PATH
 
-from basicsr.archs.rrdbnet_arch import RRDBNet
+try:
+    from basicsr.archs.rrdbnet_arch import RRDBNet
+except Exception as e:
+    if isinstance(e, ModuleNotFoundError) and not "functional_tensor" in str(e):
+        raise e
+    import site
+    import re
+    pkg_root = site.getsitepackages()[0]
+    basicsr_pkg_file = os.path.join(pkg_root, 'basicsr', 'data', 'degradations.py')
+    if os.path.exists(basicsr_pkg_file):
+        # 读取文件内容
+        with open(basicsr_pkg_file, 'r') as file:
+            file_content = file.read()
+
+        # 使用正则表达式进行替换
+        new_content = re.sub(
+            r'from torchvision\.transforms\.functional_tensor import rgb_to_grayscale',
+            '# from torchvision.transforms.functional_tensor import rgb_to_grayscale\\nfrom torchvision.transforms.functional import rgb_to_grayscale',
+            file_content
+        )
+
+        try:
+            # 将新内容写回文件
+            with open(basicsr_pkg_file, 'w') as file:
+                file.write(new_content)
+        except:
+            raise f"I have no right to modify the file, please modify by yourself like that:\n \
+                File: {basicsr_pkg_file}\n \
+                modify: line:8\n \
+                    from torchvision.transforms.functional_tensor import rgb_to_grayscale\n \
+                    change to:\n \
+                    from torchvision.transforms.functional import rgb_to_grayscale"
+        from basicsr.archs.rrdbnet_arch import RRDBNet
+    else:
+        raise FileNotFoundError(f'basicsr does not install, please check your python site packages')
 
 def parser_args():
     parser = argparse.ArgumentParser()

@@ -109,7 +109,7 @@ python3 val.py --model ${name} \
 | deit_base_distilled_patch16_224           | float32   | 1          | 0.83248  | 0.96448  | Pytorch   |  -   |
 | deit_tiny_patch16_224                     | float16   | 1          | 0.71992  | 0.91066  | lyngor    |  99  |
 | deit_small_patch16_224                    | float16   | 1          | 0.79712  | 0.94956  | lyngor    |  58  |
-| deit_base_patch16_224                     | float16   | 1          | 0.81734  | 0.95568  | lyngor    |  25  
+| deit_base_patch16_224                     | float16   | 1          | 0.81734  | 0.95568  | lyngor    |  25  |
 | deit_tiny_distilled_patch16_224           | float16   | 1          | 0.74416  | 0.91878  | lyngor    | 115  |
 | deit_small_distilled_patch16_224          | float16   | 1          | 0.8104   | 0.95312  | lyngor    |  57  |
 | deit_base_distilled_patch16_224           | float16   | 1          | 0.83208  | 0.9645   | lyngor    |  25  |

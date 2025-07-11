@@ -4,8 +4,8 @@ from pathlib import Path
 import lyngor
 import sys
 # lyngor.bert_to_cpu = True
-lyngor.use_batch_add = True
 lyngor.op_graph_batch_limit = 28
+# lyngor.show_relay_graph = True
 from transformers import BertModel
 
 import sys
@@ -14,7 +14,6 @@ import pkg_resources
 if sys.version_info >= (3, 10) and pkg_resources.get_distribution("transformers").version > "4.37.0":
     print("[Error]: transformers version greater than 4.37.0 not support for Bert Model, pls use transformers v4.37.0")
     sys.exit(1)
-
 
 FILE = Path(__file__).resolve()
 PYTHON_COMMON_ROOT = FILE.parents[5] / 'python'
@@ -25,7 +24,8 @@ from lynxi_model_compile import build_model
 import pass_function
 
 singlegraph_after = [
-                pass_function.addtosubtract(),
+                pass_function.LayerNormReplace(), 
+                pass_function.SoftmaxReplace(),
                 pass_function.BertAttentionSplit(),
                 pass_function.FoldConstant(),
                 pass_function.Bertchange(),
@@ -39,6 +39,7 @@ singlegraph_after = [
                 # pass_function.MulToConv(),
                 pass_function.FoldConstant(),
                 pass_function.EliminateCommonSubexpr(),
+                pass_function.addtosubtract(),
             ]
 quantize_after = [
                 pass_function.topkdivide(),
@@ -48,6 +49,7 @@ splitgraph_before = [
                 pass_function.Softmaxreplace(),
                 pass_function.Bertop2input(),
                 # pass_function.Bertoptocpu2(),
+                pass_function.BertopSplit(),
                 pass_function.Takeoptoapu(),
             ]
 
@@ -59,8 +61,9 @@ custom_opt_bert = {
                 'quantize_after': quantize_after,
                 'splitgraph_before': splitgraph_before,
                 'singlegraph_after': singlegraph_after,
-                'singlegraph_before': singlegraph_before,
+                # 'singlegraph_before': singlegraph_before,
             }
+
 
 
 def parse_opt():
@@ -77,13 +80,16 @@ def parse_opt():
     opt = parser.parse_args()
     return opt
 
+
 def check_lyngor_version(version, build_version):
     cur_ver = '.'.join(lyngor.version.split('.')[:2])  # 1.1*
     cur_build = lyngor.build_version.replace('-', '')[:8]  # 202407241043 or 2024-07-24-10-43-22
     return cur_ver >= version and cur_build >= build_version
+
+
 if __name__ == '__main__':
     opt = parse_opt()
-    print(opt)
+    print(opt)    
 
     ### 生成物路径
     model_name = Path(opt.model).stem
@@ -105,13 +111,18 @@ if __name__ == '__main__':
     model = BertModel.from_pretrained(opt.model)
     model.config.return_dict = False
     model.eval()
+
     post_mode = 0
     version = 0
     core_slice = True
-    if check_lyngor_version('1.18', '20240618'):
+    if check_lyngor_version('1.20', '20250320'):
+        post_mode = 500
+        version = -1
+    elif check_lyngor_version('1.18', '20240618'):
         post_mode = 47
         version = 1
         core_slice = False
+
     build_model(
         model,
         model_type='Pytorch',
@@ -127,12 +138,12 @@ if __name__ == '__main__':
         out_transpose_axis=[()],
         opt_level=3,
         post_mode=post_mode,
-
         output_path=opt.output_path,
         quant=opt.quant,
         inputs_dict=input_dict,
         run_batch=1,
-        version=version,
+        version=version, 
+        num_cores=28,  
         core_slice=core_slice,
         custom_opt=custom_opt_bert,
     )

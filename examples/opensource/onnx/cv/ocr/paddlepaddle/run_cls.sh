@@ -23,6 +23,7 @@ function Warr() {
     echo -e "\e[33m[Warrning] ${timestamp} ${msg} \e[0m"
 }
 
+
 # compile model
 function Build_model() {
     model=$1
