@@ -109,7 +109,7 @@ python3 lynxi_val.py --data coco.yaml \
 ```
 
 ## 3. 数据总结
-
+版本：lyngor_1.22.0
 | Model                 | Precision | BatchSize  | mAP50  | Framework | FPS  |
 | --------------------  | --------- | ---------- | ------ | --------- | ---  |
 | yolov8n               | float32   | 1          | 0.525  | Pytorch   |  -   |
@@ -117,16 +117,16 @@ python3 lynxi_val.py --data coco.yaml \
 | yolov8m               | float32   | 1          | 0.671  | Pytorch   |  -   |
 | yolov8l               | float32   | 1          | 0.696  | Pytorch   |  -   |
 | yolov8x               | float32   | 1          | 0.707  | Pytorch   |  -   |
-| yolov8n_b1_h640_w640  | float16   | 1          | 0.52   | lyngor    |  262 |
-| yolov8n_b1_h640_w640  | int8      | 1          | 0.497  | lyngor    |  125 |
-| yolov8s_b1_h640_w640  | float16   | 1          | 0.612  | lyngor    |  153 |
-| yolov8s_b1_h640_w640  | int8      | 1          | 0.585  | lyngor    |  74  |
-| yolov8m_b1_h640_w640  | float16   | 1          | 0.666  | lyngor    |  80  |
-| yolov8m_b1_h640_w640  | int8      | 1          | 0.646  | lyngor    |  34  |
+| yolov8n_b1_h640_w640  | float16   | 1          | 0.52   | lyngor    |  273 |
+| yolov8n_b1_h640_w640  | int8      | 1          | 0.497  | lyngor    |  291 |
+| yolov8s_b1_h640_w640  | float16   | 1          | 0.612  | lyngor    |  154 |
+| yolov8s_b1_h640_w640  | int8      | 1          | 0.585  | lyngor    |  183  |
+| yolov8m_b1_h640_w640  | float16   | 1          | 0.666  | lyngor    |  84  |
+| yolov8m_b1_h640_w640  | int8      | 1          | 0.646  | lyngor    |  104  |
 | yolov8l_b1_h640_w640  | float16   | 1          | 0.692  | lyngor    |  40  |
-| yolov8l_b1_h640_w640  | int8      | 1          | 0.668  | lyngor    |  16  |
-| yolov8x_b1_h640_w640  | float16   | 1          | 0.702  | lyngor    |  23  |
-| yolov8x_b1_h640_w640  | int8      | 1          | 0.690  | lyngor    |   8  |
+| yolov8l_b1_h640_w640  | int8      | 1          | 0.668  | lyngor    |  58  |
+| yolov8x_b1_h640_w640  | float16   | 1          | 0.702  | lyngor    |  24  |
+| yolov8x_b1_h640_w640  | int8      | 1          | 0.690  | lyngor    |  35  |
 
 ## 4. 免责声明
 
